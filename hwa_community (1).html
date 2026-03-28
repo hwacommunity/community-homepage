@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>화커뮤니티</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #3d8b6e; --green-light: #5aab88; --mint: #e8f5f0;
+    --mint2: #d0ece3; --dark: #1e2d27; --gray: #6b7c75;
+    --gray-light: #f4f8f6; --white: #ffffff; --radius: 16px;
+    --red: #e53e3e; --nav-h: 64px;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--dark); background: var(--white); line-height: 1.7; }
+
+  /* NAV */
+  #hwa-nav {
+    position: sticky; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--mint2);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5%; height: var(--nav-h);
+  }
+  .logo { font-size: 1.25rem; font-weight: 800; color: var(--green); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; cursor: pointer; }
+  .nav-links a:hover { color: var(--green); }
+  .nav-cta { background: var(--green); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 50px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .nav-cta:hover { background: var(--green-light); }
+
+  /* SECTIONS */
+  .hwa-section { padding: 5rem 5%; scroll-margin-top: var(--nav-h); }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.8rem; font-weight: 700; color: var(--green); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.6rem; }
+  .section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 1rem; }
+  .section-sub { color: var(--gray); font-size: 1rem; max-width: 540px; }
+  .section-header { margin-bottom: 3rem; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, var(--mint) 0%, #f0faf5 50%, #e6f4ee 100%);
+    text-align: center; padding: 6rem 5% 4rem; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(90,171,136,0.15) 0%, transparent 70%);
+    top: -100px; right: -100px; border-radius: 50%;
+    z-index: 0; pointer-events: none;
+  }
+  .hero > div { position: relative; z-index: 1; }
+  .hero-badge { display: inline-block; background: var(--mint2); color: var(--green); padding: 0.4rem 1.1rem; border-radius: 50px; font-size: 0.82rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.25; letter-spacing: -1.5px; margin-bottom: 1.2rem; }
+  .hero h1 span { color: var(--green); }
+  .hero p { font-size: 1.1rem; color: var(--gray); max-width: 640px; margin: 0 auto 2.5rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--green); color: white; padding: 0.85rem 2rem; border-radius: 50px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--green-light); transform: translateY(-2px); }
+  .btn-outline { background: transparent; color: var(--green); padding: 0.85rem 2rem; border-radius: 50px; border: 2px solid var(--green); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { background: var(--mint); transform: translateY(-2px); }
+
+  /* ABOUT */
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+  .about-cards { display: flex; flex-direction: column; gap: 1rem; }
+  .about-card { background: var(--gray-light); border-radius: var(--radius); padding: 1.4rem 1.6rem; border-left: 4px solid var(--green); }
+  .about-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .about-card p { font-size: 0.9rem; color: var(--gray); }
+
+  /* MEMBERS */
+  .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+  .member-card { background: white; border-radius: var(--radius); padding: 1.8rem 1.4rem; text-align: center; box-shadow: 0 2px 16px rgba(0,0,0,0.05); transition: transform 0.2s; }
+  .member-card:hover { transform: translateY(-4px); }
+  .member-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--mint2); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.8rem; }
+  .member-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .member-card .role { font-size: 0.8rem; color: var(--green); font-weight: 600; background: var(--mint); padding: 0.2rem 0.7rem; border-radius: 50px; display: inline-block; margin-bottom: 0.5rem; }
+  .member-card p { font-size: 0.85rem; color: var(--gray); }
+
+  /* NOTICE */
+  .notice-list { display: flex; flex-direction: column; border: 1px solid var(--mint2); border-radius: var(--radius); overflow: hidden; }
+  .notice-item { display: flex; align-items: center; gap: 1.5rem; padding: 1.2rem 1.8rem; border-bottom: 1px solid var(--mint2); transition: background 0.15s; cursor: pointer; }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-item:hover { background: var(--gray-light); }
+  .notice-badge { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap; }
+  .badge-new { background: var(--green); color: white; }
+  .badge-event { background: #f0a500; color: white; }
+  .badge-info { background: var(--mint2); color: var(--green); }
+  .notice-title { flex: 1; font-size: 0.95rem; font-weight: 500; }
+  .notice-meta { display: flex; align-items: center; gap: 0.8rem; white-space: nowrap; }
+  .notice-meta span { font-size: 0.78rem; color: var(--gray); }
+  .notice-more-btn { background: none; border: 1.5px solid var(--green); color: var(--green); padding: 0.6rem 2rem; border-radius: 50px; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; margin: 1.2rem auto 0; display: block; }
+  .notice-more-btn:hover { background: var(--mint); }
+
+  /* WEBINAR */
+  .webinar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .webinar-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.06); transition: transform 0.2s; }
+  .webinar-card:hover { transform: translateY(-4px); }
+  .webinar-header { background: var(--green); padding: 1.2rem 1.5rem; color: white; }
+  .webinar-date { font-size: 0.8rem; font-weight: 600; opacity: 0.85; margin-bottom: 0.3rem; }
+  .webinar-title { font-size: 1.05rem; font-weight: 700; }
+  .webinar-body { padding: 1.2rem 1.5rem; }
+  .webinar-info { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .webinar-info span { font-size: 0.82rem; color: var(--gray); }
+  .webinar-speaker { font-size: 0.88rem; color: var(--dark); font-weight: 600; margin-bottom: 1rem; }
+  .webinar-apply { width: 100%; background: var(--green); color: white; border: none; padding: 0.75rem; border-radius: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .webinar-apply:hover { background: var(--green-light); }
+
+  /* OFFLINE */
+  .offline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .offline-info h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; }
+  .info-list { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .info-list li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.92rem; color: var(--gray); }
+  .info-list li::before { content: '✓'; color: var(--green); font-weight: 700; }
+  .form-card { background: var(--gray-light); border-radius: var(--radius); padding: 2rem; }
+  .form-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--gray); margin-bottom: 0.4rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--mint2);
+    border-radius: 10px; font-family: inherit; font-size: 0.9rem;
+    background: white; color: var(--dark); transition: border-color 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-submit { width: 100%; background: var(--green); color: white; border: none; padding: 0.85rem; border-radius: 10px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+  .form-submit:hover { background: var(--green-light); }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .contact-info { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 0.5rem; }
+  .contact-row { display: flex; align-items: center; gap: 1rem; }
+  .contact-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.08); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .contact-row p { font-size: 0.88rem; color: rgba(255,255,255,0.65); }
+  .contact-row strong { color: white; font-size: 0.95rem; }
+  .contact-form .form-group input, .contact-form .form-group textarea { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.15); color: white; }
+  .contact-form .form-group label { color: rgba(255,255,255,0.7); }
+  .contact-form .form-group input::placeholder, .contact-form .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+  .contact-form .form-group input:focus, .contact-form .form-group textarea:focus { border-color: var(--green-light); }
+
+  /* MODAL BASE */
+  .hwa-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
+  .hwa-overlay.active { display: flex; }
+  .hwa-modal { background: white; border-radius: var(--radius); padding: 2rem; max-width: 420px; width: 100%; position: relative; animation: fadeUp 0.25s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .hwa-modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--gray); line-height: 1; }
+
+  /* AUTH */
+  .auth-tabs { display: flex; margin-bottom: 1.5rem; border: 1.5px solid var(--mint2); border-radius: 10px; overflow: hidden; }
+  .auth-tab { flex: 1; padding: 0.6rem; background: none; border: none; font-family: inherit; font-size: 0.9rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; }
+  .auth-tab.active { background: var(--green); color: white; }
+  .auth-panel { display: none; }
+  .auth-panel.active { display: block; }
+  .input-error { border-color: var(--red) !important; }
+  .error-msg { color: var(--red); font-size: 0.78rem; margin-top: 0.3rem; display: none; }
+
+  /* NOTICE MODAL */
+  .notice-modal { background: white; border-radius: var(--radius); width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; position: relative; animation: fadeUp 0.25s ease; }
+  .notice-modal-header { padding: 1.8rem 2rem 1.2rem; border-bottom: 1px solid var(--mint2); position: sticky; top: 0; background: white; z-index: 1; }
+  .notice-modal-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 0.6rem; }
+  .notice-modal-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.4px; }
+  .notice-modal-info { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .notice-modal-info span { font-size: 0.8rem; color: var(--gray); }
+  .notice-modal-body-wrap { padding: 1.5rem 2rem; }
+  .notice-modal-body { font-size: 0.92rem; color: var(--dark); line-height: 1.9; white-space: pre-line; margin-bottom: 1.5rem; }
+  .edit-area { display: none; margin-bottom: 1.5rem; }
+  .edit-area textarea { width: 100%; min-height: 180px; padding: 0.8rem 1rem; border: 1.5px solid var(--mint2); border-radius: 10px; font-family: inherit; font-size: 0.9rem; line-height: 1.7; outline: none; resize: vertical; }
+  .edit-area textarea:focus { border-color: var(--green); }
+  .edit-btns { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+  .edit-save { background: var(--green); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .edit-cancel { background: var(--gray-light); color: var(--gray); border: none; padding: 0.5rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  .notice-actions { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--mint2); border-bottom: 1px solid var(--mint2); margin-bottom: 1.5rem; }
+  .like-btn { display: flex; align-items: center; gap: 0.4rem; background: none; border: 1.5px solid var(--mint2); border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .like-btn.liked { border-color: #e55; color: #e55; background: #fff5f5; }
+  .like-btn:hover { border-color: #e55; color: #e55; }
+  .admin-area { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+  .admin-btn { background: none; border: 1.5px solid var(--mint2); border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; }
+  .admin-btn:hover { border-color: var(--green); color: var(--green); }
+  .edit-mode-btn { display: none; align-items: center; gap: 0.4rem; background: var(--green); color: white; border: none; border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .admin-code-row { display: none; align-items: center; gap: 0.5rem; }
+  .admin-code-row input { padding: 0.45rem 0.8rem; border: 1.5px solid var(--mint2); border-radius: 8px; font-family: inherit; font-size: 0.85rem; outline: none; width: 140px; }
+  .admin-code-row input:focus { border-color: var(--green); }
+  .admin-code-row button { background: var(--green); color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .admin-code-err { font-size: 0.78rem; color: var(--red); display: none; }
+  .comments-section { margin-top: 0; }
+  .comments-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; }
+  .comment-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.2rem; }
+  .comment-item { background: var(--gray-light); border-radius: 10px; padding: 0.9rem 1rem; }
+  .comment-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+  .comment-author { font-size: 0.82rem; font-weight: 700; color: var(--green); }
+  .comment-date { font-size: 0.75rem; color: var(--gray); }
+  .comment-text { font-size: 0.88rem; line-height: 1.6; }
+  .no-comment { font-size: 0.88rem; color: var(--gray); text-align: center; padding: 1rem 0; }
+  .comment-form { display: flex; gap: 0.6rem; }
+  .comment-form textarea { flex: 1; padding: 0.6rem 0.9rem; border: 1.5px solid var(--mint2); border-radius: 10px; font-family: inherit; font-size: 0.88rem; outline: none; resize: none; height: 60px; }
+  .comment-form textarea:focus { border-color: var(--green); }
+  .comment-submit { background: var(--green); color: white; border: none; border-radius: 10px; padding: 0 1.1rem; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .comment-login-notice { font-size: 0.85rem; color: var(--gray); text-align: center; padding: 0.8rem; background: var(--gray-light); border-radius: 10px; }
+  .comment-login-notice a { color: var(--green); font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+  /* SUCCESS */
+  .success-msg { display: none; text-align: center; padding: 1rem 0; }
+  .success-msg .check { font-size: 3rem; margin-bottom: 0.5rem; }
+
+  /* FADE IN */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* BG COLORS */
+  .bg-white { background: var(--white); }
+  .bg-gray { background: var(--gray-light); }
+  .bg-mint { background: var(--mint); }
+  .bg-dark { background: var(--dark); color: white; }
+  .bg-dark .section-title { color: white; }
+  .bg-dark .section-sub { color: rgba(255,255,255,0.6); }
+  .bg-dark .section-label { color: var(--green-light); }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .about-grid, .offline-grid, .contact-grid { grid-template-columns: 1fr; }
+    .notice-item { flex-wrap: wrap; gap: 0.5rem; }
+    .notice-meta { width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="hwa-nav">
+  <div class="logo">🌿 화커뮤니티</div>
+  <ul class="nav-links">
+    <li><a data-goto="about">소개</a></li>
+    <li><a data-goto="members">구성원</a></li>
+    <li><a data-goto="notice">공지사항</a></li>
+    <li><a data-goto="webinar">웨비나</a></li>
+    <li><a data-goto="offline">오프라인</a></li>
+    <li><a data-goto="contact">문의</a></li>
+  </ul>
+  <button class="nav-cta" id="auth-open-btn">회원가입 / 로그인</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero hwa-section" id="hero">
+  <div>
+    <div class="hero-badge">우울 · 은둔 · 고립 청년을 위한 공간</div>
+    <h1>혼자가 아니에요,<br><span>함께 피어나는</span> 화커뮤니티</h1>
+    <p>우울과 고립 속에서도 조금씩 나아갈 수 있도록, 화커뮤니티가 함께합니다.<br>따뜻한 연결과 실질적인 지원을 제공합니다.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" data-goto="webinar">웨비나 신청하기</button>
+      <button class="btn-outline" data-goto="offline">오프라인 참가 신청</button>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="hwa-section bg-white" id="about">
+  <div class="section-inner">
+    <div class="about-grid fade-in">
+      <div>
+        <div class="section-label">About Us</div>
+        <h2 class="section-title">화커뮤니티는<br>어떤 곳인가요?</h2>
+        <p class="section-sub" style="margin-bottom:1.5rem;">화커뮤니티는 우울과 은둔·고립을 경험하는 청년들이 안전하게 연결되고, 서로의 경험을 나누며 함께 성장할 수 있는 커뮤니티입니다.</p>
+        <p class="section-sub">판단 없이 있는 그대로의 나를 받아들여주는 사람들과 함께, 작은 한 걸음을 내딛을 수 있도록 돕습니다.</p>
+      </div>
+      <div class="about-cards">
+        <div class="about-card"><h4>🌱 미션</h4><p>고립된 청년들이 사회와 안전하게 다시 연결될 수 있도록 따뜻한 첫 걸음을 제공합니다.</p></div>
+        <div class="about-card"><h4>🌸 비전</h4><p>모든 청년이 고립감 없이 자신만의 속도로 살아갈 수 있는 사회를 만들어 갑니다.</p></div>
+        <div class="about-card"><h4>🤝 활동</h4><p>온라인 웨비나, 소규모 오프라인 모임, 정기 커뮤니티 활동 등 다양한 방식으로 연결합니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBERS -->
+<section class="hwa-section bg-gray" id="members">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-label">Our Team</div>
+      <h2 class="section-title">구성원 소개</h2>
+      <p class="section-sub">화커뮤니티를 이끌어가는 사람들을 소개합니다.</p>
+    </div>
+    <div class="members-grid fade-in">
+      <div class="member-card"><div class="member-avatar">🌿</div><div class="role">대표</div><h4>이한빈</h4><p>청년 고립 문제 해결에 3년째 함께하고 있는 커뮤니티 리더입니다.</p><p style="font-size:0.78rem;color:var(--green);margin-top:0.5rem;font-weight:600;">사회복지사</p></div>
+      <div class="member-card"><div class="member-avatar">🌻</div><div class="role">부대표</div><h4>홍창교</h4><p>우울 및 청년 고립 문제에 도움되는 컨텐츠를 기획합니다.</p><p style="font-size:0.78rem;color:var(--green);margin-top:0.5rem;font-weight:600;">임상심리사 2급 (한국산업인력공단)</p></div>
+      <div class="member-card"><div class="member-avatar">🌼</div><div class="role">총무</div><h4>김혜림</h4><p>따뜻하고 안전한 커뮤니티를 위해 투명하고 원활한 예산 운영을 위해 노력하는 총무입니다.</p></div>
+      <div class="member-card"><div class="member-avatar">🍃</div><div class="role">고문</div><h4>이준혁</h4><p>따뜻한 커뮤니티 문화를 만들기 위해 기관 및 단체와 협력 및 홍보합니다.</p></div>
+      <div class="member-card"><div class="member-avatar">📋</div><div class="role">서기</div><h4>김하영</h4><p>커뮤니티의 중요한 기록과 문서 관리를 꼼꼼하게 담당합니다.</p></div>
+      <div class="member-card"><div class="member-avatar">📣</div><div class="role">홍보</div><h4>정현지</h4><p>화커뮤니티의 활동을 더 많은 청년들에게 알리기 위해 노력합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTICE -->
+<section class="hwa-section bg-white" id="notice">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-label">Notice</div>
+      <h2 class="section-title">공지사항</h2>
+    </div>
+    <div class="notice-list fade-in" id="notice-list"></div>
+    <button class="notice-more-btn" id="notice-more-btn">더보기 ↓</button>
+  </div>
+</section>
+
+<!-- WEBINAR -->
+<section class="hwa-section bg-mint" id="webinar">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-label">Webinar</div>
+      <h2 class="section-title">웨비나 강의 일정</h2>
+      <p class="section-sub">온라인으로 편안하게 참여하는 전문가 강의 및 나눔 시간입니다.</p>
+    </div>
+    <div class="webinar-grid fade-in">
+      <div class="webinar-card"><div class="webinar-header"><div class="webinar-date">📅 2026년 4월 5일 (토) 14:00</div><div class="webinar-title">혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 90분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 홍창교 부대표</div><button class="webinar-apply" data-webinar="혼자여도 괜찮아">신청하기</button></div></div>
+      <div class="webinar-card"><div class="webinar-header" style="background:var(--green-light);"><div class="webinar-date">📅 2026년 4월 19일 (토) 14:00</div><div class="webinar-title">작은 연결 — 관계 맺기가 두려운 청년들을 위해</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 60분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 이한빈 대표</div><button class="webinar-apply" data-webinar="작은 연결">신청하기</button></div></div>
+      <div class="webinar-card"><div class="webinar-header" style="background:#4a7c6a;"><div class="webinar-date">📅 2026년 5월 3일 (토) 15:00</div><div class="webinar-title">나의 속도로 — 회복은 빠르지 않아도 됩니다</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 90분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 이한빈 대표</div><button class="webinar-apply" data-webinar="나의 속도로">신청하기</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- OFFLINE -->
+<section class="hwa-section bg-white" id="offline">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-label">Offline Community</div>
+      <h2 class="section-title">오프라인 커뮤니티 참가 신청</h2>
+    </div>
+    <div class="offline-grid fade-in">
+      <div class="offline-info">
+        <h3>🌿 봄맞이 소모임<br>— 함께 걷는 오후</h3>
+        <p style="color:var(--gray);font-size:0.92rem;margin:1rem 0;">소수 인원이 편안하게 만나 이야기 나누는 시간입니다.</p>
+        <ul class="info-list">
+          <li>일시: 2026년 4월 12일 (일) 오후 2시</li>
+          <li>장소: 안산시 (신청 후 상세 안내)</li>
+          <li>인원: 최대 10명 (소규모 진행)</li>
+          <li>비용: 무료</li>
+          <li>누구나 참여 가능 (멤버 아니어도 OK)</li>
+          <li>음료 및 다과 제공</li>
+        </ul>
+      </div>
+      <div class="form-card">
+        <h4>참가 신청서</h4>
+        <div class="form-group"><label>이름</label><input type="text" id="off-name" placeholder="홍길동"></div>
+        <div class="form-group"><label>연락처</label><input type="text" id="off-phone" placeholder="010-0000-0000"></div>
+        <div class="form-group"><label>나이대</label><select id="off-age"><option value="">선택해주세요</option><option>10대</option><option>20대 초반</option><option>20대 후반</option><option>30대 초반</option><option>30대 후반</option></select></div>
+        <div class="form-group"><label>한 줄 소개 (선택)</label><textarea id="off-intro" placeholder="편하게 한 마디 적어주세요 :)"></textarea></div>
+        <button class="form-submit" id="offline-submit">신청하기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="hwa-section bg-dark" id="contact">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <div class="section-label">Contact</div>
+      <h2 class="section-title">가입 및 참가 문의</h2>
+      <p class="section-sub">궁금한 점이 있으시면 편하게 연락 주세요.</p>
+    </div>
+    <div class="contact-grid fade-in">
+      <div>
+        <div class="contact-info">
+          <div class="contact-row"><div class="contact-icon">📧</div><div><strong>이메일</strong><p>hwacommunity@gmail.com</p></div></div>
+          <div class="contact-row"><div class="contact-icon">📸</div><div><strong>인스타그램</strong><p>@withyou_hwa</p></div></div>
+          <div class="contact-row"><div class="contact-icon">📍</div><div><strong>활동 지역</strong><p>안산시 · 온라인 병행 운영</p></div></div>
+          <div class="contact-row"><div class="contact-icon">🕐</div><div><strong>응답 시간</strong><p>평일 오전 10시 ~ 오후 6시</p></div></div>
+        </div>
+      </div>
+      <div class="contact-form">
+        <div class="form-group"><label>이름</label><input type="text" id="c-name" placeholder="홍길동"></div>
+        <div class="form-group"><label>이메일 또는 연락처</label><input type="text" id="c-contact" placeholder="이메일 또는 전화번호"></div>
+        <div class="form-group"><label>문의 내용</label><textarea style="min-height:120px;" id="c-msg" placeholder="문의하실 내용을 편하게 적어주세요."></textarea></div>
+        <button class="form-submit" id="contact-submit">문의 보내기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="background:#111b16;color:rgba(255,255,255,0.45);text-align:center;padding:2rem 5%;font-size:0.82rem;">
+  <p style="margin-bottom:0.5rem;"><strong style="color:rgba(255,255,255,0.7);">🌿 화커뮤니티</strong></p>
+  <p>우울 및 은둔·고립 청년을 위한 커뮤니티 · hwacommunity@gmail.com</p>
+  <p style="margin-top:0.5rem;">© 2026 화커뮤니티. All rights reserved.</p>
+</footer>
+
+<!-- NOTICE MODAL -->
+<div class="hwa-overlay" id="notice-modal">
+  <div class="notice-modal">
+    <div class="notice-modal-header">
+      <button class="hwa-modal-close" id="notice-modal-close">✕</button>
+      <div id="nm-badge" class="notice-modal-badge"></div>
+      <div id="nm-title" class="notice-modal-title"></div>
+      <div class="notice-modal-info">
+        <span id="nm-date"></span>
+        <span>👁 조회 <strong id="nm-views"></strong></span>
+        <span>❤️ <strong id="nm-likes"></strong></span>
+      </div>
+    </div>
+    <div class="notice-modal-body-wrap">
+      <div class="edit-area" id="edit-area">
+        <textarea id="edit-textarea"></textarea>
+        <div class="edit-btns">
+          <button class="edit-save" id="edit-save">저장</button>
+          <button class="edit-cancel" id="edit-cancel">취소</button>
+        </div>
+      </div>
+      <div class="notice-modal-body" id="nm-body"></div>
+      <div class="notice-actions">
+        <button class="like-btn" id="like-btn">❤️ 좋아요 <span id="like-count"></span></button>
+        <div class="admin-area">
+          <button class="admin-btn" id="admin-toggle-btn">🔒 관리자</button>
+          <button class="edit-mode-btn" id="edit-mode-btn">✏️ 수정하기</button>
+          <div class="admin-code-row" id="admin-code-row">
+            <input type="password" id="admin-code-input" placeholder="관리자 코드">
+            <button id="admin-code-confirm">확인</button>
+          </div>
+          <div class="admin-code-err" id="admin-code-err">코드가 올바르지 않습니다.</div>
+        </div>
+      </div>
+      <div class="comments-section">
+        <div class="comments-title" id="comments-title">댓글 0개</div>
+        <div class="comment-list" id="comment-list"></div>
+        <div id="comment-input-area"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="hwa-overlay" id="auth-modal">
+  <div class="hwa-modal">
+    <button class="hwa-modal-close" id="auth-close">✕</button>
+    <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:1.2rem;">🌿 화커뮤니티</h3>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login">로그인</button>
+      <button class="auth-tab" id="tab-signup">회원가입</button>
+    </div>
+    <div class="auth-panel active" id="panel-login">
+      <div class="form-group"><label>이메일</label><input type="email" id="login-email" placeholder="example@email.com"><p class="error-msg" id="login-email-err"></p></div>
+      <div class="form-group"><label>비밀번호</label><input type="password" id="login-pw" placeholder="비밀번호를 입력하세요"><p class="error-msg" id="login-pw-err"></p></div>
+      <button class="form-submit" id="login-submit">로그인</button>
+      <p style="text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;">아직 회원이 아니신가요? <a id="go-signup" href="#" style="color:var(--green);font-weight:600;">회원가입</a></p>
+    </div>
+    <div class="auth-panel" id="panel-signup">
+      <div class="form-group"><label>이름</label><input type="text" id="signup-name" placeholder="홍길동"><p class="error-msg" id="signup-name-err"></p></div>
+      <div class="form-group"><label>이메일</label><input type="email" id="signup-email" placeholder="example@email.com"><p class="error-msg" id="signup-email-err"></p></div>
+      <div class="form-group"><label>비밀번호</label><input type="password" id="signup-pw" placeholder="비밀번호를 입력하세요 (6자 이상)"><p class="error-msg" id="signup-pw-err"></p></div>
+      <div class="form-group"><label>비밀번호 확인</label><input type="password" id="signup-pw2" placeholder="비밀번호를 다시 입력하세요"><p class="error-msg" id="signup-pw2-err"></p></div>
+      <button class="form-submit" id="signup-submit">회원가입</button>
+      <p style="text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;">이미 회원이신가요? <a id="go-login" href="#" style="color:var(--green);font-weight:600;">로그인</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- WEBINAR MODAL -->
+<div class="hwa-overlay" id="webinar-modal">
+  <div class="hwa-modal">
+    <button class="hwa-modal-close" id="webinar-close">✕</button>
+    <div id="webinar-modal-content">
+      <h3 id="modal-title" style="font-size:1.1rem;font-weight:800;margin-bottom:0.4rem;"></h3>
+      <p style="font-size:0.88rem;color:var(--gray);margin-bottom:1.2rem;">아래 정보를 입력하고 신청을 완료하세요.</p>
+      <div class="form-group"><label>이름</label><input type="text" id="m-name" placeholder="홍길동"></div>
+      <div class="form-group"><label>이메일</label><input type="email" id="m-email" placeholder="example@email.com"></div>
+      <div class="form-group"><label>연락처</label><input type="text" id="m-phone" placeholder="010-0000-0000"></div>
+      <button class="form-submit" id="webinar-submit">신청 완료</button>
+    </div>
+    <div class="success-msg" id="modal-success">
+      <div class="check">🌿</div>
+      <h4 style="font-size:1.1rem;font-weight:700;">신청이 완료되었어요!</h4>
+      <p style="font-size:0.88rem;color:var(--gray);margin-top:0.3rem;">입력하신 연락처로 안내 메시지를 드릴게요.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const ADMIN_CODE = 'hwa2026';
+
+  /* ── 공지 데이터 ── */
+  const noticeData = [
+    { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (토) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
+    { badge:'이벤트', bc:'badge-event', title:'봄맞이 오프라인 소모임 참가자 모집 (~4/10)', date:'2026.03.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n따뜻한 봄을 맞아 소규모 오프라인 모임을 진행합니다!\n\n📅 일시: 2026년 4월 12일 (일) 오후 2시\n📍 장소: 안산시 (신청 후 상세 안내)\n👥 인원: 최대 10명 (선착순)\n💰 비용: 무료 (음료 및 다과 제공)\n\n신청 마감은 4월 10일까지입니다.` },
+    { badge:'안내', bc:'badge-info', title:"3월 웨비나 '나를 이해하는 시간' 다시보기 공개", date:'2026.03.15', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 3월 8일 진행된 웨비나 다시보기 영상이 공개되었습니다.\n\n인스타그램(@withyou_hwa)을 통해 링크를 공유드릴 예정입니다.` },
+    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2026 상반기 활동 계획 안내', date:'2026.03.01', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2026년 상반기 활동 계획을 안내드립니다.\n\n📌 웨비나: 매월 1~2회 온라인 진행\n📌 오프라인 모임: 격월 1회 안산시 내 진행\n📌 신규 멤버 모집: 상시 진행\n📌 심리지원 콘텐츠: 인스타그램 정기 업로드` },
+    { badge:'이벤트', bc:'badge-event', title:'신규 멤버 환영회 후기 및 사진 공유', date:'2026.02.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 2월 15일 신규 멤버 환영회가 성황리에 마무리되었습니다!\n\n총 8명의 새로운 멤버분들이 함께해 주셨습니다. 사진은 인스타그램(@withyou_hwa)에서 확인하세요.` },
+    { badge:'안내', bc:'badge-info', title:'2월 오프라인 모임 장소 변경 안내', date:'2026.02.10', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2월 오프라인 모임 장소가 변경되었음을 안내드립니다.\n\n신청하신 분들께는 개별적으로 새로운 장소를 안내드릴 예정입니다.\n\n문의: hwacommunity@gmail.com` },
+    { badge:'이벤트', bc:'badge-event', title:'설 연휴 특별 온라인 채팅방 운영 안내', date:'2026.01.25', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n설 연휴 기간 특별 온라인 채팅방을 운영합니다.\n\n📅 운영 기간: 2026년 1월 28일 ~ 1월 30일\n💬 방식: 오픈 카카오톡 채팅방\n\n링크는 인스타그램을 통해 공유드립니다.` },
+    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2025 연간 활동 결과 보고', date:'2025.12.31', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n📊 2025년 주요 활동 결과\n- 웨비나 총 12회 / 참여자 누적 340명\n- 오프라인 모임 6회 / 참여자 누적 89명\n- 신규 멤버 가입 총 52명\n\n2026년에도 함께해 주세요!` }
+  ];
+  const noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
+
+  /* ── 공지 목록 렌더링 ── */
+  function renderNoticeList() {
+    const list = document.getElementById('notice-list');
+    list.innerHTML = '';
+    noticeData.forEach((n, i) => {
+      const el = document.createElement('div');
+      el.className = 'notice-item' + (i >= 5 ? ' notice-extra' : '');
+      if (i >= 5) el.style.display = 'none';
+      el.innerHTML = `
+        <span class="notice-badge ${n.bc}">${n.badge}</span>
+        <span class="notice-title">${n.title}</span>
+        <div class="notice-meta">
+          <span>👁 ${noticeState[i].views}</span>
+          <span>❤️ ${noticeState[i].likes}</span>
+          <span>${n.date}</span>
+        </div>`;
+      el.addEventListener('click', () => openNoticeModal(i));
+      list.appendChild(el);
+    });
+  }
+  renderNoticeList();
+
+  /* ── 공지 더보기 ── */
+  let noticeExpanded = false;
+  document.getElementById('notice-more-btn').addEventListener('click', function () {
+    noticeExpanded = !noticeExpanded;
+    document.querySelectorAll('.notice-extra').forEach(el => el.style.display = noticeExpanded ? 'flex' : 'none');
+    this.textContent = noticeExpanded ? '접기 ↑' : '더보기 ↓';
+  });
+
+  /* ── 공지 모달 ── */
+  let curIdx = null, isAdmin = false;
+
+  function openNoticeModal(idx) {
+    curIdx = idx; isAdmin = false;
+    noticeState[idx].views++;
+    renderNoticeList();
+    renderNoticeModal();
+    document.getElementById('notice-modal').classList.add('active');
+    document.getElementById('admin-code-row').style.display = 'none';
+    document.getElementById('admin-code-err').style.display = 'none';
+    document.getElementById('admin-code-input').value = '';
+    document.getElementById('edit-mode-btn').style.display = 'none';
+    document.getElementById('admin-toggle-btn').style.display = '';
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+  }
+
+  function renderNoticeModal() {
+    const n = noticeData[curIdx], s = noticeState[curIdx];
+    const badge = document.getElementById('nm-badge');
+    badge.textContent = n.badge; badge.className = 'notice-modal-badge ' + n.bc;
+    document.getElementById('nm-title').textContent = n.title;
+    document.getElementById('nm-date').textContent = n.date;
+    document.getElementById('nm-views').textContent = s.views;
+    document.getElementById('nm-likes').textContent = s.likes;
+    document.getElementById('nm-body').textContent = n.body;
+    document.getElementById('like-count').textContent = s.likes;
+    document.getElementById('like-btn').className = 'like-btn' + (s.liked ? ' liked' : '');
+    renderComments();
+  }
+
+  function renderComments() {
+    const s = noticeState[curIdx];
+    document.getElementById('comments-title').textContent = `댓글 ${s.comments.length}개`;
+    const list = document.getElementById('comment-list');
+    list.innerHTML = s.comments.length === 0
+      ? '<div class="no-comment">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</div>'
+      : s.comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-top"><span class="comment-author">${c.author}</span><span class="comment-date">${c.date}</span></div>
+            <div class="comment-text">${c.text}</div>
+          </div>`).join('');
+    const area = document.getElementById('comment-input-area');
+    if (currentUser) {
+      area.innerHTML = `<div class="comment-form"><textarea id="comment-text" placeholder="${currentUser.name}님, 댓글을 남겨보세요..."></textarea><button class="comment-submit" id="comment-submit">등록</button></div>`;
+      document.getElementById('comment-submit').addEventListener('click', () => {
+        const txt = document.getElementById('comment-text').value.trim();
+        if (!txt) return;
+        const d = new Date();
+        noticeState[curIdx].comments.push({ author: currentUser.name, date: `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`, text: txt });
+        renderComments();
+      });
+    } else {
+      area.innerHTML = `<div class="comment-login-notice">댓글은 <a id="comment-login-link">로그인</a> 후 작성할 수 있어요.</div>`;
+      document.getElementById('comment-login-link').addEventListener('click', () => {
+        document.getElementById('notice-modal').classList.remove('active');
+        openAuthModal();
+      });
+    }
+  }
+
+  document.getElementById('like-btn').addEventListener('click', () => {
+    const s = noticeState[curIdx];
+    s.liked = !s.liked; s.likes += s.liked ? 1 : -1;
+    renderNoticeModal(); renderNoticeList();
+  });
+  document.getElementById('admin-toggle-btn').addEventListener('click', () => {
+    if (isAdmin) return;
+    const row = document.getElementById('admin-code-row');
+    row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
+    document.getElementById('admin-code-err').style.display = 'none';
+  });
+  document.getElementById('admin-code-confirm').addEventListener('click', () => {
+    if (document.getElementById('admin-code-input').value === ADMIN_CODE) {
+      isAdmin = true;
+      document.getElementById('admin-code-row').style.display = 'none';
+      document.getElementById('admin-toggle-btn').style.display = 'none';
+      document.getElementById('edit-mode-btn').style.display = 'flex';
+      document.getElementById('admin-code-err').style.display = 'none';
+    } else {
+      document.getElementById('admin-code-err').style.display = 'block';
+    }
+  });
+  document.getElementById('edit-mode-btn').addEventListener('click', () => {
+    document.getElementById('edit-textarea').value = noticeData[curIdx].body;
+    document.getElementById('edit-area').style.display = 'block';
+    document.getElementById('nm-body').style.display = 'none';
+  });
+  document.getElementById('edit-save').addEventListener('click', () => {
+    noticeData[curIdx].body = document.getElementById('edit-textarea').value;
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+    document.getElementById('nm-body').textContent = noticeData[curIdx].body;
+  });
+  document.getElementById('edit-cancel').addEventListener('click', () => {
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+  });
+  document.getElementById('notice-modal-close').addEventListener('click', () => document.getElementById('notice-modal').classList.remove('active'));
+  document.getElementById('notice-modal').addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('notice-modal').classList.remove('active'); });
+
+  /* ── 회원 / 인증 ── */
+  const members = [];
+  let currentUser = null;
+
+  function openAuthModal() { document.getElementById('auth-modal').classList.add('active'); }
+  function closeAuthModal() { document.getElementById('auth-modal').classList.remove('active'); }
+  function switchTab(tab) {
+    ['login','signup'].forEach(t => {
+      document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+      document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+    });
+  }
+  document.getElementById('auth-open-btn').addEventListener('click', openAuthModal);
+  document.getElementById('auth-close').addEventListener('click', closeAuthModal);
+  document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuthModal(); });
+  document.getElementById('tab-login').addEventListener('click', () => switchTab('login'));
+  document.getElementById('tab-signup').addEventListener('click', () => switchTab('signup'));
+  document.getElementById('go-signup').addEventListener('click', e => { e.preventDefault(); switchTab('signup'); });
+  document.getElementById('go-login').addEventListener('click', e => { e.preventDefault(); switchTab('login'); });
+
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function showErr(id, msg) { document.getElementById(id).classList.add('input-error'); const e=document.getElementById(id+'-err'); e.textContent=msg; e.style.display='block'; }
+  function clearErr(id) { const i=document.getElementById(id), e=document.getElementById(id+'-err'); if(i) i.classList.remove('input-error'); if(e){e.textContent='';e.style.display='none';} }
+  ['login-email','login-pw','signup-name','signup-email','signup-pw','signup-pw2'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('input',()=>clearErr(id)); });
+
+  document.getElementById('login-submit').addEventListener('click', () => {
+    const email=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pw').value;
+    let ok=true;
+    if (!email) { showErr('login-email','이메일을 입력해 주세요.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('login-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
+    if (!pw) { showErr('login-pw','비밀번호를 입력해 주세요.'); ok=false; }
+    if (!ok) return;
+    const m=members.find(m=>m.email===email);
+    if (!m) { showErr('login-email','가입되지 않은 이메일입니다.'); return; }
+    if (m.pw!==pw) { showErr('login-pw','비밀번호가 일치하지 않습니다.'); return; }
+    currentUser=m;
+    document.getElementById('auth-open-btn').textContent=`${m.name}님 ✓`;
+    closeAuthModal();
+    alert(`환영합니다, ${m.name}님! 🌿`);
+  });
+  document.getElementById('signup-submit').addEventListener('click', () => {
+    const name=document.getElementById('signup-name').value.trim(), email=document.getElementById('signup-email').value.trim(), pw=document.getElementById('signup-pw').value, pw2=document.getElementById('signup-pw2').value;
+    let ok=true;
+    if (!name) { showErr('signup-name','이름을 입력해 주세요.'); ok=false; }
+    if (!email) { showErr('signup-email','이메일을 입력해 주세요.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('signup-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
+    else if (members.find(m=>m.email===email)) { showErr('signup-email','이미 가입된 이메일입니다.'); ok=false; }
+    if (!pw) { showErr('signup-pw','비밀번호를 입력해 주세요.'); ok=false; }
+    else if (pw.length<6) { showErr('signup-pw','비밀번호는 6자 이상이어야 합니다.'); ok=false; }
+    if (!pw2) { showErr('signup-pw2','비밀번호 확인을 입력해 주세요.'); ok=false; }
+    else if (pw!==pw2) { showErr('signup-pw2','비밀번호가 일치하지 않습니다.'); ok=false; }
+    if (!ok) return;
+    members.push({name,email,pw});
+    alert(`가입이 완료되었어요, ${name}님! 🌿`);
+    switchTab('login');
+  });
+
+  /* ── 웨비나 모달 ── */
+  document.querySelectorAll('.webinar-apply').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.getElementById('modal-title').textContent = this.dataset.webinar+' 웨비나 신청';
+      document.getElementById('webinar-modal-content').style.display='block';
+      document.getElementById('modal-success').style.display='none';
+      document.getElementById('webinar-modal').classList.add('active');
+    });
+  });
+  document.getElementById('webinar-close').addEventListener('click', () => document.getElementById('webinar-modal').classList.remove('active'));
+  document.getElementById('webinar-modal').addEventListener('click', e => { if(e.target===e.currentTarget) document.getElementById('webinar-modal').classList.remove('active'); });
+  document.getElementById('webinar-submit').addEventListener('click', () => {
+    document.getElementById('webinar-modal-content').style.display='none';
+    document.getElementById('modal-success').style.display='block';
+  });
+
+  /* ── 오프라인 / 문의 ── */
+  document.getElementById('offline-submit').addEventListener('click', () => {
+    if (!document.getElementById('off-name').value||!document.getElementById('off-phone').value) { alert('이름과 연락처를 입력해 주세요.'); return; }
+    alert('✅ 참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
+  });
+  document.getElementById('contact-submit').addEventListener('click', () => {
+    if (!document.getElementById('c-name').value||!document.getElementById('c-contact').value||!document.getElementById('c-msg').value) { alert('모든 항목을 입력해 주세요.'); return; }
+    alert('✅ 문의가 접수되었어요!\n빠르게 답변드릴게요 :)');
+  });
+
+  /* ── 스크롤 / 페이드인 ── */
+  function goToSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const navH = document.getElementById('hwa-nav').offsetHeight;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-goto]').forEach(el => el.addEventListener('click', () => goToSection(el.dataset.goto)));
+  const obs = new IntersectionObserver(els => els.forEach(el => { if(el.isIntersecting){el.target.classList.add('visible');obs.unobserve(el.target);} }), {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+});
+</script>
+</body>
+</html>
