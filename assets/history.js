@@ -18,7 +18,10 @@ window.HWA_HISTORY = [
   // { date: '2026-04', title: '…', text: '…', url: '' },
 ];
 window.HWA_HISTORY_ERAS = [
-  // { label: '2026', from: 2026, to: 2026, quote: '…', photo: 'assets/photos/history-2026.jpg' },
+  // 기록이 아직 없어도 여기 적은 탭은 보여요. quote, photo는 정해지면 채워 주세요.
+  { label: '2026', from: 2026, to: 2026, quote: '', photo: '' },
+  { label: '2025', from: 2025, to: 2025, quote: '', photo: '' },
+  { label: '2024', from: 2024, to: 2024, quote: '', photo: '' },
 ];
 
 (function () {
@@ -31,7 +34,7 @@ window.HWA_HISTORY_ERAS = [
     const items = (window.HWA_HISTORY || []).filter(x => x && x.date && x.title)
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     const conf = window.HWA_HISTORY_ERAS || [];
-    const eras = [];
+    const eras = conf.filter(c => c && c.label != null).map(c => ({ key: String(c.label), label: String(c.label), quote: c.quote || '', photo: safe(c.photo), items: [] }));
     items.forEach(x => {
       const y = parseInt(String(x.date).slice(0, 4), 10);
       const c = conf.find(e => (e.from != null || e.to != null) && y >= Math.min(e.from ?? e.to, e.to ?? e.from) && y <= Math.max(e.from ?? e.to, e.to ?? e.from))
@@ -84,7 +87,7 @@ window.HWA_HISTORY_ERAS = [
       prev.disabled = cur === 0; next.disabled = cur === n - 1;
       body.innerHTML = `
         ${e.quote ? `<p class="hx-quote">${esc(e.quote).replace(/\n/g, '<br>')}</p>` : '<span class="hx-quote" aria-hidden="true"></span>'}
-        <ol class="hx-list">${e.items.map(x => {
+        <ol class="hx-list">${e.items.length ? '' : `<li><span class="hx-date">${esc(e.label)}</span><h3>기록을 준비하고 있어요</h3><p>${esc(e.label)}년에 화커뮤니티가 함께 지나온 순간들을 곧 채워 넣을게요.</p></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li>`}${e.items.map(x => {
           const [y, m] = String(x.date).split('-'); const u = safe(x.url);
           return `<li><span class="hx-date">${esc(y)}${m ? '.' + esc(m) : ''}</span>
             <h3>${u ? `<a href="${esc(u)}">${esc(x.title)}</a>` : esc(x.title)}</h3>
