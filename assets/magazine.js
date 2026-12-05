@@ -6,6 +6,7 @@
  *   date:    'YYYY-MM-DD'
  *   source:  출처 (매거진이면 'Vol.1' 같은 호수, 뉴스면 언론사·기관 이름)
  *   url:     원문 또는 PDF 주소 (없으면 비워 두세요)
+ *   cover:   표지 이미지 주소 (선택, 세로 210:297 비율 권장. 없으면 글자로 표지를 만들어 줘요)
  */
 window.HWA_MAGAZINE = [
   // { type: 'magazine', title: '화매거진 Vol.1 — 혼자가 아니에요', summary: '…', date: '2026-01-15', source: 'Vol.1', url: 'assets/magazine/vol1.pdf' },
@@ -38,14 +39,24 @@ window.HWA_MAGAZINE = [
         grid.innerHTML = `<li class="mz-empty"><span class="mz-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg></span><strong>${h}</strong><span>${p}</span></li>`;
         return;
       }
-      grid.innerHTML = list.map(x => {
+      grid.innerHTML = list.map((x, i) => {
         const u = safeUrl(x.url), tag = u ? 'a' : 'div';
         const attrs = u ? ` href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}` : '';
-        return `<li><${tag} class="mz-card mz-${x.type === 'magazine' ? 'mag' : 'news'}"${attrs}>
-          <span class="mz-kind">${esc(TYPES[x.type] || '')}</span>
-          <h3>${esc(x.title)}</h3>
-          ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
-          <span class="mz-meta">${esc(x.source || '')}${x.source && x.date ? ' · ' : ''}${esc(String(x.date || '').replace(/-/g, '.'))}</span>
+        const mag = x.type === 'magazine', img = safeUrl(x.cover);
+        const date = esc(String(x.date || '').replace(/-/g, '.'));
+        const cover = img
+          ? `<img src="${esc(img)}" alt="" loading="lazy">`
+          : `<span class="mz-mast">${mag ? '화매거진' : '정신건강 소식'}</span>
+             <span class="mz-ctitle">${esc(x.title)}</span>
+             <span class="mz-cfoot"><span>${esc(x.source || '')}</span><span>${date}</span></span>`;
+        return `<li><${tag} class="mz-card ${mag ? 'mz-mag' : 'mz-news'}"${attrs}>
+          <span class="mz-cover${img ? ' has-img' : ''}" style="--t:${i % 4}">${cover}</span>
+          <span class="mz-body">
+            <span class="mz-kind">${esc(TYPES[x.type] || '')}${x.source ? ' · ' + esc(x.source) : ''}</span>
+            <h3>${esc(x.title)}</h3>
+            ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
+            <span class="mz-meta">${date}</span>
+          </span>
         </${tag}></li>`;
       }).join('');
     };
