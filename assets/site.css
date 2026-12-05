@@ -1584,11 +1584,25 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .ms-rv b { color: var(--ink); font-weight: 700; margin-right: 0.15rem; }
 .ms-meta { margin: 1.2rem 0 0; font-size: 0.84rem; color: var(--mute); }
 .ms-meta:empty { display: none; }
-.ms-anim .ms-tile { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
-.ms-anim .ms-tile:nth-child(2) { transition-delay: .08s; } .ms-anim .ms-tile:nth-child(3) { transition-delay: .16s; } .ms-anim .ms-tile:nth-child(4) { transition-delay: .24s; }
-.ms-anim .ms-bar i { width: 0; transition: width 1.1s cubic-bezier(.2,.7,.2,1) .25s; }
-.ms-anim.ms-on .ms-tile { opacity: 1; transform: none; }
-.ms-anim.ms-on .ms-bar i { width: var(--w); }
+/* 숫자 굴러가기: 자리마다 0~9 칸이 위로 지나가며 멈춰요 */
+.ms-num { display: flex; align-items: baseline; }
+.od { position: relative; display: inline-block; overflow: hidden; height: 1.1em; line-height: 1.1em; vertical-align: bottom; }
+.od-sz { visibility: hidden; display: block; }
+.od-col { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; transform: translateY(calc((var(--d) + 10) * -1.1em)); }
+.od-col > span { height: 1.1em; line-height: 1.1em; text-align: center; }
+.od-sep { line-height: 1.1em; }
+.ms-anim .od-col { transform: translateY(0); transition: transform 1.5s cubic-bezier(.16,.84,.24,1); transition-delay: calc(var(--k, 0) * .12s + var(--i, 0) * .09s + .15s); }
+.ms-anim .ms-on .od-col { transform: translateY(calc((var(--d) + 10) * -1.1em)); }
+/* 카드와 그래프가 아래에서 떠오르고, 막대는 위 줄부터 차례로 자라요 */
+.ms-anim .ms-tile, .ms-anim .ms-chart { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.ms-anim .ms-tile { transition-delay: calc(var(--k, 0) * .12s); }
+.ms-anim .ms-tile.ms-on, .ms-anim .ms-chart.ms-on { opacity: 1; transform: none; }
+.ms-anim .ms-num em, .ms-anim .ms-note { opacity: 0; transition: opacity .6s ease calc(var(--k, 0) * .12s + 1.1s); }
+.ms-anim .ms-on .ms-num em, .ms-anim .ms-on .ms-note { opacity: 1; }
+.ms-anim .ms-bar i { width: 0; transition: width 1.2s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--r, 0) * .12s + .25s); }
+.ms-anim .ms-on .ms-bar i { width: var(--w); }
+.ms-anim .ms-row { opacity: 0; transform: translateX(-10px); transition: opacity .5s ease, transform .6s ease; transition-delay: calc(var(--r, 0) * .12s + .15s); }
+.ms-anim .ms-on .ms-row { opacity: 1; transform: none; }
 @media (max-width: 600px) {
   .ms-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .ms-tile { min-height: 0; padding: 1.3rem 1.1rem; border-radius: 20px; }
@@ -1604,3 +1618,4 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .mb-dlg-career li.is-sk .mb-sk:first-child { width: 2.8rem !important; }
 @keyframes mbSk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .mb-sk { animation: none; } }
+.ms-rv b[data-to] { margin-right: 0; }
