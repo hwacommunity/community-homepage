@@ -1,6 +1,6 @@
-/* 교육과정
+/* 스터디
  * 새 과정은 아래 COURSES 맨 위에 하나씩 추가하면 돼요.
- *   area:    교육 영역 (아래 AREAS 중 하나)
+ *   area:    스터디 영역 (아래 AREAS 중 하나)
  *   title:   과정 이름
  *   summary: 한두 문장 소개
  *   who:     대상 (예: '19~34세 청년', '청년 지원 기관 실무자')
@@ -11,7 +11,7 @@
  *   video:   유튜브 주소 (선택. 넣으면 16:9 썸네일이 자동으로 붙고, 누르면 이 페이지에서 재생돼요)
  *   thumb:   썸네일 이미지 주소 (선택, 16:9. video의 기본 썸네일 대신 쓰고 싶을 때)
  */
-// 교육 영역: 탭과 카드에 이 순서·이름으로 나와요. 바꾸려면 여기만 고치면 돼요.
+// 스터디 영역: 탭과 카드에 이 순서·이름으로 나와요. 바꾸려면 여기만 고치면 돼요.
 window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 지원'];
 
 window.HWA_COURSES = [
@@ -39,7 +39,7 @@ window.HWA_COURSES = [
       if (!shown.length) {
         list.innerHTML = [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
           <span class="ed-thumb ed-thumb-slot"></span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '교육과정' : esc(cur)}<i>준비 중</i></span><h3>${cur === '전체' ? '첫 교육과정을' : `'${esc(cur)}' 과정을`} 준비하고 있어요</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
+          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
         </li>`).join('');
         return;
       }
@@ -55,7 +55,7 @@ window.HWA_COURSES = [
         return `<li class="ed-card ed-${esc(x.status)}">
           ${thumb}
           <span class="ed-body">
-            <span class="ed-tag">${esc(x.area || '교육과정')}${ST[x.status] ? `<i>${esc(ST[x.status])}</i>` : ''}</span>
+            <span class="ed-tag">${esc(x.area || '스터디')}${ST[x.status] ? `<i>${esc(ST[x.status])}</i>` : ''}</span>
             <h3>${esc(x.title)}</h3>
             ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
             <dl class="ed-meta">
@@ -79,7 +79,7 @@ window.HWA_COURSES = [
     list.addEventListener('click', e => {
       const b = e.target.closest('[data-yt]'); if (!b) return;
       back = b;
-      frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0" title="교육과정 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0" title="스터디 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       modal.hidden = false; document.body.style.overflow = 'hidden';
       modal.querySelector('.ed-modal-x').focus();
     });

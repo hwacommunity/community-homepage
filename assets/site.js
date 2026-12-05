@@ -489,11 +489,14 @@ document.addEventListener('DOMContentLoaded', function () {
   const SUBS = {
     'about.html': [
       ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html']]],
-      ['읽고 배우며', [['매거진', 'magazine.html'], ['교육과정', 'education.html']]],
-      ['기관과 함께 일해요', [['협업 · 자료', 'partner.html']]],
+      ['읽고 배우며', [['매거진', 'magazine.html'], ['스터디', 'education.html']]],
     ],
     'community.html': [
       ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+    ],
+    'contact.html': [
+      ['궁금한 점을 물어보고', [['문의하기', 'contact.html']]],
+      ['기관과 함께 일해요', [['협업 · 자료', 'partner.html']]],
     ],
   };
   const mega = document.createElement('div');
