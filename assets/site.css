@@ -1495,5 +1495,11 @@ span.hx-tab { cursor: default; }
 .hero-home .hero-art::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,243,.9) 0%, rgba(255,250,243,.62) 24%, rgba(255,250,243,0) 52%); }
 :root[data-theme="dark"] .hero-home .hero-art::before { background: linear-gradient(180deg, rgba(14,18,32,.85) 0%, rgba(14,18,32,.55) 26%, rgba(14,18,32,0) 54%); }
 .hero-home .hero-over { z-index: 2; }
-.ab-art > img.cine-img { object-position: 50% 12%; }
-@media (max-width: 760px) { .hero-home .hero-art > img.cine-img { object-position: 72% 50%; } }
+.ab-art > img.cine-img { object-position: 50% 45%; }
+@media (max-width: 760px) { .hero-home .hero-art > img.cine-img { object-position: 52% 50%; } }
+/* 구성원 페이지 상단: 소개 페이지처럼 넓은 사진 + 큰 문구 */
+.pg-members .ab-hero2 .ab-in { max-width: none; padding: 0 20px; }
+.pg-members .ab-hero2 .ab-title { max-width: 1240px; margin: 0 auto; padding-left: max(5%, 4px); padding-right: max(5%, 4px); }
+.pg-members .mb-sec { padding-top: clamp(1rem, 3vh, 2rem); }
+.pg-members .mb-row { border-top: 1px solid var(--hair); }
+@media (max-width: 760px) { .pg-members .ab-hero2 .ab-in { padding: 0 12px; } }
