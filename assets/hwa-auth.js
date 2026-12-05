@@ -92,7 +92,16 @@ async function firebaseBackend(config) {
       else {
         let nickname = pendingNick;
         if (!nickname) {
-          try { const s = await F.getDoc(F.doc(db, 'profiles', fbUser.uid)); nickname = s.exists() ? s.data().nickname : null; } catch (e) { console.error(e); }
+          try {
+            const ref = F.doc(db, 'profiles', fbUser.uid);
+            const s = await F.getDoc(ref);
+            if (s.exists()) nickname = s.data().nickname;
+            else { // 프로필이 없는 계정: 닉네임을 하나 정해 저장
+              const a = ['포근한','느긋한','다정한','조용한','차분한'], b = ['고래','별','구름','나무','수달'];
+              nickname = `${a[Math.random()*a.length|0]} ${b[Math.random()*b.length|0]}`;
+              await F.setDoc(ref, { nickname, createdAt: F.serverTimestamp() });
+            }
+          } catch (e) { console.error(e); }
         }
         HWA.user = { uid: fbUser.uid, nickname: nickname || '익명' };
       }
@@ -107,7 +116,8 @@ async function firebaseBackend(config) {
       pendingNick = nickname;
       try {
         const cred = await A.createUserWithEmailAndPassword(auth, email, password);
-        await F.setDoc(F.doc(db, 'profiles', cred.user.uid), { nickname, createdAt: F.serverTimestamp() });
+        try { await F.setDoc(F.doc(db, 'profiles', cred.user.uid), { nickname, createdAt: F.serverTimestamp() }); }
+        catch (e) { try { await A.deleteUser(cred.user); } catch (_) {} HWA.user = null; emit(); throw e; }
         HWA.user = { uid: cred.user.uid, nickname }; emit();
       } finally { pendingNick = null; }
     },
