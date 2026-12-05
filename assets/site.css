@@ -1740,3 +1740,22 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .bd-rule.is-no li::before { background-color: #E5484D; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
 @media (max-width: 700px) { .bd-rules { grid-template-columns: 1fr; } }
 .pg-brand .bd-sec, .pg-brand .bd-voice { border-top: 0; }
+/* 로고 카드 안 '꾹 눌러 받기' 버튼 (누르고 있으면 채워지고, 다 차면 체크로 바뀌어요) */
+.bd-logo figure { position: relative; }
+.bd-hold { position: absolute; right: clamp(12px, 1.8vw, 22px); bottom: clamp(12px, 1.8vw, 22px); height: 48px; padding: 0 1.15rem; border: 0; border-radius: 999px; overflow: hidden; cursor: pointer; display: inline-flex; align-items: center; font: 600 0.9rem/1 inherit; font-family: inherit; letter-spacing: -0.01em; white-space: nowrap; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; will-change: width, transform;
+  --hb: #F0F1F4; --ht: #222222; --hf: #222222; --hft: #FFFFFF; background: var(--hb); color: var(--ht); }
+.br-logo-dark .bd-hold { --hb: rgba(255,255,255,0.14); --ht: #FFFFFF; --hf: #FFFFFF; --hft: #222222; }
+.bd-hold-l { display: inline-flex; align-items: center; gap: 0.4rem; transition: opacity .2s, filter .2s; }
+.bd-hold-l svg { width: 17px; height: 17px; flex: none; }
+.bd-hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--hf); border-radius: inherit; }
+.bd-hold-top { position: absolute; inset: 0; justify-content: center; padding: 0 1.15rem; color: var(--hft); clip-path: inset(0 100% 0 0); }
+.bd-hold-ok { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; color: #fff; opacity: 0; }
+.bd-hold-ok path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+.bd-hold.done { background: var(--accent-fill); padding: 0; }
+.bd-hold.done .bd-hold-l { opacity: 0; filter: blur(4px); }
+.bd-hold.done .bd-hold-fill { opacity: 0; }
+.bd-hold.done .bd-hold-ok { opacity: 1; transition: opacity .1s .12s; }
+.bd-hold.done .bd-hold-ok path { stroke-dashoffset: 0; transition: stroke-dashoffset .45s cubic-bezier(.65,0,.35,1) .16s; }
+.bd-hold:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 560px) { .bd-hold { height: 40px; padding: 0 0.85rem; font-size: 0.8rem; } .bd-hold-top { padding: 0 0.85rem; } .bd-hold-l svg { width: 15px; height: 15px; } }
+.bd-logo figure { padding-bottom: 84px; } @media (max-width: 560px) { .bd-logo figure { padding-bottom: 64px; } }

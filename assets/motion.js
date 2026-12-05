@@ -59,7 +59,7 @@
     const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2, .ms-title')];
     const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead, .pr-lead'
       + ', .mb-row > .ab-label, .ms-sec .ab-label, .ms-lead, .ms-meta'
-      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li, .bd-sec .ab-label, .bd-dl, .bd-rule, .bd-colors > li')];
+      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li, .bd-sec .ab-label, .bd-rule, .bd-colors > li')];
     // 같은 부모 안의 차례
     rises.forEach(el => {
       const sib = [...el.parentElement.children].filter(c => rises.includes(c));
