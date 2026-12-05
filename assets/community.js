@@ -1,0 +1,190 @@
+/* 커뮤니티 페이지: 글 목록, 글쓰기, 공감, 댓글 */
+const HWA = window.HWA;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = HWA.categories;
+
+let posts = [];
+let filter = '전체';
+let composeCat = CATS[0];
+const openComments = new Set();
+let loading = false;
+
+function ago(ms) {
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 60) return '방금';
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
+  if (s < 86400 * 7) return `${Math.floor(s / 86400)}일 전`;
+  const d = new Date(ms);
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}
+const initial = nick => esc((nick || '?').trim().split(' ').pop().charAt(0));
+
+function toast(msg) {
+  let t = document.querySelector('.cm-toast');
+  if (!t) { t = document.createElement('div'); t.className = 'cm-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function fail(e) { console.error(e); toast(HWA.message(e)[1]); }
+
+/* ── 주제 버튼 ── */
+function renderCats() {
+  $('cm-compose-cats').innerHTML = CATS.map(c =>
+    `<button type="button" role="radio" aria-checked="${c === composeCat}" class="cm-chip${c === composeCat ? ' on' : ''}" data-cat="${c}">${c}</button>`).join('');
+  $('cm-filter').innerHTML = ['전체', ...CATS].map(c =>
+    `<button type="button" role="tab" aria-selected="${c === filter}" class="cm-tab${c === filter ? ' on' : ''}" data-filter="${c}">${c}</button>`).join('');
+}
+$('cm-compose-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { composeCat = b.dataset.cat; renderCats(); } });
+$('cm-filter').addEventListener('click', e => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderCats(); renderList(); } });
+
+/* ── 글쓰기 ── */
+const body = $('cm-body');
+function syncCompose() {
+  $('cm-count').textContent = `${body.value.length} / 3000`;
+  $('cm-submit').disabled = !body.value.trim();
+  body.style.height = 'auto'; body.style.height = Math.min(body.scrollHeight, 360) + 'px';
+}
+body.addEventListener('input', syncCompose);
+$('cm-compose').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = body.value.trim(); if (!text) return;
+  const btn = $('cm-submit'); btn.disabled = true; btn.textContent = '올리는 중…';
+  try {
+    await HWA.addPost({ category: composeCat, title: $('cm-title').value.trim(), body: text });
+    body.value = ''; $('cm-title').value = ''; syncCompose();
+    if (filter !== '전체' && filter !== composeCat) { filter = '전체'; renderCats(); }
+    await load();
+    toast('글을 올렸어요.');
+  } catch (err) { fail(err); }
+  finally { btn.textContent = '올리기'; syncCompose(); }
+});
+
+/* ── 목록 ── */
+function postHTML(p) {
+  const me = HWA.user;
+  const liked = me && (p.likes || []).includes(me.uid);
+  const mine = me && p.uid === me.uid;
+  const long = p.body.length > 220 || p.body.split('\n').length > 5;
+  return `<li class="cm-post" data-id="${esc(p.id)}">
+    <div class="cm-post-top">
+      <span class="cm-avatar" aria-hidden="true">${initial(p.nickname)}</span>
+      <div class="cm-who"><strong>${esc(p.nickname)}</strong>${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>
+      <span class="cm-badge">${esc(p.category)}</span>
+    </div>
+    ${p.title ? `<h3 class="cm-post-title">${esc(p.title)}</h3>` : ''}
+    <p class="cm-post-body${long ? ' clamp' : ''}">${esc(p.body)}</p>
+    ${long ? '<button type="button" class="cm-more" data-act="more">더 보기</button>' : ''}
+    <div class="cm-actions">
+      <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
+        공감 <b>${(p.likes || []).length}</b></button>
+      <button type="button" class="cm-act" data-act="comments" aria-expanded="${openComments.has(p.id)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
+        댓글 <b>${p.commentCount || 0}</b></button>
+      ${mine ? '<button type="button" class="cm-act cm-del" data-act="delete">삭제</button>' : ''}
+    </div>
+    <div class="cm-comments" ${openComments.has(p.id) ? '' : 'hidden'}></div>
+  </li>`;
+}
+function renderList() {
+  const list = $('cm-list');
+  const shown = filter === '전체' ? posts : posts.filter(p => p.category === filter);
+  if (loading && !posts.length) { list.innerHTML = '<li class="cm-empty">불러오는 중…</li>'; return; }
+  if (!shown.length) {
+    list.innerHTML = `<li class="cm-empty"><strong>아직 ${filter === '전체' ? '' : `'${esc(filter)}' `}글이 없어요.</strong><span>첫 이야기를 남겨 주세요. 짧아도 괜찮아요.</span></li>`;
+    return;
+  }
+  list.innerHTML = shown.map(postHTML).join('');
+  openComments.forEach(id => { const li = list.querySelector(`[data-id="${CSS.escape(id)}"]`); if (li) loadComments(li); });
+}
+async function load() {
+  loading = true; renderList();
+  try { posts = await HWA.listPosts(); } catch (e) { fail(e); }
+  loading = false; renderList();
+}
+
+/* ── 댓글 ── */
+async function loadComments(li) {
+  const id = li.dataset.id, box = li.querySelector('.cm-comments');
+  const post = posts.find(p => p.id === id);
+  box.hidden = false;
+  if (!box.innerHTML) box.innerHTML = '<p class="cm-c-empty">불러오는 중…</p>';
+  let cs = [];
+  try { cs = await HWA.listComments(id); } catch (e) { fail(e); return; }
+  const me = HWA.user;
+  box.innerHTML = `
+    <ul class="cm-c-list">${cs.length ? cs.map(c => `
+      <li data-cid="${esc(c.id)}">
+        <span class="cm-avatar sm" aria-hidden="true">${initial(c.nickname)}</span>
+        <div><div class="cm-who"><strong>${esc(c.nickname)}</strong>${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span>${ago(c.createdAt)}</span>
+          ${me && (c.uid === me.uid || (post && post.uid === me.uid)) ? '<button type="button" class="cm-c-del" data-act="cdel">삭제</button>' : ''}</div>
+        <p>${esc(c.body)}</p></div>
+      </li>`).join('') : '<li class="cm-c-empty">첫 댓글로 마음을 전해 보세요.</li>'}</ul>
+    <form class="cm-c-form"><input type="text" maxlength="1000" placeholder="따뜻한 한마디를 남겨 주세요" aria-label="댓글"><button type="submit">등록</button></form>`;
+  if (post) {
+    post.commentCount = cs.length;
+    const b = li.querySelector('[data-act="comments"] b'); if (b) b.textContent = cs.length;
+  }
+}
+
+$('cm-list').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const li = btn.closest('.cm-post'); const id = li.dataset.id; const p = posts.find(x => x.id === id);
+  const act = btn.dataset.act;
+  if (act === 'more') { li.querySelector('.cm-post-body').classList.remove('clamp'); btn.remove(); return; }
+  if (act === 'comments') {
+    const box = li.querySelector('.cm-comments');
+    if (openComments.has(id)) { openComments.delete(id); box.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    else { openComments.add(id); btn.setAttribute('aria-expanded', 'true'); await loadComments(li); const inp = box.querySelector('input'); if (inp) inp.focus(); }
+    return;
+  }
+  if (act === 'like' && p) {
+    const me = HWA.user; const liked = p.likes.includes(me.uid);
+    p.likes = liked ? p.likes.filter(u => u !== me.uid) : [...p.likes, me.uid];
+    btn.classList.toggle('on', !liked); btn.setAttribute('aria-pressed', String(!liked)); btn.querySelector('b').textContent = p.likes.length;
+    try { await HWA.toggleLike(id, liked); }
+    catch (err) { p.likes = liked ? [...p.likes, me.uid] : p.likes.filter(u => u !== me.uid); renderList(); fail(err); }
+    return;
+  }
+  if (act === 'delete') {
+    if (!confirm('이 글을 삭제할까요? 달린 댓글도 함께 지워져요.')) return;
+    try { await HWA.deletePost(id); posts = posts.filter(x => x.id !== id); openComments.delete(id); renderList(); toast('글을 삭제했어요.'); } catch (err) { fail(err); }
+    return;
+  }
+  if (act === 'cdel') {
+    if (!confirm('이 댓글을 삭제할까요?')) return;
+    const cid = btn.closest('[data-cid]').dataset.cid;
+    try { await HWA.deleteComment(id, cid); await loadComments(li); } catch (err) { fail(err); }
+  }
+});
+$('cm-list').addEventListener('submit', async e => {
+  const form = e.target.closest('.cm-c-form'); if (!form) return;
+  e.preventDefault();
+  const inp = form.querySelector('input'); const text = inp.value.trim(); if (!text) return;
+  const li = form.closest('.cm-post'); const btn = form.querySelector('button');
+  btn.disabled = true;
+  try { await HWA.addComment(li.dataset.id, text); inp.value = ''; await loadComments(li); li.querySelector('.cm-c-form input').focus(); }
+  catch (err) { fail(err); }
+  finally { btn.disabled = false; }
+});
+
+/* ── 로그인 상태에 따라 ── */
+function applyUser(u) {
+  $('cm-locked').hidden = !!u;
+  $('cm-board').hidden = !u;
+  $('cm-me').hidden = !u;
+  if (u) {
+    $('cm-me-nick').textContent = u.nickname;
+    $('cm-me-avatar').textContent = (u.nickname || '?').trim().split(' ').pop().charAt(0);
+    renderCats(); syncCompose(); load();
+  } else { posts = []; openComments.clear(); }
+}
+
+HWA.ready.then(() => {
+  $('cm-demo').hidden = HWA.mode !== 'demo';
+  $('cm-error').hidden = HWA.mode !== 'error';
+  let last;
+  HWA.onChange(u => { const k = u ? u.uid : null; if (k === last) return; last = k; applyUser(u); });
+});

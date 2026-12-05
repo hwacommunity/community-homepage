@@ -92,13 +92,14 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="comment-text">${c.text}</div>
           </div>`).join('');
     const area = document.getElementById('comment-input-area');
+    const currentUser = window.hwaUser;
     if (currentUser) {
-      area.innerHTML = `<div class="comment-form"><textarea id="comment-text" placeholder="${currentUser.name}님, 댓글을 남겨보세요..."></textarea><button class="comment-submit" id="comment-submit">등록</button></div>`;
+      area.innerHTML = `<div class="comment-form"><textarea id="comment-text" placeholder="${currentUser.nickname}님, 댓글을 남겨보세요..."></textarea><button class="comment-submit" id="comment-submit">등록</button></div>`;
       document.getElementById('comment-submit').addEventListener('click', () => {
         const txt = document.getElementById('comment-text').value.trim();
         if (!txt) return;
         const d = new Date();
-        noticeState[curIdx].comments.push({ author: currentUser.name, date: `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`, text: txt });
+        noticeState[curIdx].comments.push({ author: currentUser.nickname, date: `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`, text: txt });
         renderComments();
       });
     } else {
@@ -152,21 +153,28 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('notice-modal').addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('notice-modal').classList.remove('active'); });
   }
 
-  /* ── 회원 / 인증 ── */
-  const members = [];
-  let currentUser = null;
+  /* ── 회원 / 인증 (데이터는 assets/hwa-auth.js 의 window.HWA) ── */
+  const NICK_A = ['포근한','느긋한','다정한','조용한','반짝이는','수줍은','단단한','말랑한','산책하는','꿈꾸는','햇살 같은','차분한'];
+  const NICK_B = ['고래','해바라기','고양이','수달','민들레','별','펭귄','다람쥐','나무','구름','도토리','바람'];
+  const randomNick = () => `${NICK_A[Math.random()*NICK_A.length|0]} ${NICK_B[Math.random()*NICK_B.length|0]}`;
 
-  function openAuthModal() { document.getElementById('auth-modal').classList.add('active'); }
+  function openAuthModal() {
+    const u = window.HWA && window.HWA.user;
+    if (u) { document.getElementById('account-nick').textContent = u.nickname; switchTab('account'); }
+    else if (document.getElementById('panel-account').classList.contains('active')) switchTab('login');
+    document.getElementById('auth-modal').classList.add('active');
+  }
   function closeAuthModal() { document.getElementById('auth-modal').classList.remove('active'); }
+  window.hwaOpenAuth = tab => { if (!(window.HWA && window.HWA.user)) switchTab(tab === 'login' ? 'login' : 'signup'); openAuthModal(); };
   function switchTab(tab) {
-    ['login','signup'].forEach(t => {
-      document.getElementById('tab-'+t).classList.toggle('active', t===tab);
-      document.getElementById('panel-'+t).classList.toggle('active', t===tab);
-    });
+    ['login','signup','account'].forEach(t => document.getElementById('panel-'+t).classList.toggle('active', t===tab));
+    ['login','signup'].forEach(t => document.getElementById('tab-'+t).classList.toggle('active', t===tab));
+    document.querySelector('#auth-modal .auth-tabs').style.display = tab === 'account' ? 'none' : '';
+    if (tab === 'signup') { const n = document.getElementById('signup-nick'); if (!n.value) n.value = randomNick(); }
   }
   document.getElementById('auth-open-btn').addEventListener('click', openAuthModal);
   document.querySelectorAll('[data-auth]').forEach(el => el.addEventListener('click', e => {
-    e.preventDefault(); switchTab(el.dataset.auth === 'login' ? 'login' : 'signup'); openAuthModal();
+    e.preventDefault(); window.hwaOpenAuth(el.dataset.auth);
   }));
   document.getElementById('auth-close').addEventListener('click', closeAuthModal);
   document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuthModal(); });
@@ -174,43 +182,63 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('tab-signup').addEventListener('click', () => switchTab('signup'));
   document.getElementById('go-signup').addEventListener('click', e => { e.preventDefault(); switchTab('signup'); });
   document.getElementById('go-login').addEventListener('click', e => { e.preventDefault(); switchTab('login'); });
+  document.getElementById('nick-reroll').addEventListener('click', () => { document.getElementById('signup-nick').value = randomNick(); clearErr('signup-nick'); });
 
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  function showErr(id, msg) { document.getElementById(id).classList.add('input-error'); const e=document.getElementById(id+'-err'); e.textContent=msg; e.style.display='block'; }
+  function showErr(id, msg) { const i=document.getElementById(id); if(i) i.classList.add('input-error'); const e=document.getElementById(id+'-err'); e.textContent=msg; e.style.display='block'; }
   function clearErr(id) { const i=document.getElementById(id), e=document.getElementById(id+'-err'); if(i) i.classList.remove('input-error'); if(e){e.textContent='';e.style.display='none';} }
-  ['login-email','login-pw','signup-name','signup-email','signup-pw','signup-pw2'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('input',()=>clearErr(id)); });
+  ['login-email','login-pw','signup-nick','signup-email','signup-pw','signup-pw2'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('input',()=>clearErr(id)); });
 
-  document.getElementById('login-submit').addEventListener('click', () => {
+  async function withBusy(btn, fn) {
+    const t = btn.textContent; btn.disabled = true; btn.textContent = '잠시만요…';
+    try { await fn(); } finally { btn.disabled = false; btn.textContent = t; }
+  }
+  function showAuthError(e, prefix) {
+    const [field, msg] = window.HWA.message(e);
+    showErr(prefix + '-' + (field || 'pw'), msg);
+  }
+
+  document.getElementById('login-submit').addEventListener('click', e => {
     const email=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pw').value;
     let ok=true;
     if (!email) { showErr('login-email','이메일을 입력해 주세요.'); ok=false; }
-    else if (!emailRe.test(email)) { showErr('login-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('login-email','올바른 이메일 형식이 아니에요.'); ok=false; }
     if (!pw) { showErr('login-pw','비밀번호를 입력해 주세요.'); ok=false; }
-    if (!ok) return;
-    const m=members.find(m=>m.email===email);
-    if (!m) { showErr('login-email','가입되지 않은 이메일입니다.'); return; }
-    if (m.pw!==pw) { showErr('login-pw','비밀번호가 일치하지 않습니다.'); return; }
-    currentUser=m;
-    document.getElementById('auth-open-btn').textContent=`${m.name}님 ✓`;
-    closeAuthModal();
-    alert(`환영합니다, ${m.name}님! 🌿`);
+    if (!ok || !window.HWA) return;
+    withBusy(e.currentTarget, async () => {
+      try { await window.HWA.ready; await window.HWA.login(email, pw); document.getElementById('login-pw').value=''; closeAuthModal(); }
+      catch (err) { showAuthError(err, 'login'); }
+    });
   });
-  document.getElementById('signup-submit').addEventListener('click', () => {
-    const name=document.getElementById('signup-name').value.trim(), email=document.getElementById('signup-email').value.trim(), pw=document.getElementById('signup-pw').value, pw2=document.getElementById('signup-pw2').value;
+  document.getElementById('signup-submit').addEventListener('click', e => {
+    const nickname=document.getElementById('signup-nick').value.trim().replace(/\s+/g,' '), email=document.getElementById('signup-email').value.trim(), pw=document.getElementById('signup-pw').value, pw2=document.getElementById('signup-pw2').value;
     let ok=true;
-    if (!name) { showErr('signup-name','이름을 입력해 주세요.'); ok=false; }
+    if (nickname.length < 2 || nickname.length > 16) { showErr('signup-nick','닉네임은 2~16자로 정해 주세요.'); ok=false; }
     if (!email) { showErr('signup-email','이메일을 입력해 주세요.'); ok=false; }
-    else if (!emailRe.test(email)) { showErr('signup-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
-    else if (members.find(m=>m.email===email)) { showErr('signup-email','이미 가입된 이메일입니다.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('signup-email','올바른 이메일 형식이 아니에요.'); ok=false; }
     if (!pw) { showErr('signup-pw','비밀번호를 입력해 주세요.'); ok=false; }
-    else if (pw.length<6) { showErr('signup-pw','비밀번호는 6자 이상이어야 합니다.'); ok=false; }
+    else if (pw.length<6) { showErr('signup-pw','비밀번호는 6자 이상이어야 해요.'); ok=false; }
     if (!pw2) { showErr('signup-pw2','비밀번호 확인을 입력해 주세요.'); ok=false; }
-    else if (pw!==pw2) { showErr('signup-pw2','비밀번호가 일치하지 않습니다.'); ok=false; }
-    if (!ok) return;
-    members.push({name,email,pw});
-    alert(`가입이 완료되었어요, ${name}님! 🌿`);
-    switchTab('login');
+    else if (pw!==pw2) { showErr('signup-pw2','비밀번호가 일치하지 않아요.'); ok=false; }
+    if (!ok || !window.HWA) return;
+    withBusy(e.currentTarget, async () => {
+      try {
+        await window.HWA.ready; await window.HWA.signup({ nickname, email, password: pw });
+        ['signup-pw','signup-pw2'].forEach(id => document.getElementById(id).value='');
+        closeAuthModal();
+      } catch (err) { showAuthError(err, 'signup'); }
+    });
   });
+  document.getElementById('logout-btn').addEventListener('click', async () => { await window.HWA.logout(); closeAuthModal(); });
+  function applyAuthNav(u) {
+    const btn = document.getElementById('auth-open-btn');
+    btn.textContent = u ? u.nickname : '회원가입 / 로그인';
+    btn.classList.toggle('signed-in', !!u);
+    if (hasNotice && curIdx !== null) { try { renderComments(); } catch (e) {} }
+  }
+  document.addEventListener('hwa:auth', ev => applyAuthNav(ev.detail));
+  // hwa-auth.js(모듈)가 이 스크립트보다 먼저 끝났을 수 있어요
+  if (window.HWA) applyAuthNav(window.HWA.user);
 
   /* ── 웨비나 모달 ── */
   if ($('webinar-modal')) {

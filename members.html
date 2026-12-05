@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=c3b5ff95">
+<link rel="stylesheet" href="assets/site.css?v=01892a4d">
 <script>
   // theme: saved choice wins, otherwise follow the device setting
   (function () {
@@ -46,6 +46,7 @@
     <li><a href="about.html">소개</a></li>
     <li><a href="members.html" aria-current="page">구성원</a></li>
     <li><a href="notice.html">공지사항</a></li>
+    <li><a href="community.html">커뮤니티</a></li>
     <li><a href="webinar.html">웨비나</a></li>
     <li><a href="offline.html">오프라인</a></li>
     <li><a href="contact.html">문의</a></li>
@@ -115,16 +116,24 @@
       <p style="text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;">아직 회원이 아니신가요? <a id="go-signup" href="#" style="color:var(--green);font-weight:600;">회원가입</a></p>
     </div>
     <div class="auth-panel" id="panel-signup">
-      <div class="form-group"><label>이름</label><input type="text" id="signup-name" placeholder="홍길동"><p class="error-msg" id="signup-name-err"></p></div>
-      <div class="form-group"><label>이메일</label><input type="email" id="signup-email" placeholder="example@email.com"><p class="error-msg" id="signup-email-err"></p></div>
+      <div class="form-group"><label for="signup-nick">닉네임</label><div class="nick-row"><input type="text" id="signup-nick" maxlength="16" autocomplete="off"><button type="button" class="nick-reroll" id="nick-reroll" aria-label="다른 닉네임 뽑기" title="다른 닉네임 뽑기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div><p class="form-hint">커뮤니티에서는 닉네임만 보여요. 실명은 받지 않아요.</p><p class="error-msg" id="signup-nick-err"></p></div>
+      <div class="form-group"><label>이메일</label><input type="email" id="signup-email" autocomplete="email" placeholder="example@email.com"><p class="error-msg" id="signup-email-err"></p></div>
       <div class="form-group"><label>비밀번호</label><input type="password" id="signup-pw" placeholder="비밀번호를 입력하세요 (6자 이상)"><p class="error-msg" id="signup-pw-err"></p></div>
       <div class="form-group"><label>비밀번호 확인</label><input type="password" id="signup-pw2" placeholder="비밀번호를 다시 입력하세요"><p class="error-msg" id="signup-pw2-err"></p></div>
       <button class="form-submit" id="signup-submit">회원가입</button>
+      <p class="auth-note">이메일은 로그인에만 쓰이고 다른 회원에게 보이지 않아요.</p>
       <p style="text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;">이미 회원이신가요? <a id="go-login" href="#" style="color:var(--green);font-weight:600;">로그인</a></p>
+    </div>
+    <div class="auth-panel" id="panel-account">
+      <p class="account-hi">지금 <strong id="account-nick"></strong>(으)로 함께하고 있어요.</p>
+      <a class="form-submit account-go" href="community.html">커뮤니티로 가기</a>
+      <button class="account-logout" id="logout-btn" type="button">로그아웃</button>
     </div>
   </div>
 </div>
 
-<script src="assets/site.js?v=84506daa"></script>
+<script src="assets/firebase-config.js?v=94fa73a1"></script>
+<script type="module" src="assets/hwa-auth.js?v=232a23db"></script>
+<script src="assets/site.js?v=ca643091"></script>
 </body>
 </html>

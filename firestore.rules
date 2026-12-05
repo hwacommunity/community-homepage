@@ -1,0 +1,60 @@
+rules_version = '2';
+// 화커뮤니티 커뮤니티 보안 규칙
+// - 글과 댓글은 로그인한 회원만 읽고 쓸 수 있어요.
+// - 작성자는 프로필 닉네임으로만 기록되고, 이메일은 저장하지 않아요.
+// - 자기 글·댓글만 지울 수 있어요. (글쓴이는 자기 글에 달린 댓글도 지울 수 있어요.)
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function myNick() { return get(/databases/$(db)/documents/profiles/$(request.auth.uid)).data.nickname; }
+    function textOk(s, min, max) { return s is string && s.size() >= min && s.size() <= max; }
+
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt'])
+        && textOk(request.resource.data.nickname, 2, 16);
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'createdAt', 'likes', 'commentCount'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname == myNick()
+        && request.resource.data.category in ['일상', '고민', '응원', '정보']
+        && textOk(request.resource.data.title, 0, 80)
+        && textOk(request.resource.data.body, 1, 3000)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likes == []
+        && request.resource.data.commentCount == 0;
+
+      // 공감: 자기 uid 하나만 넣거나 빼기
+      // 댓글 수: 1씩만 바뀌기 (댓글 추가·삭제와 함께 일괄 처리)
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && (request.resource.data.likes.toSet().difference(resource.data.likes.toSet()).hasOnly([request.auth.uid])
+          && resource.data.likes.toSet().difference(request.resource.data.likes.toSet()).hasOnly([request.auth.uid])))
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
+          && (request.resource.data.commentCount == resource.data.commentCount + 1
+           || request.resource.data.commentCount == resource.data.commentCount - 1))
+      );
+
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'body', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nickname == myNick()
+          && textOk(request.resource.data.body, 1, 1000)
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid
+          || get(/databases/$(db)/documents/posts/$(postId)).data.uid == request.auth.uid);
+      }
+    }
+  }
+}
