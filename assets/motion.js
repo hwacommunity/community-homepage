@@ -69,24 +69,39 @@
     all.forEach(e => io.observe(e));
   }
 
-  /* 4. Activities 문구 */
+  /* 4. Activities: 문구가 떠오르고, 카드 6장이 열마다 다른 속도로 올라와 2행 3열로 맞춰져요 */
   function acts() {
     const sec = document.querySelector('.ab-acts'); if (!sec) return;
-    const head = sec.querySelector('.ac-head'), grid = sec.querySelector('.ac-grid');
-    const lines = sec.querySelectorAll('.ac-line');
-    lines.forEach((l, i) => l.style.setProperty('--d', (i * 140) + 'ms'));
+    const head = sec.querySelector('.ac-head'), stage = sec.querySelector('.ac-stage');
+    const cards = [...sec.querySelectorAll('.ac-card')];
+    sec.querySelectorAll('.ac-line').forEach((l, i) => l.style.setProperty('--d', (i * 140) + 'ms'));
     if (reduce || !('IntersectionObserver' in window)) { head.classList.add('m-in'); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { head.classList.add('m-in'); io.disconnect(); } }), { threshold: 0.3 });
     io.observe(head);
+    const COLS = [ // 열마다 출발 시점과 올라올 거리(무대 높이 배수)가 달라요 → 속도가 달라 보여요
+      { start: 0.10, dist: 1.15 },
+      { start: 0.02, dist: 1.65 },
+      { start: 0.16, dist: 1.35 },
+    ];
+    const END = 0.8, ease = t => 1 - Math.pow(1 - t, 3), clamp = v => Math.min(1, Math.max(0, v));
+    const mq = matchMedia('(max-width: 860px)');
     let raf = 0;
     const tick = () => {
       raf = 0;
-      const vh = innerHeight, top = grid.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, (vh * 0.75 - top) / (vh * 0.9)));
-      head.style.setProperty('--sc', (1 - p * 0.2).toFixed(4));
-      head.style.setProperty('--op', (1 - p).toFixed(4));
+      if (mq.matches) { cards.forEach(c => c.style.removeProperty('--ty')); head.style.setProperty('--sc', 1); head.style.setProperty('--op', 1); return; }
+      const r = sec.getBoundingClientRect(), H = stage.offsetHeight;
+      const p = clamp(((parseFloat(getComputedStyle(stage).top) || 0) - r.top) / Math.max(1, r.height - H));
+      cards.forEach((c, i) => {
+        const col = COLS[i % 3];
+        const t = ease(clamp((p - col.start) / (END - col.start)));
+        c.style.setProperty('--ty', ((1 - t) * col.dist * H).toFixed(1) + 'px');
+      });
+      const f = clamp((p - 0.22) / 0.4);
+      head.style.setProperty('--sc', (1 - f * 0.12).toFixed(4));
+      head.style.setProperty('--op', (1 - f).toFixed(4));
     };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener('resize', tick);
     tick();
   }
 
