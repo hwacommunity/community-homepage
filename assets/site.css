@@ -642,8 +642,8 @@
   }
   @media (max-width: 1100px) { .sc-nav { display: none; } }
   /* 첫 화면 제목 전용 글꼴: 차이 활짝체 Heavy (제목 글자만 담은 작은 파일) */
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=2') format('woff2'); font-weight: 500; font-display: swap; }
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=3') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=3') format('woff2'); font-weight: 700; font-display: swap; }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }
@@ -1213,7 +1213,6 @@
   }
 
   /* ===== 소개 v2: 히어로 + 비전 (토스 회사소개 구조) ===== */
-  .pg-about #hwa-nav:not(.scrolled) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .pg-about .ab { overflow-x: clip; }
   .pg-about .ab-in { max-width: 1240px; padding: 0 max(5%, 24px); }
   .pg-about .ab-hero { position: relative; margin-top: calc(-1 * var(--nav-h)); padding: calc(var(--nav-h) + clamp(9rem, 22vh, 15rem)) 0 clamp(6rem, 13vh, 9rem); }
@@ -1233,4 +1232,20 @@
     .ab-cloud { top: -30%; height: 90%; width: 190%; }
     .ab-vision .ab-row { grid-template-columns: 1fr; gap: 1.4rem; padding-bottom: 5rem; }
     .ab-vision h2 br { display: none; }
+  }
+
+  /* 소개 히어로: 홈과 같은 삽화 카드 + 차이활짝 제목 */
+  .ab-hero2 { padding: 4px 0 0; }
+  .pg-about .ab-hero2 .ab-in { max-width: none; padding: 0 20px; }
+  .ab-art { height: clamp(440px, calc(92svh - var(--nav-h)), 820px); aspect-ratio: auto; width: 100%; border-radius: 28px; }
+  .ab-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
+  :root[data-theme="dark"] .ab-art .art-night { display: block; }
+  .ab-over h1 { font-size: clamp(2.3rem, 5vw, 4rem); }
+  .pg-about .ab-vision { padding-top: clamp(4rem, 9vh, 6.5rem); }
+  .ab-vision .ab-label::before { background: var(--accent); }
+  @media (max-width: 760px) {
+    .pg-about .ab-hero2 .ab-in { padding: 0 12px; }
+    .ab-art { height: calc(72svh - var(--nav-h)); min-height: 380px; border-radius: 20px; }
+    .ab-art img { object-position: 42% 100%; }
+    .ab-over h1 { font-size: min(2.3rem, calc((100vw - 72px) / 10)); }
   }
