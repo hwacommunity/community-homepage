@@ -309,11 +309,11 @@ document.addEventListener('DOMContentLoaded', function () {
   })();
 
 /* hero word roll (home only) */
-  // Hero word roll: "함께 ___" turns through what we do together.
+  // Hero phrase roll: "우리는 ___ 화커뮤니티" turns through the ways we are here.
   (function () {
     var slot = document.getElementById('hero-roll');
     if (!slot) return;
-    var WORDS = ['하는', '걷는', '웃는', '쉬어가는', '이야기하는', '피어나는'];
+    var WORDS = ['함께 하는', '곁에 있는', '천천히 걷는', '마음을 나누는', '다시 웃는', '서로 기대는', '잠시 쉬어가는', '같이 피어나는'];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // keep the static word
 
     function S(x, k, c) { return { x: x, v: 0, t: x, k: k, c: c }; }
