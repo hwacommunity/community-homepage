@@ -642,8 +642,8 @@
   }
   @media (max-width: 1100px) { .sc-nav { display: none; } }
   /* 첫 화면 제목 전용 글꼴: 차이 활짝체 Heavy (제목 글자만 담은 작은 파일) */
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=3') format('woff2'); font-weight: 500; font-display: swap; }
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=3') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=4') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=4') format('woff2'); font-weight: 700; font-display: swap; }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }
