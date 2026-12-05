@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.sc, .ig-hero, .ig-panel, .ig-ansan').forEach(b => io.observe(b));
 })();
 
-/* home scenes: reveal each screen and keep the side indicator in step */
+/* home scenes: reveal each screen, and a side table of contents like toss.im */
 (function () {
   const scenes = [...document.querySelectorAll('.sc, .sc-first, .morph')];
   if (!scenes.length) return;
@@ -420,21 +420,40 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   const nav = document.getElementById('sc-nav');
   if (!nav) return;
-  scenes.forEach((s, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('aria-label', s.dataset.label || `화면 ${i + 1}`); b.title = s.dataset.label || '';
-    b.addEventListener('click', () => s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
-    nav.appendChild(b);
+
+  // 목차 항목: 일반 화면은 1개, 모핑 구간은 단계마다 1개
+  const items = [];
+  scenes.forEach(s => {
+    if (s.classList.contains('morph')) {
+      const steps = [...s.querySelectorAll('.mt')];
+      const names = ['전국', '이유', '마음', '경기도', '안산'];
+      steps.forEach((_, k) => items.push({ label: names[k] || `단계 ${k + 1}`, el: s, step: k, steps: steps.length, dark: k === 2 }));
+    } else items.push({ label: s.dataset.label || '', el: s, dark: s.classList.contains('sc-dark') });
   });
-  const btns = [...nav.children];
-  const setActive = () => {
-    const mid = window.innerHeight / 2;
-    let idx = 0;
-    scenes.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
-    btns.forEach((b, i) => { b.classList.toggle('on', i === idx); if (i === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    nav.classList.toggle('on-dark', scenes[idx].classList.contains('sc-dark'));
+  const targetY = it => {
+    const top = it.el.getBoundingClientRect().top + window.scrollY;
+    if (it.step == null) return top;
+    const total = it.el.offsetHeight - window.innerHeight;
+    return top + total * (it.step / (it.steps - 1));
   };
+  nav.innerHTML = '<ol>' + items.map((it, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${it.label}</span></button></li>`).join('') + '</ol>';
+  const btns = [...nav.querySelectorAll('button')];
+  btns.forEach((b, i) => b.addEventListener('click', () => window.scrollTo({ top: targetY(items[i]) + 1, behavior: reduce ? 'auto' : 'smooth' })));
+
+  let current = -1;
+  const setActive = () => {
+    const y = window.scrollY + window.innerHeight * 0.45;
+    let idx = 0;
+    items.forEach((it, i) => { if (targetY(it) - (it.step ? (it.el.offsetHeight - window.innerHeight) / (2 * (it.steps - 1)) : 0) <= y) idx = i; });
+    if (idx === current) return;
+    current = idx;
+    btns.forEach((b, i) => { b.classList.toggle('on', i === idx); if (i === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    nav.classList.toggle('on-dark', !!items[idx].dark);
+  };
+  // 첫 화면을 지나면 나타나요
+  const showHide = () => nav.classList.toggle('shown', window.scrollY > window.innerHeight * 0.35);
   let ticking = false;
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { setActive(); ticking = false; }); } }, { passive: true });
-  setActive();
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { setActive(); showHide(); ticking = false; }); } }, { passive: true });
+  window.addEventListener('resize', () => { current = -1; setActive(); });
+  setActive(); showHide();
 })();
