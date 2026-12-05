@@ -6,17 +6,18 @@
  *   charts:  비율 막대. items의 value는 사람 수나 횟수 같은 실제 숫자 (퍼센트는 자동으로 계산돼요)
  */
 window.HWA_STATS = {
+  // ※ 지금 숫자는 화면 확인용 예시예요. 실제 집계 숫자로 바꾸면 아래 source 문구도 함께 바꿔 주세요.
   asOf: '',
-  source: '',
+  source: '지금 보이는 숫자는 예시예요. 실제 집계한 숫자로 곧 바꿀게요.',
   tiles: [
-    // { label: '함께한 사람', value: 0, unit: '명', note: '한 번이라도 모임에 참여한 사람' },
-    // { label: '열린 모임', value: 0, unit: '회' },
-    // { label: '다시 찾아온 비율', value: 0, unit: '%' },
-    // { label: '함께한 시간', value: 0, unit: '년' },
+    { label: '함께한 사람', value: 128, unit: '명', note: '한 번이라도 모임에 참여한 사람' },
+    { label: '열린 모임', value: 46, unit: '회' },
+    { label: '다시 찾아온 비율', value: 62, unit: '%', note: '두 번 이상 참여한 사람' },
+    { label: '함께한 시간', value: 3, unit: '년' },
   ],
   charts: [
-    // { title: '나이대', unit: '명', items: [ { label: '20대 초반', value: 0 }, { label: '20대 후반', value: 0 } ] },
-    // { title: '처음 알게 된 경로', unit: '명', items: [ { label: '인스타그램', value: 0 }, { label: '지인 소개', value: 0 } ] },
+    { title: '나이대', unit: '명', items: [ { label: '19~24세', value: 38 }, { label: '25~29세', value: 52 }, { label: '30~34세', value: 27 }, { label: '35~39세', value: 11 } ] },
+    { title: '처음 알게 된 경로', unit: '명', items: [ { label: '인스타그램', value: 47 }, { label: '청년센터 안내', value: 35 }, { label: '지인 소개', value: 29 }, { label: '검색', value: 17 } ] },
   ],
 };
 
