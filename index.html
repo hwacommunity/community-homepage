@@ -85,6 +85,13 @@
   .hero-copy { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: end; margin-top: 3rem; }
   .hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.7rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.045em; }
   .hero h1 em { font-style: normal; color: var(--accent); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  /* word roll: the last word of the line rolls to the next one, syllable by syllable */
+  .roll-line { white-space: nowrap; }
+  .roll-slot { position: relative; display: inline-block; vertical-align: bottom; height: 1.18em; clip-path: inset(0 -0.6em); }
+  .roll-word { position: absolute; left: 0; top: 0; display: flex; white-space: nowrap; }
+  .roll-word.roll-static { position: static; }
+  .roll-ch { display: inline-block; white-space: pre; will-change: transform, opacity; }
   .hero-lead { font-size: 1.1rem; color: var(--body); margin-bottom: 1.6rem; }
   .hero-btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
   .btn-primary { background: var(--accent); color: #fff; padding: 0.9rem 1.7rem; border-radius: 12px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
@@ -5238,7 +5245,7 @@
 </svg>
 </div>
     <div class="hero-copy">
-      <h1>혼자가 아니에요,<br><em>함께 피어나는</em> 화커뮤니티</h1>
+      <h1>혼자가 아니에요,<br><em class="roll-line"><span class="sr-only">함께 피어나는</span><span aria-hidden="true">함께 <span class="roll-slot" id="hero-roll"><span class="roll-word roll-static">피어나는</span></span></span></em><br>화커뮤니티</h1>
       <div>
         <p class="hero-lead">우울과 고립 속에서도 조금씩 나아갈 수 있도록, 화커뮤니티가 함께합니다. 따뜻한 연결과 실질적인 지원을 제공합니다.</p>
         <div class="hero-btns">
@@ -5754,6 +5761,72 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     if (mq.addEventListener) mq.addEventListener('change', follow);
     label();
+  })();
+</script>
+<script>
+  // Hero word roll: "함께 ___" turns through what we do together.
+  (function () {
+    var slot = document.getElementById('hero-roll');
+    if (!slot) return;
+    var WORDS = ['피어나는', '걷는', '웃는', '쉬어가는', '이야기하는'];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // keep the static word
+
+    function S(x, k, c) { return { x: x, v: 0, t: x, k: k, c: c }; }
+    function step(s, dt) { var a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; }
+    var width = S(0, 320, 30), live = [], timers = [], i = 0, running = false, last = 0;
+    function after(sec, fn) { timers.push({ t: sec, fn: fn }); }
+
+    function make(word) {
+      var el = document.createElement('span'); el.className = 'roll-word';
+      var letters = Array.from(word).map(function (ch) {
+        var l = document.createElement('span'); l.className = 'roll-ch'; l.textContent = ch; el.appendChild(l);
+        return { el: l, s: S(1, 420, 26) };   // 1 = below, 0 = in place, -1 = above
+      });
+      slot.appendChild(el);
+      return { el: el, letters: letters, out: false };
+    }
+    function show(word, first) {
+      live.forEach(function (w) {
+        if (w.out) return; w.out = true;
+        w.letters.forEach(function (l, k) { after(k * 0.03, function () { l.s.t = -1; }); });
+        after(1, function () { w.el.remove(); live = live.filter(function (x) { return x !== w; }); });
+      });
+      var w = make(word);
+      w.letters.forEach(function (l, k) {
+        if (first) { l.s.x = l.s.t = 0; } else after(0.08 + k * 0.04, function () { l.s.t = 0; });
+      });
+      live.push(w);
+      width.t = w.el.offsetWidth; if (first) width.x = width.t;
+      wake();
+    }
+    function settled() {
+      if (timers.length || Math.abs(width.x - width.t) > 0.3 || Math.abs(width.v) > 0.3) return false;
+      return live.every(function (w) { return w.letters.every(function (l) { return Math.abs(l.s.x - l.s.t) < 0.002 && Math.abs(l.s.v) < 0.01; }); });
+    }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+      for (var j = timers.length - 1; j >= 0; j--) if ((timers[j].t -= dt) <= 0) timers.splice(j, 1)[0].fn();
+      for (var n = 0; n < 4; n++) {
+        step(width, dt / 4);
+        live.forEach(function (w) { w.letters.forEach(function (l) { step(l.s, dt / 4); }); });
+      }
+      slot.style.width = width.x + 'px';
+      live.forEach(function (w) { w.letters.forEach(function (l) {
+        l.el.style.transform = 'translateY(' + (l.s.x * 105) + '%)';
+        l.el.style.opacity = Math.max(0, Math.min(1, 1 - Math.abs(l.s.x) * 0.9));
+      }); });
+      if (settled()) { running = false; return; }
+      requestAnimationFrame(frame);
+    }
+    function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+    slot.innerHTML = '';
+    show(WORDS[0], true);
+    if (document.fonts) document.fonts.ready.then(function () { width.t = live[live.length - 1].el.offsetWidth; wake(); });
+    setInterval(function () {
+      if (document.hidden) return;
+      i = (i + 1) % WORDS.length; show(WORDS[i]);
+    }, 2600);
   })();
 </script>
 </body>
