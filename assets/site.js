@@ -475,12 +475,3 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', () => { current = -1; setActive(); });
   setActive(); showHide();
 })();
-
-/* 좁은 화면에서는 삽화의 왼쪽(창가의 청년)이 보이도록 맞춰요 */
-(function () {
-  const arts = document.querySelectorAll('.hero-home .hero-art svg');
-  if (!arts.length) return;
-  const mq = window.matchMedia('(max-width: 768px)');
-  const fit = () => arts.forEach(s => s.setAttribute('preserveAspectRatio', mq.matches ? 'xMinYMax slice' : 'xMidYMax slice'));
-  fit(); mq.addEventListener('change', fit);
-})();
