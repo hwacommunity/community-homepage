@@ -1409,3 +1409,36 @@ span.hx-tab { cursor: default; }
 .hero-art .px-canvas { object-position: 50% 78%; }
 .ab-art .px-canvas, .ab-art img.px-img { object-position: 50% 62%; }
 @media (max-width: 760px) { .hero-art .px-canvas { object-position: 44% 78%; } .ab-art .px-canvas { object-position: 42% 62%; } }
+/* Culture — 화커뮤니티가 함께하는 방식(모토). 왼쪽 카드는 붙어 있고, 오른쪽 항목이 화면 가운데 오면 카드가 바뀌어요 */
+.ab-culture { padding: clamp(5rem, 12vh, 8rem) 0 clamp(5rem, 12vh, 8rem); }
+.pg-about .ab-culture .ab-in { max-width: 1240px; }
+.cu-title { margin: 0; padding-bottom: clamp(2.5rem, 6vh, 4.5rem); border-bottom: 1px solid var(--hair); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; color: var(--ink); }
+.ab-culture .ab-label { margin-top: clamp(2rem, 5vh, 3.5rem); display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: var(--body); }
+.ab-culture .ab-label::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); opacity: 1; }
+.cu-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 2.3fr); gap: clamp(2rem, 7vw, 8rem); margin-top: clamp(1.8rem, 4vh, 3rem); align-items: start; }
+.cu-card { position: sticky; top: calc(var(--nav-h) + 6vh); aspect-ratio: 465 / 610; border-radius: clamp(28px, 4vw, 48px); overflow: hidden; isolation: isolate; background: #4A8FEA; }
+.cu-sky { position: absolute; inset: -20%; z-index: -1; filter: blur(18px); transition: background 0.9s ease;
+  background: radial-gradient(60% 9% at 50% 51%, #FFD27A 0%, rgba(255,210,122,0) 100%), radial-gradient(120% 14% at 50% 50%, #2B2A6E 0%, rgba(43,42,110,0) 60%), linear-gradient(180deg, #3A8EEA 0%, #6FA8F0 30%, #F6A6B2 44%, #FFC98A 52%, #9CB8F0 62%, #6E9EEA 100%);
+  animation: cuDrift 9s ease-in-out infinite alternate; }
+.cu-card[data-on="1"] .cu-sky { background: radial-gradient(60% 9% at 50% 51%, #FFF1B8 0%, rgba(255,241,184,0) 100%), radial-gradient(120% 14% at 50% 50%, #3B2A6E 0%, rgba(59,42,110,0) 60%), linear-gradient(180deg, #6A5BD8 0%, #9A8BEF 30%, #F4B6D8 44%, #FFE1A8 52%, #C7B8F4 62%, #8C7CE6 100%); }
+.cu-card[data-on="2"] .cu-sky { background: radial-gradient(60% 9% at 50% 51%, #FFE6A0 0%, rgba(255,230,160,0) 100%), radial-gradient(120% 14% at 50% 50%, #5A2A4E 0%, rgba(90,42,78,0) 60%), linear-gradient(180deg, #F08A5A 0%, #F6A878 30%, #FFC2A0 44%, #FFE0A0 52%, #F2B49A 62%, #E88A72 100%); }
+@keyframes cuDrift { from { transform: translateY(-2%) scaleY(1); } to { transform: translateY(2%) scaleY(1.06); } }
+.cu-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0; transform: translateY(14px); filter: blur(8px); transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease; }
+.cu-face.is-on { opacity: 1; transform: none; filter: none; }
+.cu-face b { font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; background: linear-gradient(180deg, #2B2A8E 0%, #2B2A8E 38%, #8A5A2A 52%, #E89AA6 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cu-list { list-style: none; margin: 0; padding: 0; }
+.cu-item { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 clamp(1rem, 3vw, 3rem); padding: 0.4rem 0 clamp(6rem, 22vh, 13rem); border-bottom: 1px solid var(--hair); opacity: 0.28; transition: opacity 0.5s ease; }
+.cu-item + .cu-item { padding-top: clamp(2.5rem, 6vh, 3.5rem); }
+.cu-item:last-child { border-bottom: 0; }
+.cu-item.is-on { opacity: 1; }
+.cu-num { font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 500; color: var(--mute); line-height: 1.4; }
+.cu-item h3 { margin: 0; font-size: clamp(1.25rem, 1.9vw, 1.6rem); font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; color: var(--ink); }
+.cu-en { display: block; }
+.cu-item p { margin: 0.2rem 0 0; font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.75; color: var(--body); }
+@media (max-width: 860px) {
+  .cu-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .cu-card { position: relative; top: 0; aspect-ratio: 16 / 10; }
+  .cu-item { grid-template-columns: 2.8rem minmax(0, 1fr); padding: 1.6rem 0 !important; opacity: 1; }
+  .cu-item p { grid-column: 2; margin-top: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cu-sky { animation: none; } .cu-face, .cu-item { transition: none; } }
