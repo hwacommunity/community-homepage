@@ -439,6 +439,22 @@ document.addEventListener('DOMContentLoaded', function () {
   nav.innerHTML = '<ol>' + items.map((it, i) => `<li><button type="button" data-i="${i}"><i aria-hidden="true"></i><span>${it.label}</span></button></li>`).join('') + '</ol>';
   const btns = [...nav.querySelectorAll('button')];
   btns.forEach((b, i) => b.addEventListener('click', () => window.scrollTo({ top: targetY(items[i]) + 1, behavior: reduce ? 'auto' : 'smooth' })));
+  // 초점(가리킨 항목, 없으면 현재 화면)에서 멀어질수록 줄이 짧아져요
+  let hover = -1;
+  const focusOn = () => {
+    const f = hover >= 0 ? hover : current;
+    btns.forEach((b, i) => {
+      const d = Math.abs(i - f);
+      b.style.setProperty('--w', Math.max(8, 44 - d * 9) + 'px');
+      b.classList.toggle('focus', i === f);
+    });
+  };
+  btns.forEach((b, i) => {
+    b.addEventListener('mouseenter', () => { hover = i; focusOn(); });
+    b.addEventListener('focus', () => { hover = i; focusOn(); });
+    b.addEventListener('blur', () => { hover = -1; focusOn(); });
+  });
+  nav.addEventListener('mouseleave', () => { hover = -1; focusOn(); });
 
   let current = -1;
   const setActive = () => {
@@ -449,6 +465,7 @@ document.addEventListener('DOMContentLoaded', function () {
     current = idx;
     btns.forEach((b, i) => { b.classList.toggle('on', i === idx); if (i === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     nav.classList.toggle('on-dark', !!items[idx].dark);
+    focusOn();
   };
   // 첫 화면을 지나면 나타나요
   const showHide = () => nav.classList.toggle('shown', window.scrollY > window.innerHeight * 0.35);

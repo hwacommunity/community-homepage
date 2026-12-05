@@ -619,33 +619,24 @@
   .sc.in .ig-nest .n-in { transform: none; }
   .sc.in .ig-map .m-pulse { animation: m-pulse 2.4s ease-out 1.2s infinite; }
 
-  /* side table of contents (toss.im style) */
+  /* side table of contents (toss.im style): lines swell around the pointer */
   .sc-nav { position: fixed; left: 26px; top: 50%; transform: translate(-12px, -50%); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
   .sc-nav.shown { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
-  .sc-nav ol { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-  .sc-nav button { display: grid; grid-template-columns: 40px auto; align-items: center; gap: 10px; height: 16px; padding: 0 8px 0 0; border: none; background: none; cursor: pointer; font-family: inherit; color: var(--ink); }
-  .sc-nav i { display: block; width: 14px; height: 2px; border-radius: 2px; background: var(--line-strong); transition: width .35s cubic-bezier(.2,.8,.2,1), background .3s; }
-  .sc-nav li:nth-child(3n+2) i { width: 18px; }
-  .sc-nav li:nth-child(3n) i { width: 11px; }
-  .sc-nav span { font-size: 0.86rem; font-weight: 700; white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .25s; pointer-events: none; }
-  .sc-nav button.on i { width: 40px; background: var(--ink); }
-  .sc-nav button.on span { opacity: 1; transform: none; }
-  .sc-nav:hover span { opacity: .55; transform: none; }
-  .sc-nav:hover button.on span, .sc-nav button:hover span, .sc-nav button:focus-visible span { opacity: 1; }
-  .sc-nav button:hover i { background: var(--ink); }
+  .sc-nav ol { list-style: none; display: flex; flex-direction: column; }
+  .sc-nav button { display: flex; align-items: center; gap: 14px; height: 18px; padding: 0 10px 0 0; border: none; background: none; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .sc-nav i { display: block; width: var(--w, 12px); height: 2px; border-radius: 2px; background: var(--line-strong); transition: width .35s cubic-bezier(.2,.8,.2,1), background .25s; }
+  .sc-nav button.focus i, .sc-nav button.on i { background: var(--ink); }
+  .sc-nav span { font-size: 0.92rem; font-weight: 700; white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s; pointer-events: none; }
+  .sc-nav button.focus span { opacity: 1; transform: none; }
   .sc-nav.on-dark button { color: #fff; }
   .sc-nav.on-dark i { background: rgba(255,255,255,.32); }
-  .sc-nav.on-dark button.on i, .sc-nav.on-dark button:hover i { background: #fff; }
-  .sc-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  /* 좁은 화면: 줄만 보이고, 가리키면 이름표가 나와요 */
+  .sc-nav.on-dark button.focus i, .sc-nav.on-dark button.on i { background: #fff; }
+  .sc-nav button:focus-visible { outline: none; }
+  .sc-nav button:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width: 1399px) {
     .sc-nav { left: 18px; }
-    .sc-nav span { padding: 2px 8px; border-radius: 6px; background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .sc-nav span { padding: 3px 9px; border-radius: 7px; background: var(--surface); box-shadow: 0 2px 12px rgba(0,0,0,.1); }
     .sc-nav.on-dark span { background: #1C1F36; }
-    .sc-nav button.on span { opacity: 0; }
-    .sc-nav:hover button.on span, .sc-nav button:hover span { opacity: 1; }
-    .sc-nav button { grid-template-columns: 28px auto; }
-    .sc-nav button.on i { width: 28px; }
   }
   @media (max-width: 1100px) { .sc-nav { display: none; } }
   @media (prefers-reduced-motion: reduce) { .sc .rv { opacity: 1; transform: none; transition: none; } .sc-cue svg { animation: none; } .sc .ig-nest .n-in, .sc .ig-trend-bar i, .sc .ig-bt i, .sc .ig-dots .d.on { transform: none; transition: none; } .sc .ig-people svg.on { fill: var(--accent); } }
