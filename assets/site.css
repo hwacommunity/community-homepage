@@ -1,10 +1,10 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --ink: #222222; --body: #3F3F3F; --mute: #6A6A6A; --hair: #DDDDDD; --soft: #F7F7F7;
-    --accent: #D4531F; --accent-dark: #B4441A;
-    --place: #FFF6EE; --place-line: #E3C4A8; --icon-bg: #FBE6D6;
-    --white: #ffffff; --page: #ffffff; --surface: #ffffff; --line-strong: var(--line-strong);
-    --nav-bg: rgba(255,255,255,0.96); --on-ink: #ffffff; --ink-hover: #000000; --footer-bg: #222222; --red: #D4531F; --nav-h: 72px;
+    --accent: #413A93; --accent-dark: #2F2A75; --accent-fill: #413A93;
+    --place: #F4F3FB; --place-line: #D3D0EC; --icon-bg: #E8E6F6;
+    --white: #ffffff; --page: #ffffff; --surface: #ffffff; --line-strong: #B5B5B5;
+    --nav-bg: rgba(255,255,255,0.96); --on-ink: #ffffff; --ink-hover: #000000; --footer-bg: #222222; --red: #E5005A; --nav-h: 72px;
     --r-card: 16px; --r-big: 28px;
     /* legacy names still used by inline styles / scripts */
     --green: var(--accent); --green-light: var(--accent-dark); --gray: var(--mute);
@@ -13,8 +13,8 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --ink: #ECEEF3; --body: #C6CBD6; --mute: #98A0B3; --hair: #2E3650; --soft: #1A2033;
-    --accent: #E8693A; --accent-dark: #D4531F;
-    --place: #2C2120; --place-line: #6B4532; --icon-bg: #3A2620;
+    --accent: #8F88EA; --accent-dark: #4B43B5; --accent-fill: #5A52C8;
+    --place: #1D1F3B; --place-line: #3F3C78; --icon-bg: #27264D;
     --white: #121726; --page: #121726; --surface: #1A2033; --line-strong: #465070;
     --nav-bg: rgba(18,23,38,0.92); --on-ink: #121726; --ink-hover: #FFFFFF; --footer-bg: #0B0F1A;
   }
@@ -82,7 +82,7 @@
   .roll-ch { display: inline-block; white-space: pre; will-change: transform, opacity; }
   .hero-lead { font-size: 1.1rem; color: var(--body); margin-bottom: 1.6rem; }
   .hero-btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-  .btn-primary { background: var(--accent); color: #fff; padding: 0.9rem 1.7rem; border-radius: 12px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: var(--accent-fill); color: #fff; padding: 0.9rem 1.7rem; border-radius: 12px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
   .btn-primary:hover { background: var(--accent-dark); }
   .btn-outline { background: var(--surface); color: var(--ink); padding: 0.9rem 1.7rem; border-radius: 12px; border: 1px solid var(--ink); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
   .btn-outline:hover { background: var(--soft); }
@@ -112,7 +112,7 @@
   .notice-item { display: flex; align-items: center; gap: 1.4rem; padding: 1.25rem 0.4rem; border-bottom: 1px solid var(--hair); cursor: pointer; transition: background 0.15s; }
   .notice-item:hover { background: var(--soft); }
   .notice-badge { font-size: 0.78rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; white-space: nowrap; min-width: 52px; text-align: center; }
-  .badge-new { background: var(--accent); color: #fff; }
+  .badge-new { background: var(--accent-fill); color: #fff; }
   .badge-event { background: var(--place); color: var(--accent); border: 1px solid var(--place-line); }
   .badge-info { background: var(--soft); color: var(--mute); border: 1px solid var(--hair); }
   .notice-title { flex: 1; font-size: 1.02rem; font-weight: 600; }
@@ -138,7 +138,7 @@
   .webinar-speaker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; color: var(--body); margin-top: auto; }
   .webinar-speaker strong { color: var(--ink); }
   .webinar-apply { width: 100%; background: var(--ink); color: var(--on-ink); border: none; padding: 0.85rem; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
-  .webinar-apply:hover { background: var(--accent); color: #fff; }
+  .webinar-apply:hover { background: var(--accent-fill); color: #fff; }
 
   /* OFFLINE */
   .offline-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
@@ -164,7 +164,7 @@
   }
   .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   .form-group textarea { resize: vertical; min-height: 84px; }
-  .form-submit { width: 100%; background: var(--accent); color: #fff; border: none; padding: 0.95rem; border-radius: 12px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 0.4rem; }
+  .form-submit { width: 100%; background: var(--accent-fill); color: #fff; border: none; padding: 0.95rem; border-radius: 12px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 0.4rem; }
   .form-submit:hover { background: var(--accent-dark); }
 
   /* CONTACT */
@@ -318,7 +318,7 @@
   .ig-nest { position: relative; width: 100%; max-width: 230px; margin: 0 auto; }
   .ig-nest svg { display: block; width: 100%; }
   .ig-nest .n-out { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; }
-  .ig-nest .n-in { fill: var(--accent); }
+  .ig-nest .n-in { fill: var(--accent-fill); }
   .n-lab { position: absolute; left: 0; right: 0; text-align: center; font-size: 0.85rem; line-height: 1.2; }
   .n-lab b { display: block; font-size: 1.25rem; font-weight: 800; }
   .n-lab-out { top: 9%; color: var(--accent); }
@@ -326,7 +326,7 @@
   .ig-ansan { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; align-items: center; padding: 2.4rem 2.6rem; background: var(--place); border-color: var(--place-line); }
   .ig-map { margin: 0; }
   .ig-map svg { display: block; width: 100%; max-width: 460px; margin: 0 auto; overflow: visible; }
-  .ig-map .m-sr { fill: var(--accent); stroke: var(--place); stroke-width: 1.5; stroke-linejoin: round; }
+  .ig-map .m-sr { fill: var(--accent-fill); stroke: var(--place); stroke-width: 1.5; stroke-linejoin: round; }
   .ig-map .m-dw { fill: var(--accent); fill-opacity: 0.32; stroke: var(--place); stroke-width: 1.5; stroke-linejoin: round; }
   .ig-map .m-t { font-size: 13px; font-weight: 700; fill: var(--ink); text-anchor: middle; font-family: inherit; paint-order: stroke; stroke: var(--place); stroke-width: 3px; }
   .ig-map .m-t-on { fill: #fff; stroke: none; }
@@ -340,7 +340,7 @@
   .ig-ansan-body .ig-venn svg { max-width: 300px; margin: 0; }
   .ig-venn svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
   .ig-venn .v { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 1.5; }
-  .ig-venn .v-core { fill: var(--accent); }
+  .ig-venn .v-core { fill: var(--accent-fill); }
   .ig-venn .v-t { font-size: 15px; font-weight: 700; fill: var(--ink); text-anchor: middle; font-family: inherit; }
   .ig-venn .v-core-t { font-size: 16px; font-weight: 800; fill: #fff; text-anchor: middle; font-family: inherit; }
   /* grow on reveal */
