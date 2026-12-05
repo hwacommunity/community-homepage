@@ -1729,3 +1729,13 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .bd-sw-t b { white-space: nowrap; }
 @media (max-width: 860px) { .bd-colors li { min-width: 0; } }
 .bd-font-link { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hair); transition: text-decoration-color .2s; } .bd-font-link:hover { text-decoration-color: var(--accent); }
+/* 로고 사용 규칙: 텍스트 위주로 간단하게 */
+.bd-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: clamp(2.4rem, 6vh, 3.6rem); }
+.bd-rule { padding: clamp(1.4rem, 2.6vw, 2rem); border-radius: 24px; background: var(--soft); }
+.bd-rule h3 { margin: 0 0 1rem; font-size: 1.08rem; font-weight: 700; color: var(--ink); }
+.bd-rule ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.bd-rule li { position: relative; padding-left: 1.9rem; font-size: 0.95rem; line-height: 1.6; color: var(--body); }
+.bd-rule li b { display: block; color: var(--ink); font-size: 1rem; }
+.bd-rule li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 20px; height: 20px; border-radius: 50%; background: var(--accent) center / 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.bd-rule.is-no li::before { background-color: #E5484D; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
+@media (max-width: 700px) { .bd-rules { grid-template-columns: 1fr; } }

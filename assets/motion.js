@@ -59,7 +59,7 @@
     const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2, .ms-title')];
     const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead, .pr-lead'
       + ', .mb-row > .ab-label, .ms-sec .ab-label, .ms-lead, .ms-meta'
-      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li, .bd-sec .ab-label, .bd-dl, .bd-h3, .bd-dos > li, .bd-colors > li')];
+      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li, .bd-sec .ab-label, .bd-dl, .bd-rule, .bd-colors > li')];
     // 같은 부모 안의 차례
     rises.forEach(el => {
       const sib = [...el.parentElement.children].filter(c => rises.includes(c));
@@ -67,7 +67,7 @@
       el.classList.add('mr');
     });
     // 8. 격자 카드는 같은 줄 안에서 왼쪽부터 차례로 (윗줄을 기다리지 않아요)
-    const cols = () => document.querySelectorAll('.mb-grid, .br-colors, .br-fonts, .br-voice, .br-rules, .br-logo, .bd-dos, .bd-colors').forEach(g => {
+    const cols = () => document.querySelectorAll('.mb-grid, .br-colors, .br-fonts, .br-voice, .br-rules, .br-logo, .bd-rules, .bd-colors').forEach(g => {
       const kids = [...g.children].filter(c => rises.includes(c)); if (!kids.length) return;
       const tops = [...new Set(kids.map(k => k.offsetTop))];
       kids.forEach(k => { const row = kids.filter(x => x.offsetTop === k.offsetTop); k.style.setProperty('--d', (row.indexOf(k) * 120) + 'ms'); });
