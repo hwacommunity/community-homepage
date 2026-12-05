@@ -1264,3 +1264,19 @@
   /* 소개: 제목을 삽화 아래, 왼쪽 정렬 */
   .ab-title { text-align: left; padding: clamp(2.4rem, 6vh, 3.6rem) 0 0; }
   .pg-about .ab-hero2 .ab-title { max-width: 1240px; margin: 0 auto; padding-left: max(5%, 4px); padding-right: max(5%, 4px); }
+
+  /* 소개: 비전 아래 활동 사진 카드 3개 */
+  .ab-vision .ab-row { padding-bottom: clamp(4rem, 9vh, 6rem); }
+  .ab-photos { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 26px); padding-bottom: 7rem; }
+  .ab-photo { position: relative; aspect-ratio: 28 / 32.5; border-radius: clamp(28px, 3.4vw, 44px); overflow: hidden; background: linear-gradient(170deg, var(--place), var(--icon-bg)); }
+  .ab-photo:nth-child(2) { background: linear-gradient(170deg, #EEF4FC, #DDE8F8); }
+  .ab-photo:nth-child(3) { background: linear-gradient(170deg, #FCF1F4, #F4E1EA); }
+  :root[data-theme="dark"] .ab-photo { background: linear-gradient(170deg, var(--place), var(--icon-bg)); }
+  .ab-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .ab-photo-ph { position: absolute; inset: 0; display: grid; place-items: center; }
+  .ab-photo-ph svg { width: 40px; height: 40px; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; opacity: .35; }
+  @media (max-width: 760px) {
+    .ab-photos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * max(5%, 24px)); padding: 0 max(5%, 24px) 4.5rem; scrollbar-width: none; }
+    .ab-photos::-webkit-scrollbar { display: none; }
+    .ab-photo { flex: 0 0 78%; scroll-snap-align: center; border-radius: 28px; }
+  }
