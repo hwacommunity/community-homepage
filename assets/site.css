@@ -770,6 +770,13 @@
   #hwa-nav.mega-on .nav-links a { color: var(--line-strong); }
   #hwa-nav.mega-on .nav-links a.mega-hot { color: var(--ink); }
   @media (max-width: 900px) { .mega { display: none; } }
+  /* 묶인 메뉴: 데스크톱에선 펼침 메뉴로, 모바일 메뉴에선 소제목 + 하위 항목으로 */
+  .nav-sub { display: none; list-style: none; }
+  @media (max-width: 900px) {
+    #hwa-nav .nav-links.open .has-sub > a { font-size: 0.8rem; font-weight: 600; color: var(--mute); border-bottom: none; padding: 0.9rem 0 0.2rem; pointer-events: none; }
+    #hwa-nav .nav-links.open .nav-sub { display: block; }
+    #hwa-nav .nav-links.open .nav-sub a { padding-left: 0.2rem; }
+  }
 
   /* 첫 화면 삽화: 둥근 카드 */
   .hero-home .section-inner { padding: 4px 20px 20px; }
