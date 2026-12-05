@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=109d9c11">
+<link rel="stylesheet" href="assets/site.css?v=558e310c">
 <script>
   // theme: saved choice wins, otherwise follow the device setting
   (function () {
@@ -62,7 +62,7 @@
 </nav>
 
 <main class="page-main">
-<section class="hero hero-home" id="hero">
+<section class="hero hero-home sc-first" id="hero" data-label="처음">
   <div class="section-inner">
     <div class="hero-art">
 <svg class="art-day" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="아침의 안산 중앙역 앞 로데오거리. 창가에 혼자 있는 청년의 집 현관문이 열려 있고, 길에는 가로수와 상가, 중앙역이 이어진다.">
@@ -4989,143 +4989,87 @@
         <p class="hero-sub">이미 회원이신가요? <a href="#" data-auth="login">로그인</a></p>
       </div>
     </div>
-    <div class="pcards" aria-label="회원이 되면">
-      <a class="pcard" href="webinar.html">
-        <div class="pc-visual pc-webinar" aria-hidden="true">
-          <div class="pc-glow"></div>
-          <div class="wb">
-            <div class="wb-top"><span class="wb-live"><i></i>웨비나</span><span class="wb-meta">Zoom · 무료</span></div>
-            <div class="wb-title">혼자여도 괜찮아</div>
-            <div class="wb-grid"><span class="wb-tile on"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24" class="off"><path d="M3 7h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM15 11l6-3v8l-6-3M2 3l20 18"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24" class="off"><path d="M3 7h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM15 11l6-3v8l-6-3M2 3l20 18"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span></div>
-            <div class="wb-bar"><span class="wb-btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="wb-btn"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg></span><span class="wb-leave">카메라는 꺼도 괜찮아요</span></div>
-          </div>
-          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        <h3>집에서 편하게 듣는<br>온라인 웨비나</h3>
-        <p>매월 1~2회, 전문가와 함께하는 무료 강의예요. 카메라를 켜지 않아도 듣기만 하며 참여할 수 있어요.</p>
-      </a>
-      <a class="pcard" href="offline.html">
-        <div class="pc-visual pc-offline" aria-hidden="true">
-          <div class="pc-glow"></div>
-          <svg class="of-map" viewBox="0 0 360 218"><path class="dw" d="M103.3,204.8 98.7,205.4 95.1,208.3 95.6,206.2 97.4,204.6 102.3,204.9 103.0,204.0 103.3,204.8ZM84.9,166.2 84.9,168.6 82.3,168.8 81.8,167.4 82.1,166.4 83.2,166.4 83.6,163.4 84.6,164.0 84.9,166.2ZM81.7,164.4 80.4,163.5 82.0,162.0 82.7,162.7 81.7,164.4ZM95.6,140.6 95.8,142.0 93.9,143.0 93.6,144.2 93.0,143.1 92.6,141.4 95.6,140.6ZM59.3,99.9 58.3,99.1 59.9,98.2 60.3,99.1 59.3,99.9ZM11.4,94.2 11.8,95.7 10.5,95.7 10.1,94.4 11.4,94.2ZM76.8,80.2 53.1,96.6 53.5,98.0 54.9,98.2 57.1,95.5 58.8,96.8 55.6,101.4 52.1,101.7 50.7,102.8 49.8,105.8 47.2,107.8 45.7,110.4 44.9,118.5 46.1,117.8 47.6,114.3 51.1,115.9 51.4,115.3 54.8,117.5 56.3,116.6 59.6,118.4 58.3,122.1 62.5,126.7 67.6,128.5 76.6,127.5 77.5,127.8 77.7,130.4 82.4,131.4 85.2,133.7 82.2,140.9 87.7,143.1 86.1,145.3 89.5,148.3 92.0,147.5 88.8,155.2 105.1,162.6 112.0,167.2 112.8,172.0 111.2,174.2 109.5,184.0 112.2,183.0 112.8,179.0 114.1,179.2 115.5,181.6 113.1,185.6 107.7,187.0 108.9,187.5 108.5,188.8 110.8,189.8 110.5,192.6 112.4,193.1 112.1,195.0 111.2,198.1 108.4,202.2 104.0,196.7 103.7,195.3 105.1,191.7 104.6,187.0 108.1,186.1 108.8,182.0 102.7,177.0 93.9,174.7 93.8,170.1 91.0,169.2 89.5,165.2 89.3,159.3 90.2,156.5 88.2,155.7 86.3,158.8 86.1,162.8 82.6,161.4 81.1,159.0 79.5,158.2 78.4,159.3 78.5,162.5 72.5,161.9 69.8,165.3 72.3,168.1 76.3,169.7 79.8,173.4 78.9,174.8 80.6,176.3 80.6,178.2 83.3,183.6 82.0,185.6 76.9,183.5 76.6,181.6 74.7,180.7 72.6,185.3 68.7,181.6 72.8,176.3 71.4,171.5 71.9,175.3 69.1,175.3 67.3,176.5 66.3,178.6 62.6,179.4 60.7,179.0 59.2,172.0 53.9,172.0 51.4,170.4 50.5,171.5 50.9,175.2 48.1,183.0 44.3,188.5 45.0,192.3 45.4,193.9 41.8,195.3 42.2,197.1 40.1,198.3 39.4,200.9 36.6,194.0 31.5,189.4 28.5,188.1 22.9,187.2 22.7,190.3 21.3,190.7 19.4,194.8 18.2,195.5 16.5,194.8 18.8,193.3 18.9,189.6 20.6,189.4 21.3,186.2 24.0,186.6 24.8,185.7 23.4,178.8 21.3,178.0 26.6,176.9 25.9,169.6 23.7,167.8 22.9,169.5 21.4,168.7 22.2,167.1 21.1,163.2 23.1,164.0 24.4,161.9 22.3,158.3 28.5,157.3 32.6,158.3 34.6,157.3 35.8,154.7 36.5,155.7 40.3,154.9 42.4,155.9 44.4,155.0 43.0,154.9 41.4,152.3 38.1,149.9 38.2,145.6 35.1,143.6 37.0,143.1 39.3,139.4 39.8,134.9 36.9,134.0 35.7,131.4 36.3,129.3 35.3,124.0 33.2,122.2 33.0,119.5 29.7,117.6 28.1,113.9 27.9,110.3 20.4,107.5 19.9,104.6 14.7,101.2 16.8,100.8 22.1,104.5 27.1,105.6 30.6,108.3 33.6,106.0 34.3,106.4 35.4,108.5 34.3,111.0 34.7,112.5 37.6,112.8 43.6,108.9 43.6,107.6 41.8,107.4 41.6,106.4 43.9,104.3 45.1,104.7 51.4,99.0 48.6,93.6 46.5,93.4 46.2,91.4 47.2,90.9 52.9,93.7 80.3,73.9 107.5,64.2 108.7,67.0 82.4,76.5 76.8,80.2ZM259.8,24.9 261.1,25.7 268.6,23.6 268.9,24.5 268.4,28.5 267.2,28.9 265.5,31.8 266.1,34.9 263.5,37.4 265.0,42.6 269.5,45.2 265.6,49.1 267.1,52.3 269.2,54.1 268.8,68.5 270.7,71.5 269.6,83.2 266.9,85.0 264.2,85.9 254.6,85.0 252.3,85.8 248.5,91.6 240.9,90.3 240.5,91.9 238.5,93.4 221.0,97.5 212.4,100.5 173.7,87.2 166.8,81.8 184.4,58.8 191.9,63.9 193.2,55.6 194.6,54.0 200.1,50.2 201.9,47.2 203.3,46.6 205.3,46.4 208.8,48.7 215.6,46.0 217.9,47.5 221.7,48.0 221.8,50.8 224.6,49.6 228.8,44.7 227.2,39.9 227.4,37.4 228.1,35.2 231.2,32.1 232.4,34.0 234.0,33.2 236.9,34.6 239.8,34.2 241.2,32.3 244.7,31.9 245.9,30.5 248.2,32.0 248.7,28.5 254.6,24.2 257.8,23.1 259.8,24.9Z"/><path class="sr" d="M268.6,23.6 270.7,24.0 274.8,22.2 276.4,25.3 279.9,27.1 288.4,25.8 294.0,21.3 295.7,18.1 302.8,10.4 306.2,10.1 310.1,11.6 311.3,16.6 311.2,20.4 313.3,22.1 313.8,27.3 315.1,29.4 312.5,32.0 312.4,33.9 310.3,34.9 310.8,36.3 308.1,38.3 307.2,40.3 307.3,44.4 305.4,50.0 303.6,50.3 302.9,52.6 301.7,53.0 301.5,54.9 298.2,55.7 298.1,57.3 295.2,58.8 295.5,65.7 296.5,66.7 296.2,68.0 299.4,69.4 303.5,68.0 307.4,71.2 310.4,69.1 312.6,69.1 313.7,70.3 315.8,68.7 323.8,66.9 327.2,70.9 326.0,71.3 326.2,72.4 327.7,73.4 330.4,73.5 329.2,77.9 331.0,82.4 330.1,83.9 342.5,82.2 342.6,84.2 344.6,86.4 344.3,88.8 346.6,91.6 349.8,92.8 350.0,94.4 348.0,96.9 345.5,97.5 343.1,100.3 343.0,103.1 341.6,104.0 340.0,111.5 338.3,109.3 336.5,108.9 331.9,104.7 328.8,98.4 327.3,99.8 322.0,100.0 320.5,98.9 318.7,98.9 316.1,95.8 317.0,99.7 311.5,103.6 309.9,108.2 306.0,109.7 300.7,104.4 299.7,106.2 299.4,111.1 293.8,115.8 283.0,116.3 278.7,118.3 273.9,125.0 269.0,122.0 267.0,119.2 266.2,115.0 258.1,110.5 256.2,101.2 258.5,101.1 257.9,98.3 252.9,99.1 246.5,94.7 252.3,85.8 254.6,85.0 264.5,85.9 269.6,83.2 270.7,71.5 268.8,68.5 269.2,54.1 267.1,52.3 265.6,49.1 269.5,45.2 265.0,42.6 263.5,37.8 266.1,34.9 265.5,31.8 267.2,28.9 268.4,28.5 268.6,23.6Z"/><g transform="translate(262 92)"><circle class="pulse" r="10"/><circle class="dot" r="5"/></g></svg>
-          <div class="of-card">
-            <div class="of-k">격월 소모임 · 안산</div>
-            <div class="of-n"><b>최대 10명</b>의 작은 자리</div>
-            <div class="of-seats"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        <h3>안산에서 작게 만나는<br>오프라인 소모임</h3>
-        <p>격월로 열리는 10명 이하의 모임이에요. 얼굴을 마주하는 경험을 부담 없이 천천히 늘려가요.</p>
-      </a>
-      <a class="pcard" href="community.html">
-        <div class="pc-visual pc-community" aria-hidden="true">
-          <div class="pc-glow"></div>
-          <div class="cmx">
-            <div class="cmx-b"><span class="av">고</span><div><b>포근한 고래</b><p>오늘은 집 앞까지 10분 걸었어요.</p></div><span class="hz">♥ 공감</span></div>
-            <div class="cmx-b r"><span class="av">별</span><div><b>느긋한 별</b><p>그것만으로도 대단해요!</p></div></div>
-            <div class="cmx-b"><span class="av">수</span><div><b>조용한 수달</b><p>저도 내일 같이 해볼게요.</p></div></div>
-          </div>
-          <span class="cmx-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg>닉네임으로 이야기 중</span>
-          <span class="pc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-        <h3>닉네임으로 편하게<br>함께 나누는 이야기</h3>
-        <p>회원끼리만 보는 익명 커뮤니티예요. 실명 없이 오늘의 마음을 남기고 서로 공감해요.</p>
-      </a>
-    </div>
+    <a class="sc-cue" href="#s-num" aria-label="아래로 이어서 보기"><span>스크롤해서 이어 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
   </div>
 </section>
 
-<!-- WHY: the problem in public data, and how we answer it -->
-<section class="hwa-section bg-soft why" id="why">
-  <div class="section-inner">
-    <div class="section-header fade-in">
-      <div class="section-label">Why 화커뮤니티</div>
-      <h2 class="section-title">혼자 방 안에 머무는 청년,<br>생각보다 가까이 있어요</h2>
-      <p class="section-sub">공공 조사로 본 고립·은둔 청년의 현실입니다.</p>
-    </div>
-
-    <div class="ig fade-in">
-      <!-- A. national headline: 100 people, 5 lit -->
-      <div class="ig-hero">
-        <div class="ig-dots" role="img" aria-label="청년 100명 중 5명이 고립·은둔 상태">
-          <span class="d" style="--i:0"></span><span class="d" style="--i:1"></span><span class="d" style="--i:2"></span><span class="d" style="--i:3"></span><span class="d" style="--i:4"></span><span class="d" style="--i:5"></span><span class="d" style="--i:6"></span><span class="d" style="--i:7"></span><span class="d" style="--i:8"></span><span class="d" style="--i:9"></span><span class="d" style="--i:10"></span><span class="d" style="--i:11"></span><span class="d" style="--i:12"></span><span class="d" style="--i:13"></span><span class="d" style="--i:14"></span><span class="d" style="--i:15"></span><span class="d" style="--i:16"></span><span class="d" style="--i:17"></span><span class="d" style="--i:18"></span><span class="d" style="--i:19"></span><span class="d" style="--i:20"></span><span class="d" style="--i:21"></span><span class="d" style="--i:22"></span><span class="d" style="--i:23"></span><span class="d" style="--i:24"></span><span class="d" style="--i:25"></span><span class="d" style="--i:26"></span><span class="d" style="--i:27"></span><span class="d" style="--i:28"></span><span class="d" style="--i:29"></span><span class="d" style="--i:30"></span><span class="d" style="--i:31"></span><span class="d" style="--i:32"></span><span class="d" style="--i:33"></span><span class="d" style="--i:34"></span><span class="d" style="--i:35"></span><span class="d" style="--i:36"></span><span class="d" style="--i:37"></span><span class="d" style="--i:38"></span><span class="d" style="--i:39"></span><span class="d" style="--i:40"></span><span class="d" style="--i:41"></span><span class="d" style="--i:42"></span><span class="d" style="--i:43"></span><span class="d on" style="--i:44"></span><span class="d on" style="--i:45"></span><span class="d" style="--i:46"></span><span class="d" style="--i:47"></span><span class="d" style="--i:48"></span><span class="d" style="--i:49"></span><span class="d" style="--i:50"></span><span class="d" style="--i:51"></span><span class="d" style="--i:52"></span><span class="d" style="--i:53"></span><span class="d on" style="--i:54"></span><span class="d on" style="--i:55"></span><span class="d" style="--i:56"></span><span class="d" style="--i:57"></span><span class="d" style="--i:58"></span><span class="d" style="--i:59"></span><span class="d" style="--i:60"></span><span class="d" style="--i:61"></span><span class="d" style="--i:62"></span><span class="d" style="--i:63"></span><span class="d on" style="--i:64"></span><span class="d" style="--i:65"></span><span class="d" style="--i:66"></span><span class="d" style="--i:67"></span><span class="d" style="--i:68"></span><span class="d" style="--i:69"></span><span class="d" style="--i:70"></span><span class="d" style="--i:71"></span><span class="d" style="--i:72"></span><span class="d" style="--i:73"></span><span class="d" style="--i:74"></span><span class="d" style="--i:75"></span><span class="d" style="--i:76"></span><span class="d" style="--i:77"></span><span class="d" style="--i:78"></span><span class="d" style="--i:79"></span><span class="d" style="--i:80"></span><span class="d" style="--i:81"></span><span class="d" style="--i:82"></span><span class="d" style="--i:83"></span><span class="d" style="--i:84"></span><span class="d" style="--i:85"></span><span class="d" style="--i:86"></span><span class="d" style="--i:87"></span><span class="d" style="--i:88"></span><span class="d" style="--i:89"></span><span class="d" style="--i:90"></span><span class="d" style="--i:91"></span><span class="d" style="--i:92"></span><span class="d" style="--i:93"></span><span class="d" style="--i:94"></span><span class="d" style="--i:95"></span><span class="d" style="--i:96"></span><span class="d" style="--i:97"></span><span class="d" style="--i:98"></span><span class="d" style="--i:99"></span>
-        </div>
-        <div class="ig-hero-copy">
-          <div class="ig-kicker">전국 · 19~34세 청년</div>
-          <div class="ig-big tnum">100명 중 <em><span data-count="5">5</span>명</em></div>
-          <p>고립·은둔 상태인 청년이 <strong><span data-count="5.2">5.2</span>%</strong>, 약 <strong><span data-count="54">54</span>만 명</strong>으로 추정돼요.</p>
-          <div class="ig-trend" role="img" aria-label="2022년 2.4%에서 2024년 5.2%로 증가">
+<section class="sc sc-split" id="s-num" data-label="전국">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv">전국 · 19~34세 청년</div>
+      <h2 class="sc-h rv" style="--d:1">100명 중 <em><span data-count="5">5</span>명</em>은<br>고립·은둔 상태예요</h2>
+      <p class="sc-p rv" style="--d:2">약 <strong><span data-count="54">54</span>만 명</strong>이에요. 2년 전보다 2배 넘게 늘었어요.</p>
+      <div class="rv" style="--d:3"><div class="ig-trend" role="img" aria-label="2022년 2.4%에서 2024년 5.2%로 증가">
             <div class="ig-trend-row"><span class="ig-trend-y tnum">2022</span><span class="ig-trend-bar"><i style="--v:2.4"></i></span><span class="ig-trend-v tnum"><span data-count="2.4">2.4</span>%</span></div>
             <div class="ig-trend-row now"><span class="ig-trend-y tnum">2024</span><span class="ig-trend-bar"><i style="--v:5.2"></i></span><span class="ig-trend-v tnum"><span data-count="5.2">5.2</span>%</span></div>
             <div class="ig-trend-note">2년 만에 <strong>2배 이상</strong></div>
-          </div>
-          <div class="ig-src">국무조정실 「2024 청년의 삶 실태조사」 · 한국보건사회연구원 추산</div>
-        </div>
-      </div>
+          </div></div>
+      <p class="sc-src rv" style="--d:4">국무조정실 「2024 청년의 삶 실태조사」 · 한국보건사회연구원 추산</p>
+    </div>
+    <div class="sc-visual rv" style="--d:1"><div class="ig-dots sc-dots" role="img" aria-label="청년 100명 중 5명이 고립·은둔 상태">
+          <span class="d" style="--i:0"></span><span class="d" style="--i:1"></span><span class="d" style="--i:2"></span><span class="d" style="--i:3"></span><span class="d" style="--i:4"></span><span class="d" style="--i:5"></span><span class="d" style="--i:6"></span><span class="d" style="--i:7"></span><span class="d" style="--i:8"></span><span class="d" style="--i:9"></span><span class="d" style="--i:10"></span><span class="d" style="--i:11"></span><span class="d" style="--i:12"></span><span class="d" style="--i:13"></span><span class="d" style="--i:14"></span><span class="d" style="--i:15"></span><span class="d" style="--i:16"></span><span class="d" style="--i:17"></span><span class="d" style="--i:18"></span><span class="d" style="--i:19"></span><span class="d" style="--i:20"></span><span class="d" style="--i:21"></span><span class="d" style="--i:22"></span><span class="d" style="--i:23"></span><span class="d" style="--i:24"></span><span class="d" style="--i:25"></span><span class="d" style="--i:26"></span><span class="d" style="--i:27"></span><span class="d" style="--i:28"></span><span class="d" style="--i:29"></span><span class="d" style="--i:30"></span><span class="d" style="--i:31"></span><span class="d" style="--i:32"></span><span class="d" style="--i:33"></span><span class="d" style="--i:34"></span><span class="d" style="--i:35"></span><span class="d" style="--i:36"></span><span class="d" style="--i:37"></span><span class="d" style="--i:38"></span><span class="d" style="--i:39"></span><span class="d" style="--i:40"></span><span class="d" style="--i:41"></span><span class="d" style="--i:42"></span><span class="d" style="--i:43"></span><span class="d on" style="--i:44"></span><span class="d on" style="--i:45"></span><span class="d" style="--i:46"></span><span class="d" style="--i:47"></span><span class="d" style="--i:48"></span><span class="d" style="--i:49"></span><span class="d" style="--i:50"></span><span class="d" style="--i:51"></span><span class="d" style="--i:52"></span><span class="d" style="--i:53"></span><span class="d on" style="--i:54"></span><span class="d on" style="--i:55"></span><span class="d" style="--i:56"></span><span class="d" style="--i:57"></span><span class="d" style="--i:58"></span><span class="d" style="--i:59"></span><span class="d" style="--i:60"></span><span class="d" style="--i:61"></span><span class="d" style="--i:62"></span><span class="d" style="--i:63"></span><span class="d on" style="--i:64"></span><span class="d" style="--i:65"></span><span class="d" style="--i:66"></span><span class="d" style="--i:67"></span><span class="d" style="--i:68"></span><span class="d" style="--i:69"></span><span class="d" style="--i:70"></span><span class="d" style="--i:71"></span><span class="d" style="--i:72"></span><span class="d" style="--i:73"></span><span class="d" style="--i:74"></span><span class="d" style="--i:75"></span><span class="d" style="--i:76"></span><span class="d" style="--i:77"></span><span class="d" style="--i:78"></span><span class="d" style="--i:79"></span><span class="d" style="--i:80"></span><span class="d" style="--i:81"></span><span class="d" style="--i:82"></span><span class="d" style="--i:83"></span><span class="d" style="--i:84"></span><span class="d" style="--i:85"></span><span class="d" style="--i:86"></span><span class="d" style="--i:87"></span><span class="d" style="--i:88"></span><span class="d" style="--i:89"></span><span class="d" style="--i:90"></span><span class="d" style="--i:91"></span><span class="d" style="--i:92"></span><span class="d" style="--i:93"></span><span class="d" style="--i:94"></span><span class="d" style="--i:95"></span><span class="d" style="--i:96"></span><span class="d" style="--i:97"></span><span class="d" style="--i:98"></span><span class="d" style="--i:99"></span>
+        </div></div>
+  </div>
+</section>
 
-      <div class="ig-row">
-        <!-- B. why: causes -->
-        <div class="ig-panel">
-          <div class="ig-kicker">고립·은둔의 이유</div>
-          <h3 class="ig-title">일자리 문제가 <em>3명 중 1명</em></h3>
-          <ul class="ig-bars" aria-label="고립·은둔 이유 비율">
+<section class="sc sc-split sc-soft sc-flip" id="s-why" data-label="이유">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv">고립·은둔의 이유</div>
+      <h2 class="sc-h rv" style="--d:1">가장 큰 이유는<br><em>일자리</em>였어요</h2>
+      <p class="sc-p rv" style="--d:2">3명 중 1명이 취업의 어려움을 꼽았어요. 사람 사이의 어려움, 학업 중단이 뒤를 이었어요.</p>
+      <p class="sc-src rv" style="--d:3">국무조정실 「2024 청년의 삶 실태조사」</p>
+    </div>
+    <div class="sc-visual sc-bars rv" style="--d:2"><ul class="ig-bars" aria-label="고립·은둔 이유 비율">
             <li><span class="ig-bl">취업의 어려움</span><span class="ig-bt"><i style="--v:32.8"></i></span><span class="ig-bv tnum"><span data-count="32.8">32.8</span>%</span></li>
             <li><span class="ig-bl">인간관계의 어려움</span><span class="ig-bt"><i style="--v:11.1"></i></span><span class="ig-bv tnum"><span data-count="11.1">11.1</span>%</span></li>
             <li><span class="ig-bl">학업 중단</span><span class="ig-bt"><i style="--v:9.7"></i></span><span class="ig-bv tnum"><span data-count="9.7">9.7</span>%</span></li>
-          </ul>
-          <div class="ig-src">국무조정실 「2024 청년의 삶 실태조사」</div>
-        </div>
+          </ul></div>
+  </div>
+</section>
 
-        <!-- C. mind: 75.4% vs 2.3% -->
-        <div class="ig-panel">
-          <div class="ig-kicker">마음 건강</div>
-          <h3 class="ig-title"><em>4명 중 3명</em>이 자살을 생각했어요</h3>
-          <div class="ig-people" role="img" aria-label="4명 중 3명">
+<section class="sc sc-center sc-dark" id="s-mind" data-label="마음">
+  <div class="sc-inner">
+    <div class="sc-people rv"><div class="ig-people" role="img" aria-label="4명 중 3명">
             <svg viewBox="0 0 24 32" class="p on"><circle cx="12" cy="7" r="6"/><path d="M1 32v-6c0-6 5-10 11-10s11 4 11 10v6z"/></svg><svg viewBox="0 0 24 32" class="p on"><circle cx="12" cy="7" r="6"/><path d="M1 32v-6c0-6 5-10 11-10s11 4 11 10v6z"/></svg><svg viewBox="0 0 24 32" class="p on"><circle cx="12" cy="7" r="6"/><path d="M1 32v-6c0-6 5-10 11-10s11 4 11 10v6z"/></svg><svg viewBox="0 0 24 32" class="p"><circle cx="12" cy="7" r="6"/><path d="M1 32v-6c0-6 5-10 11-10s11 4 11 10v6z"/></svg>
-          </div>
-          <ul class="ig-bars ig-compare">
+          </div></div>
+    <div class="sc-k rv" style="--d:1">마음 건강</div>
+    <h2 class="sc-h rv" style="--d:2"><em>4명 중 3명</em>이<br>자살을 생각한 적이 있어요</h2>
+    <div class="sc-compare rv" style="--d:3"><ul class="ig-bars ig-compare">
             <li class="hl"><span class="ig-bl">고립·은둔 청년</span><span class="ig-bt"><i style="--v:75.4"></i></span><span class="ig-bv tnum"><span data-count="75.4">75.4</span>%</span></li>
             <li><span class="ig-bl">청년 전체 평균</span><span class="ig-bt"><i style="--v:2.3"></i></span><span class="ig-bv tnum"><span data-count="2.3">2.3</span>%</span></li>
-          </ul>
-          <div class="ig-src">보건복지부 「2023 고립·은둔 청년 실태조사」 심층조사 응답자 기준</div>
-        </div>
+          </ul></div>
+    <p class="sc-src rv" style="--d:4">보건복지부 「2023 고립·은둔 청년 실태조사」 심층조사 응답자 기준</p>
+    <p class="sc-help rv" style="--d:5">지금 힘들다면 혼자 견디지 마세요. <a href="tel:109">109</a> 자살예방 상담전화는 24시간 열려 있어요.</p>
+  </div>
+</section>
 
-        <!-- D. Gyeonggi: nested scale -->
-        <div class="ig-panel">
-          <div class="ig-kicker">경기도 · 19~39세 청년</div>
-          <h3 class="ig-title">고립 <em><span data-count="21.6">21.6</span>만 명</em>, 그중 은둔 <span data-count="12.1">12.1</span>만 명</h3>
-          <div class="ig-nest" role="img" aria-label="고립 청년 21만 6천 명 중 은둔 청년 12만 1천 명">
+<section class="sc sc-split sc-flip" id="s-near" data-label="경기도">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv">경기도 · 19~39세 청년</div>
+      <h2 class="sc-h rv" style="--d:1">경기도에만<br><em><span data-count="21.6">21.6</span>만 명</em></h2>
+      <p class="sc-p rv" style="--d:2">고립 상태인 청년이 이만큼이에요. 그중 <strong><span data-count="12.1">12.1</span>만 명</strong>은 거의 외출하지 않는 은둔 상태예요.</p>
+      <p class="sc-src rv" style="--d:3">경기복지재단, 2024년 11월 · 원의 넓이는 인원에 비례</p>
+    </div>
+    <div class="sc-visual sc-nest rv" style="--d:1"><div class="ig-nest" role="img" aria-label="고립 청년 21만 6천 명 중 은둔 청년 12만 1천 명">
             <svg viewBox="0 0 200 200" aria-hidden="true">
               <circle class="n-out" cx="100" cy="100" r="92"/>
               <circle class="n-in" cx="100" cy="123" r="69"/>
             </svg>
             <div class="n-lab n-lab-out"><b class="tnum"><span data-count="5.9">5.9</span>%</b>고립</div>
             <div class="n-lab n-lab-in"><b class="tnum"><span data-count="3.3">3.3</span>%</b>은둔</div>
-          </div>
-          <div class="ig-src">경기복지재단, 2024년 11월 · 원의 넓이는 인원에 비례</div>
-        </div>
-      </div>
+          </div></div>
+  </div>
+</section>
 
-      <!-- E. Ansan: tangled causes -->
-      <div class="ig-ansan">
-        <figure class="ig-map" role="img" aria-label="안산시 지도: 상록구와 단원구, 대부도">
-          <svg viewBox="0 0 360 218" aria-hidden="true">
-            <path class="m-dw" d="M103.3,204.8 98.7,205.4 95.1,208.3 95.6,206.2 97.4,204.6 102.3,204.9 103.0,204.0 103.3,204.8ZM84.9,166.2 84.9,168.6 82.3,168.8 81.8,167.4 82.1,166.4 83.2,166.4 83.6,163.4 84.6,164.0 84.9,166.2ZM81.7,164.4 80.4,163.5 82.0,162.0 82.7,162.7 81.7,164.4ZM95.6,140.6 95.8,142.0 93.9,143.0 93.6,144.2 93.0,143.1 92.6,141.4 95.6,140.6ZM59.3,99.9 58.3,99.1 59.9,98.2 60.3,99.1 59.3,99.9ZM11.4,94.2 11.8,95.7 10.5,95.7 10.1,94.4 11.4,94.2ZM76.8,80.2 53.1,96.6 53.5,98.0 54.9,98.2 57.1,95.5 58.8,96.8 55.6,101.4 52.1,101.7 50.7,102.8 49.8,105.8 47.2,107.8 45.7,110.4 44.9,118.5 46.1,117.8 47.6,114.3 51.1,115.9 51.4,115.3 54.8,117.5 56.3,116.6 59.6,118.4 58.3,122.1 62.5,126.7 67.6,128.5 76.6,127.5 77.5,127.8 77.7,130.4 82.4,131.4 85.2,133.7 82.2,140.9 87.7,143.1 86.1,145.3 89.5,148.3 92.0,147.5 88.8,155.2 105.1,162.6 112.0,167.2 112.8,172.0 111.2,174.2 109.5,184.0 112.2,183.0 112.8,179.0 114.1,179.2 115.5,181.6 113.1,185.6 107.7,187.0 108.9,187.5 108.5,188.8 110.8,189.8 110.5,192.6 112.4,193.1 112.1,195.0 111.2,198.1 108.4,202.2 104.0,196.7 103.7,195.3 105.1,191.7 104.6,187.0 108.1,186.1 108.8,182.0 102.7,177.0 93.9,174.7 93.8,170.1 91.0,169.2 89.5,165.2 89.3,159.3 90.2,156.5 88.2,155.7 86.3,158.8 86.1,162.8 82.6,161.4 81.1,159.0 79.5,158.2 78.4,159.3 78.5,162.5 72.5,161.9 69.8,165.3 72.3,168.1 76.3,169.7 79.8,173.4 78.9,174.8 80.6,176.3 80.6,178.2 83.3,183.6 82.0,185.6 76.9,183.5 76.6,181.6 74.7,180.7 72.6,185.3 68.7,181.6 72.8,176.3 71.4,171.5 71.9,175.3 69.1,175.3 67.3,176.5 66.3,178.6 62.6,179.4 60.7,179.0 59.2,172.0 53.9,172.0 51.4,170.4 50.5,171.5 50.9,175.2 48.1,183.0 44.3,188.5 45.0,192.3 45.4,193.9 41.8,195.3 42.2,197.1 40.1,198.3 39.4,200.9 36.6,194.0 31.5,189.4 28.5,188.1 22.9,187.2 22.7,190.3 21.3,190.7 19.4,194.8 18.2,195.5 16.5,194.8 18.8,193.3 18.9,189.6 20.6,189.4 21.3,186.2 24.0,186.6 24.8,185.7 23.4,178.8 21.3,178.0 26.6,176.9 25.9,169.6 23.7,167.8 22.9,169.5 21.4,168.7 22.2,167.1 21.1,163.2 23.1,164.0 24.4,161.9 22.3,158.3 28.5,157.3 32.6,158.3 34.6,157.3 35.8,154.7 36.5,155.7 40.3,154.9 42.4,155.9 44.4,155.0 43.0,154.9 41.4,152.3 38.1,149.9 38.2,145.6 35.1,143.6 37.0,143.1 39.3,139.4 39.8,134.9 36.9,134.0 35.7,131.4 36.3,129.3 35.3,124.0 33.2,122.2 33.0,119.5 29.7,117.6 28.1,113.9 27.9,110.3 20.4,107.5 19.9,104.6 14.7,101.2 16.8,100.8 22.1,104.5 27.1,105.6 30.6,108.3 33.6,106.0 34.3,106.4 35.4,108.5 34.3,111.0 34.7,112.5 37.6,112.8 43.6,108.9 43.6,107.6 41.8,107.4 41.6,106.4 43.9,104.3 45.1,104.7 51.4,99.0 48.6,93.6 46.5,93.4 46.2,91.4 47.2,90.9 52.9,93.7 80.3,73.9 107.5,64.2 108.7,67.0 82.4,76.5 76.8,80.2ZM259.8,24.9 261.1,25.7 268.6,23.6 268.9,24.5 268.4,28.5 267.2,28.9 265.5,31.8 266.1,34.9 263.5,37.4 265.0,42.6 269.5,45.2 265.6,49.1 267.1,52.3 269.2,54.1 268.8,68.5 270.7,71.5 269.6,83.2 266.9,85.0 264.2,85.9 254.6,85.0 252.3,85.8 248.5,91.6 240.9,90.3 240.5,91.9 238.5,93.4 221.0,97.5 212.4,100.5 173.7,87.2 166.8,81.8 184.4,58.8 191.9,63.9 193.2,55.6 194.6,54.0 200.1,50.2 201.9,47.2 203.3,46.6 205.3,46.4 208.8,48.7 215.6,46.0 217.9,47.5 221.7,48.0 221.8,50.8 224.6,49.6 228.8,44.7 227.2,39.9 227.4,37.4 228.1,35.2 231.2,32.1 232.4,34.0 234.0,33.2 236.9,34.6 239.8,34.2 241.2,32.3 244.7,31.9 245.9,30.5 248.2,32.0 248.7,28.5 254.6,24.2 257.8,23.1 259.8,24.9Z"/>
-            <path class="m-sr" d="M268.6,23.6 270.7,24.0 274.8,22.2 276.4,25.3 279.9,27.1 288.4,25.8 294.0,21.3 295.7,18.1 302.8,10.4 306.2,10.1 310.1,11.6 311.3,16.6 311.2,20.4 313.3,22.1 313.8,27.3 315.1,29.4 312.5,32.0 312.4,33.9 310.3,34.9 310.8,36.3 308.1,38.3 307.2,40.3 307.3,44.4 305.4,50.0 303.6,50.3 302.9,52.6 301.7,53.0 301.5,54.9 298.2,55.7 298.1,57.3 295.2,58.8 295.5,65.7 296.5,66.7 296.2,68.0 299.4,69.4 303.5,68.0 307.4,71.2 310.4,69.1 312.6,69.1 313.7,70.3 315.8,68.7 323.8,66.9 327.2,70.9 326.0,71.3 326.2,72.4 327.7,73.4 330.4,73.5 329.2,77.9 331.0,82.4 330.1,83.9 342.5,82.2 342.6,84.2 344.6,86.4 344.3,88.8 346.6,91.6 349.8,92.8 350.0,94.4 348.0,96.9 345.5,97.5 343.1,100.3 343.0,103.1 341.6,104.0 340.0,111.5 338.3,109.3 336.5,108.9 331.9,104.7 328.8,98.4 327.3,99.8 322.0,100.0 320.5,98.9 318.7,98.9 316.1,95.8 317.0,99.7 311.5,103.6 309.9,108.2 306.0,109.7 300.7,104.4 299.7,106.2 299.4,111.1 293.8,115.8 283.0,116.3 278.7,118.3 273.9,125.0 269.0,122.0 267.0,119.2 266.2,115.0 258.1,110.5 256.2,101.2 258.5,101.1 257.9,98.3 252.9,99.1 246.5,94.7 252.3,85.8 254.6,85.0 264.5,85.9 269.6,83.2 270.7,71.5 268.8,68.5 269.2,54.1 267.1,52.3 265.6,49.1 269.5,45.2 265.0,42.6 263.5,37.8 266.1,34.9 265.5,31.8 267.2,28.9 268.4,28.5 268.6,23.6Z"/>
-            <text class="m-t m-t-on" x="312" y="96">상록구</text>
-            <text class="m-t" x="212" y="76">단원구</text>
-            <text class="m-t m-t-s" x="62" y="150">대부도</text>
-          </svg>
-          <figcaption>안산시 · 상록구 · 단원구</figcaption>
-        </figure>
-        <div class="ig-ansan-body">
-          <div class="ig-ansan-copy">
-            <div class="ig-kicker">안산 · 2025 실태조사</div>
-            <div class="ig-big tnum"><span data-count="2,540">2,540</span><small>명의 목소리</small></div>
-            <p>안산 청년들의 고립은 한 가지 이유가 아니라 <strong>여러 어려움이 겹쳐</strong> 생겼어요. 그래서 가장 필요한 과제로 <strong>정신건강 지원</strong>이 꼽혔어요.</p>
-          </div>
-          <div class="ig-venn" role="img" aria-label="일자리·경제, 대인관계, 가족·학업·건강 문제가 겹쳐 고립으로 이어짐">
+<section class="sc sc-split sc-place" id="s-ansan" data-label="안산">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv">그리고 안산 · 2025 실태조사</div>
+      <h2 class="sc-h rv" style="--d:1"><span data-count="2,540">2,540</span>명이<br>목소리를 냈어요</h2>
+      <p class="sc-p rv" style="--d:2">안산 청년들의 고립은 한 가지 이유가 아니라 <strong>여러 어려움이 겹쳐</strong> 생겼어요. 가장 필요한 과제로 <strong>정신건강 지원</strong>이 꼽혔어요.</p>
+      <div class="sc-venn rv" style="--d:3"><div class="ig-venn" role="img" aria-label="일자리·경제, 대인관계, 가족·학업·건강 문제가 겹쳐 고립으로 이어짐">
             <svg viewBox="0 0 360 300" aria-hidden="true">
               <circle class="v" cx="128" cy="112" r="92"/>
               <circle class="v" cx="232" cy="112" r="92"/>
@@ -5136,29 +5080,96 @@
               <text class="v-t" x="180" y="262">가족·학업·건강</text>
               <text class="v-core-t" x="180" y="148">고립</text>
             </svg>
+          </div></div>
+      <p class="sc-src rv" style="--d:4">안산시 「2025 고립·은둔 청년 실태조사」 최종보고</p>
+    </div>
+    <div class="sc-visual rv" style="--d:1"><figure class="ig-map" role="img" aria-label="안산시 지도: 상록구와 단원구, 대부도">
+          <svg viewBox="0 0 360 218" aria-hidden="true">
+            <path class="m-dw" d="M103.3,204.8 98.7,205.4 95.1,208.3 95.6,206.2 97.4,204.6 102.3,204.9 103.0,204.0 103.3,204.8ZM84.9,166.2 84.9,168.6 82.3,168.8 81.8,167.4 82.1,166.4 83.2,166.4 83.6,163.4 84.6,164.0 84.9,166.2ZM81.7,164.4 80.4,163.5 82.0,162.0 82.7,162.7 81.7,164.4ZM95.6,140.6 95.8,142.0 93.9,143.0 93.6,144.2 93.0,143.1 92.6,141.4 95.6,140.6ZM59.3,99.9 58.3,99.1 59.9,98.2 60.3,99.1 59.3,99.9ZM11.4,94.2 11.8,95.7 10.5,95.7 10.1,94.4 11.4,94.2ZM76.8,80.2 53.1,96.6 53.5,98.0 54.9,98.2 57.1,95.5 58.8,96.8 55.6,101.4 52.1,101.7 50.7,102.8 49.8,105.8 47.2,107.8 45.7,110.4 44.9,118.5 46.1,117.8 47.6,114.3 51.1,115.9 51.4,115.3 54.8,117.5 56.3,116.6 59.6,118.4 58.3,122.1 62.5,126.7 67.6,128.5 76.6,127.5 77.5,127.8 77.7,130.4 82.4,131.4 85.2,133.7 82.2,140.9 87.7,143.1 86.1,145.3 89.5,148.3 92.0,147.5 88.8,155.2 105.1,162.6 112.0,167.2 112.8,172.0 111.2,174.2 109.5,184.0 112.2,183.0 112.8,179.0 114.1,179.2 115.5,181.6 113.1,185.6 107.7,187.0 108.9,187.5 108.5,188.8 110.8,189.8 110.5,192.6 112.4,193.1 112.1,195.0 111.2,198.1 108.4,202.2 104.0,196.7 103.7,195.3 105.1,191.7 104.6,187.0 108.1,186.1 108.8,182.0 102.7,177.0 93.9,174.7 93.8,170.1 91.0,169.2 89.5,165.2 89.3,159.3 90.2,156.5 88.2,155.7 86.3,158.8 86.1,162.8 82.6,161.4 81.1,159.0 79.5,158.2 78.4,159.3 78.5,162.5 72.5,161.9 69.8,165.3 72.3,168.1 76.3,169.7 79.8,173.4 78.9,174.8 80.6,176.3 80.6,178.2 83.3,183.6 82.0,185.6 76.9,183.5 76.6,181.6 74.7,180.7 72.6,185.3 68.7,181.6 72.8,176.3 71.4,171.5 71.9,175.3 69.1,175.3 67.3,176.5 66.3,178.6 62.6,179.4 60.7,179.0 59.2,172.0 53.9,172.0 51.4,170.4 50.5,171.5 50.9,175.2 48.1,183.0 44.3,188.5 45.0,192.3 45.4,193.9 41.8,195.3 42.2,197.1 40.1,198.3 39.4,200.9 36.6,194.0 31.5,189.4 28.5,188.1 22.9,187.2 22.7,190.3 21.3,190.7 19.4,194.8 18.2,195.5 16.5,194.8 18.8,193.3 18.9,189.6 20.6,189.4 21.3,186.2 24.0,186.6 24.8,185.7 23.4,178.8 21.3,178.0 26.6,176.9 25.9,169.6 23.7,167.8 22.9,169.5 21.4,168.7 22.2,167.1 21.1,163.2 23.1,164.0 24.4,161.9 22.3,158.3 28.5,157.3 32.6,158.3 34.6,157.3 35.8,154.7 36.5,155.7 40.3,154.9 42.4,155.9 44.4,155.0 43.0,154.9 41.4,152.3 38.1,149.9 38.2,145.6 35.1,143.6 37.0,143.1 39.3,139.4 39.8,134.9 36.9,134.0 35.7,131.4 36.3,129.3 35.3,124.0 33.2,122.2 33.0,119.5 29.7,117.6 28.1,113.9 27.9,110.3 20.4,107.5 19.9,104.6 14.7,101.2 16.8,100.8 22.1,104.5 27.1,105.6 30.6,108.3 33.6,106.0 34.3,106.4 35.4,108.5 34.3,111.0 34.7,112.5 37.6,112.8 43.6,108.9 43.6,107.6 41.8,107.4 41.6,106.4 43.9,104.3 45.1,104.7 51.4,99.0 48.6,93.6 46.5,93.4 46.2,91.4 47.2,90.9 52.9,93.7 80.3,73.9 107.5,64.2 108.7,67.0 82.4,76.5 76.8,80.2ZM259.8,24.9 261.1,25.7 268.6,23.6 268.9,24.5 268.4,28.5 267.2,28.9 265.5,31.8 266.1,34.9 263.5,37.4 265.0,42.6 269.5,45.2 265.6,49.1 267.1,52.3 269.2,54.1 268.8,68.5 270.7,71.5 269.6,83.2 266.9,85.0 264.2,85.9 254.6,85.0 252.3,85.8 248.5,91.6 240.9,90.3 240.5,91.9 238.5,93.4 221.0,97.5 212.4,100.5 173.7,87.2 166.8,81.8 184.4,58.8 191.9,63.9 193.2,55.6 194.6,54.0 200.1,50.2 201.9,47.2 203.3,46.6 205.3,46.4 208.8,48.7 215.6,46.0 217.9,47.5 221.7,48.0 221.8,50.8 224.6,49.6 228.8,44.7 227.2,39.9 227.4,37.4 228.1,35.2 231.2,32.1 232.4,34.0 234.0,33.2 236.9,34.6 239.8,34.2 241.2,32.3 244.7,31.9 245.9,30.5 248.2,32.0 248.7,28.5 254.6,24.2 257.8,23.1 259.8,24.9Z"/>
+            <path class="m-sr" d="M268.6,23.6 270.7,24.0 274.8,22.2 276.4,25.3 279.9,27.1 288.4,25.8 294.0,21.3 295.7,18.1 302.8,10.4 306.2,10.1 310.1,11.6 311.3,16.6 311.2,20.4 313.3,22.1 313.8,27.3 315.1,29.4 312.5,32.0 312.4,33.9 310.3,34.9 310.8,36.3 308.1,38.3 307.2,40.3 307.3,44.4 305.4,50.0 303.6,50.3 302.9,52.6 301.7,53.0 301.5,54.9 298.2,55.7 298.1,57.3 295.2,58.8 295.5,65.7 296.5,66.7 296.2,68.0 299.4,69.4 303.5,68.0 307.4,71.2 310.4,69.1 312.6,69.1 313.7,70.3 315.8,68.7 323.8,66.9 327.2,70.9 326.0,71.3 326.2,72.4 327.7,73.4 330.4,73.5 329.2,77.9 331.0,82.4 330.1,83.9 342.5,82.2 342.6,84.2 344.6,86.4 344.3,88.8 346.6,91.6 349.8,92.8 350.0,94.4 348.0,96.9 345.5,97.5 343.1,100.3 343.0,103.1 341.6,104.0 340.0,111.5 338.3,109.3 336.5,108.9 331.9,104.7 328.8,98.4 327.3,99.8 322.0,100.0 320.5,98.9 318.7,98.9 316.1,95.8 317.0,99.7 311.5,103.6 309.9,108.2 306.0,109.7 300.7,104.4 299.7,106.2 299.4,111.1 293.8,115.8 283.0,116.3 278.7,118.3 273.9,125.0 269.0,122.0 267.0,119.2 266.2,115.0 258.1,110.5 256.2,101.2 258.5,101.1 257.9,98.3 252.9,99.1 246.5,94.7 252.3,85.8 254.6,85.0 264.5,85.9 269.6,83.2 270.7,71.5 268.8,68.5 269.2,54.1 267.1,52.3 265.6,49.1 269.5,45.2 265.0,42.6 263.5,37.8 266.1,34.9 265.5,31.8 267.2,28.9 268.4,28.5 268.6,23.6Z"/>
+            <text class="m-t m-t-on" x="312" y="96">상록구</text>
+            <text class="m-t" x="212" y="76">단원구</text>
+            <text class="m-t m-t-s" x="62" y="150">대부도</text>
+          </svg>
+          <figcaption>안산시 · 상록구 · 단원구</figcaption>
+        </figure></div>
+  </div>
+</section>
+
+<section class="sc sc-center sc-statement" id="s-turn" data-label="우리의 방식">
+  <div class="sc-inner">
+    <div class="sc-k rv">Our Way</div>
+    <h2 class="sc-h sc-h-xl rv" style="--d:1">그래서 화커뮤니티는<br><em>작은 연결</em>부터 시작해요</h2>
+    <p class="sc-p rv" style="--d:2">빠르게 나아가지 않아도 괜찮아요. 집에서, 동네에서, 닉네임 뒤에서<br>각자의 속도에 맞는 연결을 만들어요.</p>
+  </div>
+</section>
+
+<section class="sc sc-split sc-prog " id="s-webinar" data-label="웨비나">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv"><span class="sc-no">01</span>집에서 시작해요</div>
+      <h2 class="sc-h rv" style="--d:1">카메라를 꺼도 괜찮은<br>온라인 웨비나</h2>
+      <p class="sc-p rv" style="--d:2">매월 1~2회, 임상심리사 등 전문가와 함께 고립을 있는 그대로 이해하는 시간을 가져요. 집 밖에 나서기 어려워도 듣기만 하며 참여할 수 있어요.</p>
+      <a class="sc-link rv" style="--d:3" href="webinar.html">웨비나 일정 보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <a class="sc-visual sc-panel pc-visual pc-webinar rv" style="--d:1" href="webinar.html" tabindex="-1" aria-hidden="true">
+      <div class="pc-glow"></div>
+      <div class="wb">
+            <div class="wb-top"><span class="wb-live"><i></i>웨비나</span><span class="wb-meta">Zoom · 무료</span></div>
+            <div class="wb-title">혼자여도 괜찮아</div>
+            <div class="wb-grid"><span class="wb-tile on"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24" class="off"><path d="M3 7h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM15 11l6-3v8l-6-3M2 3l20 18"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24" class="off"><path d="M3 7h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM15 11l6-3v8l-6-3M2 3l20 18"/></svg></span><span class="wb-tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg></span></div>
+            <div class="wb-bar"><span class="wb-btn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="wb-btn"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg></span><span class="wb-leave">카메라는 꺼도 괜찮아요</span></div>
           </div>
-          <div class="ig-src">안산시 「2025 고립·은둔 청년 실태조사」 최종보고</div>
-        </div>
-      </div>
-    </div>
+    </a>
+  </div>
+</section>
 
-    <div class="way fade-in">
-      <div class="way-head">
-        <div class="section-label">Our Way</div>
-        <h3>화커뮤니티는<br>이렇게 함께해요</h3>
-      </div>
-      <ol class="way-steps">
-        <li><span class="way-no">1</span><div><strong>집에서 시작해요</strong><span>집 밖을 나서는 것부터 어려운 사람도 함께할 수 있도록, 무료 온라인 웨비나로 첫 연결을 만들어요.</span></div></li>
-        <li><span class="way-no">2</span><div><strong>전문가와 마음을 돌봐요</strong><span>임상심리사 등 전문가가 고립을 있는 그대로 받아들이고 나를 이해하는 시간을 이끌어요.</span></div></li>
-        <li><span class="way-no">3</span><div><strong>안산에서 작게 만나요</strong><span>최대 10명의 소규모 모임으로, 얼굴을 마주하는 경험을 부담 없이 천천히 늘려가요.</span></div></li>
-        <li><span class="way-no">4</span><div><strong>판단 없이 곁에 있어요</strong><span>빠르게 나아가지 않아도 괜찮아요. 각자의 속도를 존중하며 오래 함께하는 커뮤니티가 돼요.</span></div></li>
-      </ol>
-      <div class="way-cta">
-        <button class="btn-primary btn-lg" data-auth="signup">회원가입하고 함께하기</button>
-      </div>
+<section class="sc sc-split sc-prog sc-flip" id="s-offline" data-label="소모임">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv"><span class="sc-no">02</span>안산에서 작게 만나요</div>
+      <h2 class="sc-h rv" style="--d:1">10명 이하의<br>오프라인 소모임</h2>
+      <p class="sc-p rv" style="--d:2">격월로 안산에서 만나요. 얼굴을 마주하는 경험을 부담 없이, 천천히 늘려가요.</p>
+      <a class="sc-link rv" style="--d:3" href="offline.html">소모임 알아보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
+    <a class="sc-visual sc-panel pc-visual pc-offline rv" style="--d:1" href="offline.html" tabindex="-1" aria-hidden="true">
+      <div class="pc-glow"></div>
+      <svg class="of-map" viewBox="0 0 360 218"><path class="dw" d="M103.3,204.8 98.7,205.4 95.1,208.3 95.6,206.2 97.4,204.6 102.3,204.9 103.0,204.0 103.3,204.8ZM84.9,166.2 84.9,168.6 82.3,168.8 81.8,167.4 82.1,166.4 83.2,166.4 83.6,163.4 84.6,164.0 84.9,166.2ZM81.7,164.4 80.4,163.5 82.0,162.0 82.7,162.7 81.7,164.4ZM95.6,140.6 95.8,142.0 93.9,143.0 93.6,144.2 93.0,143.1 92.6,141.4 95.6,140.6ZM59.3,99.9 58.3,99.1 59.9,98.2 60.3,99.1 59.3,99.9ZM11.4,94.2 11.8,95.7 10.5,95.7 10.1,94.4 11.4,94.2ZM76.8,80.2 53.1,96.6 53.5,98.0 54.9,98.2 57.1,95.5 58.8,96.8 55.6,101.4 52.1,101.7 50.7,102.8 49.8,105.8 47.2,107.8 45.7,110.4 44.9,118.5 46.1,117.8 47.6,114.3 51.1,115.9 51.4,115.3 54.8,117.5 56.3,116.6 59.6,118.4 58.3,122.1 62.5,126.7 67.6,128.5 76.6,127.5 77.5,127.8 77.7,130.4 82.4,131.4 85.2,133.7 82.2,140.9 87.7,143.1 86.1,145.3 89.5,148.3 92.0,147.5 88.8,155.2 105.1,162.6 112.0,167.2 112.8,172.0 111.2,174.2 109.5,184.0 112.2,183.0 112.8,179.0 114.1,179.2 115.5,181.6 113.1,185.6 107.7,187.0 108.9,187.5 108.5,188.8 110.8,189.8 110.5,192.6 112.4,193.1 112.1,195.0 111.2,198.1 108.4,202.2 104.0,196.7 103.7,195.3 105.1,191.7 104.6,187.0 108.1,186.1 108.8,182.0 102.7,177.0 93.9,174.7 93.8,170.1 91.0,169.2 89.5,165.2 89.3,159.3 90.2,156.5 88.2,155.7 86.3,158.8 86.1,162.8 82.6,161.4 81.1,159.0 79.5,158.2 78.4,159.3 78.5,162.5 72.5,161.9 69.8,165.3 72.3,168.1 76.3,169.7 79.8,173.4 78.9,174.8 80.6,176.3 80.6,178.2 83.3,183.6 82.0,185.6 76.9,183.5 76.6,181.6 74.7,180.7 72.6,185.3 68.7,181.6 72.8,176.3 71.4,171.5 71.9,175.3 69.1,175.3 67.3,176.5 66.3,178.6 62.6,179.4 60.7,179.0 59.2,172.0 53.9,172.0 51.4,170.4 50.5,171.5 50.9,175.2 48.1,183.0 44.3,188.5 45.0,192.3 45.4,193.9 41.8,195.3 42.2,197.1 40.1,198.3 39.4,200.9 36.6,194.0 31.5,189.4 28.5,188.1 22.9,187.2 22.7,190.3 21.3,190.7 19.4,194.8 18.2,195.5 16.5,194.8 18.8,193.3 18.9,189.6 20.6,189.4 21.3,186.2 24.0,186.6 24.8,185.7 23.4,178.8 21.3,178.0 26.6,176.9 25.9,169.6 23.7,167.8 22.9,169.5 21.4,168.7 22.2,167.1 21.1,163.2 23.1,164.0 24.4,161.9 22.3,158.3 28.5,157.3 32.6,158.3 34.6,157.3 35.8,154.7 36.5,155.7 40.3,154.9 42.4,155.9 44.4,155.0 43.0,154.9 41.4,152.3 38.1,149.9 38.2,145.6 35.1,143.6 37.0,143.1 39.3,139.4 39.8,134.9 36.9,134.0 35.7,131.4 36.3,129.3 35.3,124.0 33.2,122.2 33.0,119.5 29.7,117.6 28.1,113.9 27.9,110.3 20.4,107.5 19.9,104.6 14.7,101.2 16.8,100.8 22.1,104.5 27.1,105.6 30.6,108.3 33.6,106.0 34.3,106.4 35.4,108.5 34.3,111.0 34.7,112.5 37.6,112.8 43.6,108.9 43.6,107.6 41.8,107.4 41.6,106.4 43.9,104.3 45.1,104.7 51.4,99.0 48.6,93.6 46.5,93.4 46.2,91.4 47.2,90.9 52.9,93.7 80.3,73.9 107.5,64.2 108.7,67.0 82.4,76.5 76.8,80.2ZM259.8,24.9 261.1,25.7 268.6,23.6 268.9,24.5 268.4,28.5 267.2,28.9 265.5,31.8 266.1,34.9 263.5,37.4 265.0,42.6 269.5,45.2 265.6,49.1 267.1,52.3 269.2,54.1 268.8,68.5 270.7,71.5 269.6,83.2 266.9,85.0 264.2,85.9 254.6,85.0 252.3,85.8 248.5,91.6 240.9,90.3 240.5,91.9 238.5,93.4 221.0,97.5 212.4,100.5 173.7,87.2 166.8,81.8 184.4,58.8 191.9,63.9 193.2,55.6 194.6,54.0 200.1,50.2 201.9,47.2 203.3,46.6 205.3,46.4 208.8,48.7 215.6,46.0 217.9,47.5 221.7,48.0 221.8,50.8 224.6,49.6 228.8,44.7 227.2,39.9 227.4,37.4 228.1,35.2 231.2,32.1 232.4,34.0 234.0,33.2 236.9,34.6 239.8,34.2 241.2,32.3 244.7,31.9 245.9,30.5 248.2,32.0 248.7,28.5 254.6,24.2 257.8,23.1 259.8,24.9Z"/><path class="sr" d="M268.6,23.6 270.7,24.0 274.8,22.2 276.4,25.3 279.9,27.1 288.4,25.8 294.0,21.3 295.7,18.1 302.8,10.4 306.2,10.1 310.1,11.6 311.3,16.6 311.2,20.4 313.3,22.1 313.8,27.3 315.1,29.4 312.5,32.0 312.4,33.9 310.3,34.9 310.8,36.3 308.1,38.3 307.2,40.3 307.3,44.4 305.4,50.0 303.6,50.3 302.9,52.6 301.7,53.0 301.5,54.9 298.2,55.7 298.1,57.3 295.2,58.8 295.5,65.7 296.5,66.7 296.2,68.0 299.4,69.4 303.5,68.0 307.4,71.2 310.4,69.1 312.6,69.1 313.7,70.3 315.8,68.7 323.8,66.9 327.2,70.9 326.0,71.3 326.2,72.4 327.7,73.4 330.4,73.5 329.2,77.9 331.0,82.4 330.1,83.9 342.5,82.2 342.6,84.2 344.6,86.4 344.3,88.8 346.6,91.6 349.8,92.8 350.0,94.4 348.0,96.9 345.5,97.5 343.1,100.3 343.0,103.1 341.6,104.0 340.0,111.5 338.3,109.3 336.5,108.9 331.9,104.7 328.8,98.4 327.3,99.8 322.0,100.0 320.5,98.9 318.7,98.9 316.1,95.8 317.0,99.7 311.5,103.6 309.9,108.2 306.0,109.7 300.7,104.4 299.7,106.2 299.4,111.1 293.8,115.8 283.0,116.3 278.7,118.3 273.9,125.0 269.0,122.0 267.0,119.2 266.2,115.0 258.1,110.5 256.2,101.2 258.5,101.1 257.9,98.3 252.9,99.1 246.5,94.7 252.3,85.8 254.6,85.0 264.5,85.9 269.6,83.2 270.7,71.5 268.8,68.5 269.2,54.1 267.1,52.3 265.6,49.1 269.5,45.2 265.0,42.6 263.5,37.8 266.1,34.9 265.5,31.8 267.2,28.9 268.4,28.5 268.6,23.6Z"/><g transform="translate(262 92)"><circle class="pulse" r="10"/><circle class="dot" r="5"/></g></svg>
+      <div class="of-card">
+            <div class="of-k">격월 소모임 · 안산</div>
+            <div class="of-n"><b>최대 10명</b>의 작은 자리</div>
+            <div class="of-seats"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+    </a>
+  </div>
+</section>
 
-    <details class="why-sources">
+<section class="sc sc-split sc-prog " id="s-community" data-label="커뮤니티">
+  <div class="sc-inner">
+    <div class="sc-text">
+      <div class="sc-k rv"><span class="sc-no">03</span>판단 없이 곁에 있어요</div>
+      <h2 class="sc-h rv" style="--d:1">닉네임으로 나누는<br>오늘의 마음</h2>
+      <p class="sc-p rv" style="--d:2">회원끼리만 보는 익명 커뮤니티예요. 실명 없이 오늘 있었던 일을 남기고, 서로의 작은 걸음에 공감해요.</p>
+      <a class="sc-link rv" style="--d:3" href="community.html">커뮤니티 둘러보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <a class="sc-visual sc-panel pc-visual pc-community rv" style="--d:1" href="community.html" tabindex="-1" aria-hidden="true">
+      <div class="pc-glow"></div>
+      <div class="cmx">
+            <div class="cmx-b"><span class="av">고</span><div><b>포근한 고래</b><p>오늘은 집 앞까지 10분 걸었어요.</p></div><span class="hz">♥ 공감</span></div>
+            <div class="cmx-b r"><span class="av">별</span><div><b>느긋한 별</b><p>그것만으로도 대단해요!</p></div></div>
+            <div class="cmx-b"><span class="av">수</span><div><b>조용한 수달</b><p>저도 내일 같이 해볼게요.</p></div></div>
+          </div>
+      <span class="cmx-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4.5 4.4-6.5 8-6.5s7 2 8 6.5"/></svg>닉네임으로 이야기 중</span>
+    </a>
+  </div>
+</section>
+
+<section class="sc sc-center sc-dark sc-final" id="s-join" data-label="함께하기">
+  <div class="sc-inner">
+    <h2 class="sc-h sc-h-xl rv">혼자가 아니에요.<br><em>오늘, 함께</em> 시작해요</h2>
+    <p class="sc-p rv" style="--d:1">가입할 때는 닉네임만 정하면 돼요. 실명은 받지 않아요.</p>
+    <div class="sc-cta rv" style="--d:2"><button class="btn-primary btn-lg" data-auth="signup" type="button">회원가입하고 함께하기</button><a href="#" data-auth="login" class="sc-login">이미 회원이에요</a></div>
+    <div class="rv" style="--d:3"><details class="why-sources">
       <summary>자료 출처 보기</summary>
       <ul>
         <li><a href="https://www.newsis.com/view/NISX20250311_0003094021" target="_blank" rel="noopener">국무조정실 「2024년 청년의 삶 실태조사」 (뉴시스, 2025.3.11)</a></li>
@@ -5167,10 +5178,11 @@
         <li><a href="https://www.newsis.com/view/NISX20231213_0002556616" target="_blank" rel="noopener">보건복지부 「2023 고립·은둔 청년 실태조사」 (뉴시스, 2023.12.13)</a></li>
         <li><a href="http://www.m-i.kr/news/articleView.html?idxno=1314337" target="_blank" rel="noopener">안산시 고립·은둔 청년 실태조사 최종보고 (매일일보, 2025.12)</a></li>
       </ul>
-    </details>
+    </details></div>
   </div>
 </section>
 
+<nav class="sc-nav" aria-label="홈 화면 이동" id="sc-nav"></nav>
 </main>
 
 <!-- PARTNERS -->
@@ -5226,6 +5238,6 @@
 
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=294fd4ba"></script>
-<script src="assets/site.js?v=ca643091"></script>
+<script src="assets/site.js?v=bd060aaa"></script>
 </body>
 </html>

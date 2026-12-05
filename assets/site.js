@@ -376,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* infographic count-up */
 (function () {
-  const els = document.querySelectorAll('.ig [data-count]');
+  const els = document.querySelectorAll('.ig [data-count], .sc [data-count]');
   if (!els.length || !('IntersectionObserver' in window)) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const fmt = (v, dec, comma) => {
@@ -405,5 +405,36 @@ document.addEventListener('DOMContentLoaded', function () {
       items.filter(it => en.target.contains(it.el)).forEach(run);
     });
   }, { threshold: 0.35 });
-  document.querySelectorAll('.ig-hero, .ig-panel, .ig-ansan').forEach(b => io.observe(b));
+  document.querySelectorAll('.sc, .ig-hero, .ig-panel, .ig-ansan').forEach(b => io.observe(b));
+})();
+
+/* home scenes: reveal each screen and keep the side indicator in step */
+(function () {
+  const scenes = [...document.querySelectorAll('.sc, .sc-first')];
+  if (!scenes.length) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!('IntersectionObserver' in window) || reduce) { scenes.forEach(s => s.classList.add('in')); }
+  else {
+    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: 0.28 });
+    scenes.forEach(s => rv.observe(s));
+  }
+  const nav = document.getElementById('sc-nav');
+  if (!nav) return;
+  scenes.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', s.dataset.label || `화면 ${i + 1}`); b.title = s.dataset.label || '';
+    b.addEventListener('click', () => s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
+    nav.appendChild(b);
+  });
+  const btns = [...nav.children];
+  const setActive = () => {
+    const mid = window.innerHeight / 2;
+    let idx = 0;
+    scenes.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+    btns.forEach((b, i) => { b.classList.toggle('on', i === idx); if (i === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    nav.classList.toggle('on-dark', scenes[idx].classList.contains('sc-dark'));
+  };
+  let ticking = false;
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { setActive(); ticking = false; }); } }, { passive: true });
+  setActive();
 })();
