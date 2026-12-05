@@ -15,10 +15,9 @@ window.HWA_MAGAZINE = [
 
 (function () {
   const TYPES = { all: '전체', magazine: '화매거진', news: '정신건강 소식' };
-  const EMPTY = {
-    all: ['첫 이야기를 준비하고 있어요', '매거진이 나오거나 함께 읽고 싶은 소식이 생기면 이곳에 모아 둘게요.'],
-    magazine: ['화매거진 첫 호를 준비하고 있어요', '청년들의 목소리와 활동 이야기를 담아 펴낼게요. 나오면 공지사항으로 알려 드려요.'],
-    news: ['정신건강 소식을 모으고 있어요', '믿을 수 있는 기관과 언론의 소식을 골라 짧게 소개해 드릴게요.'],
+  const SECTIONS = {
+    magazine: ['화매거진', '화커뮤니티가 직접 펴내는 매거진이에요. 청년들의 목소리와 활동 이야기를 담아요.', '첫 호를 준비하고 있어요'],
+    news: ['정신건강 소식', '믿을 수 있는 기관과 언론의 정신건강 소식을 골라 짧게 소개해요.', '첫 소식을 고르고 있어요'],
   };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = u => /^(https?:\/\/|assets\/)/.test(u || '') ? u : '';
@@ -33,13 +32,19 @@ window.HWA_MAGAZINE = [
         const n = k === 'all' ? items.length : items.filter(x => x.type === k).length;
         return `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}<span>${n}</span></button>`;
       }).join('');
-      const list = cur === 'all' ? items : items.filter(x => x.type === cur);
-      if (!list.length) {
-        const [h, p] = EMPTY[cur];
-        grid.innerHTML = `<li class="mz-empty"><span class="mz-empty-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/></svg></span><strong>${h}</strong><span>${p}</span></li>`;
-        return;
-      }
-      grid.innerHTML = list.map((x, i) => {
+      const keys = cur === 'all' ? ['magazine', 'news'] : [cur];
+      grid.innerHTML = keys.map(k => {
+        const [name, desc, soon] = SECTIONS[k];
+        const list = items.filter(x => x.type === k);
+        const body = list.length ? list.map(card).join('') :
+          [0, 1, 2, 3].map(i => `<li class="mz-slot${i ? ' mz-slot-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
+            <span class="mz-cover mz-cover-slot">${i ? '' : `<span class="mz-mast">${name}</span><span class="mz-ctitle">${soon}</span><span class="mz-cfoot"><span>${k === 'magazine' ? 'Vol.1' : 'Coming soon'}</span><span>준비 중</span></span>`}</span>
+            ${i ? '' : `<span class="mz-body"><span class="mz-kind">${name}</span><h3>${soon}</h3><span class="mz-meta">나오면 공지사항으로 알려 드릴게요</span></span>`}
+          </li>`).join('');
+        return `<li class="mz-sec"><div class="mz-sec-head"><h3 class="mz-sec-title">${name}<span>${list.length}</span></h3><p>${desc}</p></div><ul class="mz-grid">${body}</ul></li>`;
+      }).join('');
+    };
+    function card(x, i) {
         const u = safeUrl(x.url), tag = u ? 'a' : 'div';
         const attrs = u ? ` href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}` : '';
         const mag = x.type === 'magazine', img = safeUrl(x.cover);
@@ -58,8 +63,7 @@ window.HWA_MAGAZINE = [
             <span class="mz-meta">${date}</span>
           </span>
         </${tag}></li>`;
-      }).join('');
-    };
+    }
     tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; draw(); } });
     draw();
   });

@@ -796,6 +796,18 @@
   .mz-tab span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
   .mz-tab.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
   .mz-tab.on span { color: inherit; opacity: .7; }
+  /* 섹션: 화매거진 / 정신건강 소식 */
+  .mz-secs { list-style: none; display: flex; flex-direction: column; gap: 4rem; }
+  .mz-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem 2rem; flex-wrap: wrap; padding-bottom: 1rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--hair); }
+  .mz-sec-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 0.5rem; }
+  .mz-sec-title span { font-size: 0.95rem; color: var(--mute); font-weight: 700; }
+  .mz-sec-head p { color: var(--mute); font-size: 0.95rem; }
+  /* 아직 글이 없을 때: 표지 자리만 */
+  .mz-slot { display: flex; flex-direction: column; gap: 0.9rem; }
+  .mz-cover.mz-cover-slot { background: var(--place); color: var(--mute); border: 1.5px dashed var(--place-line); box-shadow: none; }
+  .mz-cover.mz-cover-slot::before { display: none; }
+  .mz-slot .mz-mast { border-bottom-color: var(--place-line); }
+  .mz-slot-ghost .mz-cover-slot { background: transparent; opacity: .7; }
   /* 잡지 표지 비율(210:297)로 3~4열 */
   .mz-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.4rem 1.4rem; }
   @media (max-width: 1100px) { .mz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
