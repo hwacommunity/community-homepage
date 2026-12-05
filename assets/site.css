@@ -274,8 +274,15 @@
   .btn-lg { padding: 1.05rem 2.1rem; font-size: 1.08rem; border-radius: 14px; }
   .hero-sub { margin-top: 0.9rem; font-size: 0.92rem; color: var(--mute); }
   .hero-sub a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .perks { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--hair); }
-  .perks li { display: flex; gap: 0.9rem; align-items: flex-start; }
+  .perks { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--hair); }
+  .perks li { display: flex; }
+  .perks a { flex: 1; display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem; margin: -0.9rem -1rem; border-radius: var(--r-card); color: inherit; text-decoration: none; transition: background 0.2s; }
+  .perks a > div { flex: 1; }
+  .perks a:hover { background: var(--soft); }
+  .perks a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .perk-go { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 0.15rem; fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s, stroke 0.2s; }
+  .perks a:hover .perk-go { transform: translateX(3px); stroke: var(--accent); }
+  .perks a:hover strong { color: var(--accent); }
   .perks strong { display: block; font-size: 1rem; color: var(--ink); margin-bottom: 0.15rem; }
   .perks span { font-size: 0.92rem; color: var(--mute); line-height: 1.55; }
 
