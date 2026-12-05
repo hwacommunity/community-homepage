@@ -442,11 +442,12 @@ document.addEventListener('DOMContentLoaded', function () {
   // 초점(가리킨 항목, 없으면 현재 화면)에서 멀어질수록 줄이 짧아져요
   let hover = -1;
   const focusOn = () => {
-    const f = hover >= 0 ? hover : current;
+    nav.classList.toggle('open', hover >= 0);
     btns.forEach((b, i) => {
-      const d = Math.abs(i - f);
-      b.style.setProperty('--w', Math.max(8, 44 - d * 9) + 'px');
-      b.classList.toggle('focus', i === f);
+      if (hover < 0) { b.style.removeProperty('--w'); b.classList.remove('focus'); return; }
+      const d = Math.abs(i - hover);
+      b.style.setProperty('--w', Math.max(10, 44 - d * 8) + 'px');
+      b.classList.toggle('focus', i === hover);
     });
   };
   btns.forEach((b, i) => {
