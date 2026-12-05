@@ -6,6 +6,8 @@
 <title>화커뮤니티 — 함께 피어나는 청년 커뮤니티</title>
 <meta name="description" content="우울·은둔·고립 청년을 위한 커뮤니티, 화커뮤니티입니다. 웨비나와 오프라인 소모임으로 함께합니다.">
 <meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,7 +37,7 @@
     display: flex; align-items: center; justify-content: space-between; padding: 0 max(5%, 24px);
   }
   .logo { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; color: var(--ink); cursor: pointer; }
-  .logo-mark { width: 38px; height: 38px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif KR', 'Noto Serif CJK KR', serif; font-size: 1.2rem; font-weight: 700; line-height: 1; }
+  .logo-mark { width: 40px; height: 40px; display: block; object-fit: contain; }
   .nav-links { display: flex; gap: 2rem; list-style: none; }
   .nav-links a { text-decoration: none; color: var(--mute); font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: color 0.2s; }
   .nav-links a:hover { color: var(--ink); }
@@ -158,7 +160,7 @@
   .site-footer { background: var(--ink); color: rgba(255,255,255,0.6); padding: 2.6rem max(5%, 24px); font-size: 0.88rem; }
   .site-footer .inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .site-footer .logo { color: #fff; font-size: 1.05rem; }
-  .site-footer .logo-mark { background: #fff; color: #111; width: 32px; height: 32px; font-size: 1rem; }
+  .site-footer .logo-mark { width: 34px; height: 34px; }
 
   /* MODAL BASE */
   .hwa-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
@@ -264,7 +266,7 @@
 
 <!-- NAV -->
 <nav id="hwa-nav">
-  <div class="logo" data-goto="hero"><span class="logo-mark">和</span>화커뮤니티</div>
+  <div class="logo" data-goto="hero"><img class="logo-mark" src="assets/logo-ink.png" alt="">화커뮤니티</div>
   <ul class="nav-links">
     <li><a data-goto="about">소개</a></li>
     <li><a data-goto="members">구성원</a></li>
@@ -501,7 +503,7 @@
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="inner">
-    <div class="logo"><span class="logo-mark">和</span>화커뮤니티</div>
+    <div class="logo"><img class="logo-mark" src="assets/logo-white.png" alt="">화커뮤니티</div>
     <div>우울 및 은둔·고립 청년을 위한 커뮤니티 · hwacommunity@gmail.com<br>© 2026 화커뮤니티. All rights reserved.</div>
   </div>
 </footer>
@@ -553,7 +555,7 @@
 <div class="hwa-overlay" id="auth-modal">
   <div class="hwa-modal">
     <button class="hwa-modal-close" id="auth-close">✕</button>
-    <h3 class="logo" style="margin-bottom:1.2rem;"><span class="logo-mark">和</span>화커뮤니티</h3>
+    <h3 class="logo" style="margin-bottom:1.2rem;"><img class="logo-mark" src="assets/logo-ink.png" alt="">화커뮤니티</h3>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">로그인</button>
       <button class="auth-tab" id="tab-signup">회원가입</button>
