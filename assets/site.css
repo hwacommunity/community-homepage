@@ -644,15 +644,14 @@
   /* 첫 화면 제목 전용 글꼴: 차이 활짝체 Heavy (제목 글자만 담은 작은 파일) */
   @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2') format('woff2'); font-weight: 500; font-display: swap; }
   @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Heavy-hero.woff2') format('woff2'); font-weight: 900; font-display: swap; }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }
   .hero-home .hero-art { height: calc(100svh - var(--nav-h)); min-height: 460px; aspect-ratio: auto; border-radius: 0; }
   .hero-over { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: clamp(2.2rem, 10svh, 7rem) max(5%, 24px) 0; text-align: center; pointer-events: none; }
-  .hero-over h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 900; letter-spacing: -0.01em; line-height: 1.22; color: #191F28; font-size: clamp(2.3rem, 5.6vw, 4.4rem); text-shadow: 0 1px 24px rgba(255,255,255,.55); }
-  .hero-over h1 em { color: var(--accent); font-weight: 900; }
-  /* 강조 순서: 함께 피어나는(Heavy) > 화커뮤니티(Bold) > 혼자가 아니에요(Medium) */
+  .hero-over h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.22; color: #191F28; font-size: clamp(2.3rem, 5.6vw, 4.4rem); text-shadow: 0 1px 24px rgba(255,255,255,.55); }
+  .hero-over h1 em { color: var(--accent); font-weight: 500; }
+  /* 굵기: 우리는·함께 하는(Medium, 포인트 색) / 화커뮤니티(Bold) */
   .hero-over .hl-soft { font-weight: 500; }
   .hero-over .hl-name { font-weight: 700; }
   :root[data-theme="dark"] .hero-over h1 { color: #FFFFFF; text-shadow: 0 2px 28px rgba(10,14,30,.6); }
