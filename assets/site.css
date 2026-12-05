@@ -757,8 +757,11 @@
   /* 상단 메뉴 펼침 (메가 메뉴) */
   .mega { position: fixed; top: var(--nav-h); left: 0; right: 0; height: calc(100vh - var(--nav-h)); z-index: 999;
     opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility 0s linear .28s;
-    background: linear-gradient(to bottom, var(--page) 0, var(--page) 360px, color-mix(in srgb, var(--page) 78%, transparent) 560px, color-mix(in srgb, var(--page) 55%, transparent) 100%);
-    backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1); }
+    background: linear-gradient(to bottom, var(--page) 0, color-mix(in srgb, var(--page) 94%, transparent) 300px, color-mix(in srgb, var(--page) 80%, transparent) 55%, color-mix(in srgb, var(--page) 55%, transparent) 100%);
+    backdrop-filter: blur(18px) saturate(1.05); -webkit-backdrop-filter: blur(18px) saturate(1.05);
+    /* 아래로 갈수록 흐림과 덮개가 옅어져서 뒤 화면이 점점 또렷해져요 */
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 38%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.12) 100%);
+    mask-image: linear-gradient(to bottom, #000 0, #000 38%, rgba(0,0,0,.55) 70%, rgba(0,0,0,.12) 100%); }
   .mega.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .28s ease, visibility 0s; }
   .mega-col { min-width: 168px; }
   .mega-grid { display: flex; gap: 2.4rem; padding: 2.4rem 40px 2.4rem var(--mega-x, 30%); }
