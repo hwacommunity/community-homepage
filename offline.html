@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=43756df6">
+<link rel="stylesheet" href="assets/site.css?v=8582a7b0">
 <script>
   // theme: saved choice wins, otherwise follow the device setting
   (function () {
@@ -63,7 +63,7 @@
 </nav>
 
 <main class="page-main has-art">
-<div class="page-art is-raster" aria-hidden="true"><img class="art-day" src="assets/scenes/offline.webp?v=1" alt=""><img class="art-night" src="assets/scenes/offline-night.webp?v=1" alt="" loading="lazy"></div>
+<div class="page-art is-px" aria-hidden="true"><canvas class="px-canvas" data-scene="offline"></canvas><img class="art-day px-img" src="assets/px/offline-day.png?v=1" alt=""><img class="art-night px-img" src="assets/px/offline-night.png?v=1" alt="" loading="lazy"></div>
 <section class="hwa-section" id="offline">
   <div class="section-inner">
     <div class="section-header fade-in">
@@ -153,6 +153,7 @@
 
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=294fd4ba"></script>
+<script src="assets/pixeltown.js?v=9774e1f3" defer></script>
 <script src="assets/motion.js?v=955c7304"></script>
 <script src="assets/site.js?v=51a1d788"></script>
 </body>
