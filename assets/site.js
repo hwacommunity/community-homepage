@@ -485,57 +485,60 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const links = nav.querySelector('.nav-links');
   if (!links) return;
-  const cols = [
-    ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['숫자로 본 청년 고립', './#s-data']]],
-    ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
-    ['새 소식을 전해요', [['공지사항', 'notice.html']]],
-    ['언제든 손 내밀어요', [['가입 및 참가 문의', 'contact.html'], ['회원가입 / 로그인', null], ['위기 상담 109', 'tel:109']]],
-  ];
+  // 상단 메뉴별 하위 메뉴 (href로 찾아요). 하위 메뉴가 없는 항목은 펼치지 않아요.
+  const SUBS = {
+    'about.html': ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['숫자로 본 청년 고립', './#s-data']]],
+    'community.html': ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+  };
   const mega = document.createElement('div');
   mega.className = 'mega'; mega.id = 'mega';
-  mega.innerHTML = '<div class="mega-grid">' + cols.map(([cap, items], i) =>
-    `<div class="mega-col" style="--i:${i}"><p class="mega-cap">${cap}</p><ul>` +
-    items.map(([t, h]) => `<li>${h ? `<a href="${h}">${t}</a>` : `<button type="button" class="mega-auth">${t}</button>`}</li>`).join('') +
-    '</ul></div>').join('') + '</div>';
+  mega.innerHTML = '<div class="mega-grid"></div>';
   nav.after(mega);
-  mega.querySelectorAll('a,button').forEach(el => el.tabIndex = -1);
+  const grid = mega.querySelector('.mega-grid');
+  const tops = [...links.querySelectorAll(':scope > li > a')];
 
   const wide = window.matchMedia('(min-width: 901px)');
-  let timer = null;
-  const place = () => mega.style.setProperty('--mega-x', Math.round(links.getBoundingClientRect().left) + 'px');
+  let timer = null, shown = null;
+  const place = a => mega.style.setProperty('--mega-x', Math.round(a.getBoundingClientRect().left) + 'px');
+  const render = key => {
+    const [cap, items] = SUBS[key];
+    grid.innerHTML = `<div class="mega-col" style="--i:0"><p class="mega-cap">${cap}</p><ul>` +
+      items.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('') + '</ul></div>';
+  };
+  const hide = () => {
+    clearTimeout(timer); shown = null;
+    mega.classList.remove('open'); nav.classList.remove('mega-on');
+    tops.forEach(x => x.classList.remove('mega-hot'));
+  };
   const open = a => {
     if (!wide.matches) return;
-    clearTimeout(timer); place();
-    const o = document.getElementById('auth-open-btn'), m = mega.querySelector('.mega-auth');
-    if (o && m) m.textContent = o.textContent.trim();
+    const key = a.getAttribute('href');
+    if (!SUBS[key]) { hide(); return; }
+    clearTimeout(timer);
+    if (shown !== key) {
+      shown = key; render(key); place(a);
+      mega.classList.remove('open'); void mega.offsetWidth;   // 다시 펼치는 움직임
+    }
     mega.classList.add('open'); nav.classList.add('mega-on');
-    mega.querySelectorAll('a,button').forEach(el => el.tabIndex = 0);
-    links.querySelectorAll(':scope > li > a').forEach(x => x.classList.toggle('mega-hot', x === a));
+    tops.forEach(x => x.classList.toggle('mega-hot', x === a));
   };
   const close = () => {
     if (!mega.classList.contains('open')) return;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      mega.classList.remove('open'); nav.classList.remove('mega-on');
-      mega.querySelectorAll('a,button').forEach(el => el.tabIndex = -1);
-      links.querySelectorAll('a').forEach(x => x.classList.remove('mega-hot'));
-    }, 140);
+    timer = setTimeout(hide, 140);
   };
-  links.querySelectorAll(':scope > li > a').forEach(a => { a.addEventListener('mouseenter', () => open(a)); a.addEventListener('focus', () => open(a)); });
+  tops.forEach(a => { a.addEventListener('mouseenter', () => open(a)); a.addEventListener('focus', () => open(a)); });
   links.addEventListener('mouseleave', close);
   mega.addEventListener('mouseenter', () => clearTimeout(timer));
   // 메뉴 글자 영역 아래로 내려가면 접어요
   mega.addEventListener('mousemove', e => {
-    const g = mega.querySelector('.mega-grid').getBoundingClientRect();
+    const g = grid.getBoundingClientRect();
     if (e.clientY > g.bottom + 56) close(); else clearTimeout(timer);
   });
   mega.addEventListener('mouseleave', close);
-  mega.addEventListener('click', e => {
-    const b = e.target.closest('.mega-auth'); if (b) { const o = document.getElementById('auth-open-btn'); if (o) o.click(); }
-    if (e.target.closest('a,button')) close();
-  });
+  mega.addEventListener('click', e => { if (e.target.closest('a')) hide(); });
   mega.addEventListener('focusout', e => { if (!mega.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) close(); });
   links.addEventListener('focusout', e => { if (!mega.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) close(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  window.addEventListener('resize', () => { if (mega.classList.contains('open')) place(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('resize', () => { const h = tops.find(x => x.classList.contains('mega-hot')); if (h) place(h); });
 })();
