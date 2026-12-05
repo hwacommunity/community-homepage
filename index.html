@@ -3,233 +3,268 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>화커뮤니티</title>
+<title>화커뮤니티 — 함께 피어나는 청년 커뮤니티</title>
+<meta name="description" content="우울·은둔·고립 청년을 위한 커뮤니티, 화커뮤니티입니다. 웨비나와 오프라인 소모임으로 함께합니다.">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --green: #3d8b6e; --green-light: #5aab88; --mint: #e8f5f0;
-    --mint2: #d0ece3; --dark: #1e2d27; --gray: #6b7c75;
-    --gray-light: #f4f8f6; --white: #ffffff; --radius: 16px;
-    --red: #e53e3e; --nav-h: 64px;
+    --ink: #222222; --body: #3F3F3F; --mute: #6A6A6A; --hair: #DDDDDD; --soft: #F7F7F7;
+    --accent: #D4531F; --accent-dark: #B4441A;
+    --place: #FFF6EE; --place-line: #E3C4A8; --icon-bg: #FBE6D6;
+    --white: #ffffff; --red: #D4531F; --nav-h: 72px;
+    --r-card: 16px; --r-big: 28px;
+    /* legacy names still used by inline styles / scripts */
+    --green: var(--accent); --green-light: var(--accent-dark); --gray: var(--mute);
+    --gray-light: var(--soft); --mint: var(--place); --mint2: var(--hair); --dark: var(--ink);
   }
   html { scroll-behavior: smooth; }
-  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--dark); background: var(--white); line-height: 1.7; }
+  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--ink); background: var(--white); line-height: 1.65; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  .tnum { font-feature-settings: "tnum"; }
+
+  /* ICON */
+  .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .ico-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--icon-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
   /* NAV */
   #hwa-nav {
-    position: sticky; top: 0; left: 0; right: 0; z-index: 1000;
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--mint2);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 5%; height: var(--nav-h);
+    position: sticky; top: 0; z-index: 1000; height: var(--nav-h);
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--hair);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 max(5%, 24px);
   }
-  .logo { font-size: 1.25rem; font-weight: 800; color: var(--green); }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .logo-mark { width: 38px; height: 38px; border-radius: 50%; background: #111; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif KR', 'Noto Serif CJK KR', serif; font-size: 1.2rem; font-weight: 700; line-height: 1; }
   .nav-links { display: flex; gap: 2rem; list-style: none; }
-  .nav-links a { text-decoration: none; color: var(--gray); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; cursor: pointer; }
-  .nav-links a:hover { color: var(--green); }
-  .nav-cta { background: var(--green); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 50px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-  .nav-cta:hover { background: var(--green-light); }
+  .nav-links a { text-decoration: none; color: var(--mute); font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { background: var(--ink); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 999px; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .nav-cta:hover { background: #000; }
 
   /* SECTIONS */
-  .hwa-section { padding: 5rem 5%; scroll-margin-top: var(--nav-h); }
-  .section-inner { max-width: 1100px; margin: 0 auto; }
-  .section-label { font-size: 0.8rem; font-weight: 700; color: var(--green); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.6rem; }
-  .section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.8px; margin-bottom: 1rem; }
-  .section-sub { color: var(--gray); font-size: 1rem; max-width: 540px; }
+  .hwa-section { padding: 6rem max(5%, 24px); scroll-margin-top: var(--nav-h); }
+  .section-inner { max-width: 1120px; margin: 0 auto; }
+  .section-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .section-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .section-title { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.25; margin-bottom: 0.8rem; }
+  .section-sub { color: var(--mute); font-size: 1.05rem; max-width: 560px; }
   .section-header { margin-bottom: 3rem; }
 
   /* HERO */
-  .hero {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(160deg, var(--mint) 0%, #f0faf5 50%, #e6f4ee 100%);
-    text-align: center; padding: 6rem 5% 4rem; position: relative; overflow: hidden;
-  }
-  .hero::before {
-    content: ''; position: absolute; width: 600px; height: 600px;
-    background: radial-gradient(circle, rgba(90,171,136,0.15) 0%, transparent 70%);
-    top: -100px; right: -100px; border-radius: 50%;
-    z-index: 0; pointer-events: none;
-  }
-  .hero > div { position: relative; z-index: 1; }
-  .hero-badge { display: inline-block; background: var(--mint2); color: var(--green); padding: 0.4rem 1.1rem; border-radius: 50px; font-size: 0.82rem; font-weight: 700; margin-bottom: 1.5rem; }
-  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800; line-height: 1.25; letter-spacing: -1.5px; margin-bottom: 1.2rem; }
-  .hero h1 span { color: var(--green); }
-  .hero p { font-size: 1.1rem; color: var(--gray); max-width: 640px; margin: 0 auto 2.5rem; }
-  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-  .btn-primary { background: var(--green); color: white; padding: 0.85rem 2rem; border-radius: 50px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-  .btn-primary:hover { background: var(--green-light); transform: translateY(-2px); }
-  .btn-outline { background: transparent; color: var(--green); padding: 0.85rem 2rem; border-radius: 50px; border: 2px solid var(--green); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-  .btn-outline:hover { background: var(--mint); transform: translateY(-2px); }
+  .hero { padding: 2rem max(5%, 24px) 5rem; }
+  .hero-art { position: relative; border-radius: var(--r-big); overflow: hidden; height: clamp(280px, 42vw, 480px); background: #F2AE78; }
+  .hero-art svg { display: block; width: 100%; height: 100%; }
+  .pill { position: absolute; top: 22px; left: 22px; background: #fff; color: var(--ink); padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.92rem; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  .hero-copy { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: end; margin-top: 3rem; }
+  .hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.7rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.045em; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-lead { font-size: 1.1rem; color: var(--body); margin-bottom: 1.6rem; }
+  .hero-btns { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #fff; padding: 0.9rem 1.7rem; border-radius: 12px; border: none; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-outline { background: #fff; color: var(--ink); padding: 0.9rem 1.7rem; border-radius: 12px; border: 1px solid var(--ink); font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-outline:hover { background: var(--soft); }
 
   /* ABOUT */
-  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-  .about-cards { display: flex; flex-direction: column; gap: 1rem; }
-  .about-card { background: var(--gray-light); border-radius: var(--radius); padding: 1.4rem 1.6rem; border-left: 4px solid var(--green); }
-  .about-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
-  .about-card p { font-size: 0.9rem; color: var(--gray); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-grid .section-sub { color: var(--body); }
+  .about-cards { display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: var(--r-card); }
+  .about-card { display: flex; gap: 1.1rem; padding: 1.5rem 1.6rem; border-bottom: 1px solid var(--hair); }
+  .about-card:last-child { border-bottom: none; }
+  .about-card h4 { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .about-card p { font-size: 0.95rem; color: var(--mute); }
 
   /* MEMBERS */
-  .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
-  .member-card { background: white; border-radius: var(--radius); padding: 1.8rem 1.4rem; text-align: center; box-shadow: 0 2px 16px rgba(0,0,0,0.05); transition: transform 0.2s; }
-  .member-card:hover { transform: translateY(-4px); }
-  .member-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--mint2); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 1.8rem; }
-  .member-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.2rem; }
-  .member-card .role { font-size: 0.8rem; color: var(--green); font-weight: 600; background: var(--mint); padding: 0.2rem 0.7rem; border-radius: 50px; display: inline-block; margin-bottom: 0.5rem; }
-  .member-card p { font-size: 0.85rem; color: var(--gray); }
+  .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+  .member-card { background: #fff; border: 1px solid var(--hair); border-radius: var(--r-card); padding: 1.6rem; display: flex; flex-direction: column; }
+  .member-top { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1rem; }
+  .member-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--icon-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800; }
+  .member-card h4 { font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
+  .member-card .role { font-size: 0.85rem; color: var(--mute); font-weight: 600; }
+  .member-card p { font-size: 0.93rem; color: var(--body); }
+  .member-card .cred { margin-top: auto; padding-top: 0.9rem; font-size: 0.85rem; color: var(--mute); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .member-card .cred .ico { width: 16px; height: 16px; color: var(--accent); }
 
   /* NOTICE */
-  .notice-list { display: flex; flex-direction: column; border: 1px solid var(--mint2); border-radius: var(--radius); overflow: hidden; }
-  .notice-item { display: flex; align-items: center; gap: 1.5rem; padding: 1.2rem 1.8rem; border-bottom: 1px solid var(--mint2); transition: background 0.15s; cursor: pointer; }
-  .notice-item:last-child { border-bottom: none; }
-  .notice-item:hover { background: var(--gray-light); }
-  .notice-badge { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; white-space: nowrap; }
-  .badge-new { background: var(--green); color: white; }
-  .badge-event { background: #f0a500; color: white; }
-  .badge-info { background: var(--mint2); color: var(--green); }
-  .notice-title { flex: 1; font-size: 0.95rem; font-weight: 500; }
-  .notice-meta { display: flex; align-items: center; gap: 0.8rem; white-space: nowrap; }
-  .notice-meta span { font-size: 0.78rem; color: var(--gray); }
-  .notice-more-btn { background: none; border: 1.5px solid var(--green); color: var(--green); padding: 0.6rem 2rem; border-radius: 50px; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; margin: 1.2rem auto 0; display: block; }
-  .notice-more-btn:hover { background: var(--mint); }
+  .notice-list { display: flex; flex-direction: column; border-top: 2px solid var(--ink); }
+  .notice-item { display: flex; align-items: center; gap: 1.4rem; padding: 1.25rem 0.4rem; border-bottom: 1px solid var(--hair); cursor: pointer; transition: background 0.15s; }
+  .notice-item:hover { background: var(--soft); }
+  .notice-badge { font-size: 0.78rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; white-space: nowrap; min-width: 52px; text-align: center; }
+  .badge-new { background: var(--accent); color: #fff; }
+  .badge-event { background: var(--place); color: var(--accent); border: 1px solid var(--place-line); }
+  .badge-info { background: var(--soft); color: var(--mute); border: 1px solid var(--hair); }
+  .notice-title { flex: 1; font-size: 1.02rem; font-weight: 600; }
+  .notice-meta { display: flex; align-items: center; gap: 0.9rem; white-space: nowrap; font-feature-settings: "tnum"; }
+  .notice-meta span { font-size: 0.85rem; color: var(--mute); }
+  .notice-more-btn { background: #fff; border: 1px solid var(--hair); color: var(--ink); padding: 0.7rem 2rem; border-radius: 999px; font-family: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; margin: 1.6rem auto 0; display: block; transition: border-color 0.2s; }
+  .notice-more-btn:hover { border-color: var(--ink); }
+
+  /* DATE BOX (공통) */
+  .date-box { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--hair); border-radius: var(--r-card); }
+  .date-box > div { padding: 0.9rem 1.1rem; }
+  .date-box > div + div { border-left: 1px solid var(--hair); }
+  .date-box .lbl { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--mute); margin-bottom: 0.15rem; }
+  .date-box .val { white-space: nowrap; font-size: 1.15rem; font-weight: 600; line-height: 1.35; font-feature-settings: "tnum"; }
+  .date-box .val small { font-size: 0.95rem; color: var(--mute); font-weight: 500; }
 
   /* WEBINAR */
-  .webinar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-  .webinar-card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.06); transition: transform 0.2s; }
-  .webinar-card:hover { transform: translateY(-4px); }
-  .webinar-header { background: var(--green); padding: 1.2rem 1.5rem; color: white; }
-  .webinar-date { font-size: 0.8rem; font-weight: 600; opacity: 0.85; margin-bottom: 0.3rem; }
-  .webinar-title { font-size: 1.05rem; font-weight: 700; }
-  .webinar-body { padding: 1.2rem 1.5rem; }
-  .webinar-info { display: flex; gap: 1rem; margin-bottom: 1rem; }
-  .webinar-info span { font-size: 0.82rem; color: var(--gray); }
-  .webinar-speaker { font-size: 0.88rem; color: var(--dark); font-weight: 600; margin-bottom: 1rem; }
-  .webinar-apply { width: 100%; background: var(--green); color: white; border: none; padding: 0.75rem; border-radius: 10px; font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
-  .webinar-apply:hover { background: var(--green-light); }
+  .webinar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.4rem; }
+  .webinar-card { background: #fff; border: 1px solid var(--hair); border-radius: var(--r-card); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  .webinar-no { font-size: 0.82rem; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; }
+  .webinar-title { font-size: 1.22rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+  .webinar-title span { display: block; font-size: 0.98rem; color: var(--mute); font-weight: 500; margin-top: 0.2rem; }
+  .webinar-speaker { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; color: var(--body); margin-top: auto; }
+  .webinar-speaker strong { color: var(--ink); }
+  .webinar-apply { width: 100%; background: var(--ink); color: #fff; border: none; padding: 0.85rem; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .webinar-apply:hover { background: var(--accent); }
 
   /* OFFLINE */
-  .offline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-  .offline-info h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; }
-  .info-list { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
-  .info-list li { display: flex; align-items: center; gap: 0.7rem; font-size: 0.92rem; color: var(--gray); }
-  .info-list li::before { content: '✓'; color: var(--green); font-weight: 700; }
-  .form-card { background: var(--gray-light); border-radius: var(--radius); padding: 2rem; }
-  .form-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .offline-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
+  .offline-info h3 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; margin-bottom: 0.4rem; }
+  .offline-info > p { color: var(--mute); font-size: 1rem; margin-bottom: 1.4rem; }
+  .offline-info .date-box { margin-bottom: 1rem; }
+  .place-card { border-radius: var(--r-card); padding: 1.2rem 1.3rem; display: flex; gap: 1rem; align-items: center; margin-bottom: 1.4rem; }
+  .place-card.tbd { border: 1.5px dashed #C1C1C1; background: var(--soft); }
+  .place-card.fixed { border: 1px solid var(--place-line); background: var(--place); }
+  .place-card .lbl { font-size: 0.82rem; font-weight: 700; color: var(--mute); }
+  .place-card .name { font-size: 1.25rem; font-weight: 800; }
+  .place-card .name small { font-size: 0.95rem; color: var(--mute); font-weight: 500; margin-left: 0.3rem; }
+  .info-list { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+  .info-list li { display: flex; align-items: center; gap: 0.9rem; font-size: 1.02rem; color: var(--body); }
+  .info-list li strong { color: var(--ink); }
+  .form-card { background: #fff; border: 1px solid var(--hair); border-radius: var(--r-card); padding: 2rem; box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+  .form-card h4 { font-size: 1.15rem; font-weight: 700; margin-bottom: 1.3rem; }
   .form-group { margin-bottom: 1rem; }
-  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--gray); margin-bottom: 0.4rem; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--body); margin-bottom: 0.4rem; }
   .form-group input, .form-group select, .form-group textarea {
-    width: 100%; padding: 0.7rem 1rem; border: 1.5px solid var(--mint2);
-    border-radius: 10px; font-family: inherit; font-size: 0.9rem;
-    background: white; color: var(--dark); transition: border-color 0.2s; outline: none;
+    width: 100%; padding: 0.8rem 1rem; border: 1px solid #C1C1C1; border-radius: 10px;
+    font-family: inherit; font-size: 0.95rem; background: #fff; color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--green); }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-  .form-submit { width: 100%; background: var(--green); color: white; border: none; padding: 0.85rem; border-radius: 10px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
-  .form-submit:hover { background: var(--green-light); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .form-group textarea { resize: vertical; min-height: 84px; }
+  .form-submit { width: 100%; background: var(--accent); color: #fff; border: none; padding: 0.95rem; border-radius: 12px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 0.4rem; }
+  .form-submit:hover { background: var(--accent-dark); }
 
   /* CONTACT */
-  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
-  .contact-info { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 0.5rem; }
-  .contact-row { display: flex; align-items: center; gap: 1rem; }
-  .contact-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.08); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-  .contact-row p { font-size: 0.88rem; color: rgba(255,255,255,0.65); }
-  .contact-row strong { color: white; font-size: 0.95rem; }
-  .contact-form .form-group input, .contact-form .form-group textarea { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.15); color: white; }
-  .contact-form .form-group label { color: rgba(255,255,255,0.7); }
-  .contact-form .form-group input::placeholder, .contact-form .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
-  .contact-form .form-group input:focus, .contact-form .form-group textarea:focus { border-color: var(--green-light); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  .contact-info { display: flex; flex-direction: column; border: 1px solid var(--hair); border-radius: var(--r-card); background: #fff; }
+  .contact-row { display: flex; align-items: center; gap: 1rem; padding: 1.15rem 1.3rem; border-bottom: 1px solid var(--hair); }
+  .contact-row:last-child { border-bottom: none; }
+  .contact-row strong { display: block; font-size: 0.85rem; color: var(--mute); font-weight: 600; }
+  .contact-row p { font-size: 1.05rem; color: var(--ink); font-weight: 700; }
+
+  /* FOOTER */
+  .site-footer { background: var(--ink); color: rgba(255,255,255,0.6); padding: 2.6rem max(5%, 24px); font-size: 0.88rem; }
+  .site-footer .inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .site-footer .logo { color: #fff; font-size: 1.05rem; }
+  .site-footer .logo-mark { background: #fff; color: #111; width: 32px; height: 32px; font-size: 1rem; }
 
   /* MODAL BASE */
   .hwa-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
   .hwa-overlay.active { display: flex; }
-  .hwa-modal { background: white; border-radius: var(--radius); padding: 2rem; max-width: 420px; width: 100%; position: relative; animation: fadeUp 0.25s ease; }
+  .hwa-modal { background: #fff; border-radius: 20px; padding: 2rem; max-width: 420px; width: 100%; position: relative; animation: fadeUp 0.25s ease; }
   @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-  .hwa-modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--gray); line-height: 1; }
+  .hwa-modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--mute); line-height: 1; }
 
   /* AUTH */
-  .auth-tabs { display: flex; margin-bottom: 1.5rem; border: 1.5px solid var(--mint2); border-radius: 10px; overflow: hidden; }
-  .auth-tab { flex: 1; padding: 0.6rem; background: none; border: none; font-family: inherit; font-size: 0.9rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; }
-  .auth-tab.active { background: var(--green); color: white; }
+  .auth-tabs { display: flex; margin-bottom: 1.5rem; border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
+  .auth-tab { flex: 1; padding: 0.65rem; background: none; border: none; font-family: inherit; font-size: 0.92rem; font-weight: 600; color: var(--mute); cursor: pointer; }
+  .auth-tab.active { background: var(--ink); color: #fff; }
   .auth-panel { display: none; }
   .auth-panel.active { display: block; }
   .input-error { border-color: var(--red) !important; }
-  .error-msg { color: var(--red); font-size: 0.78rem; margin-top: 0.3rem; display: none; }
+  .error-msg { color: var(--red); font-size: 0.8rem; margin-top: 0.3rem; display: none; }
 
   /* NOTICE MODAL */
-  .notice-modal { background: white; border-radius: var(--radius); width: 100%; max-width: 600px; max-height: 88vh; overflow-y: auto; position: relative; animation: fadeUp 0.25s ease; }
-  .notice-modal-header { padding: 1.8rem 2rem 1.2rem; border-bottom: 1px solid var(--mint2); position: sticky; top: 0; background: white; z-index: 1; }
-  .notice-modal-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 4px; margin-bottom: 0.6rem; }
-  .notice-modal-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.4px; }
-  .notice-modal-info { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .notice-modal-info span { font-size: 0.8rem; color: var(--gray); }
+  .notice-modal { background: #fff; border-radius: 20px; width: 100%; max-width: 620px; max-height: 88vh; overflow-y: auto; position: relative; animation: fadeUp 0.25s ease; }
+  .notice-modal-header { padding: 1.8rem 2rem 1.2rem; border-bottom: 1px solid var(--hair); position: sticky; top: 0; background: #fff; z-index: 1; }
+  .notice-modal-badge { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 0.22rem 0.65rem; border-radius: 999px; margin-bottom: 0.6rem; }
+  .notice-modal-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+  .notice-modal-info { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-feature-settings: "tnum"; }
+  .notice-modal-info span { font-size: 0.85rem; color: var(--mute); }
   .notice-modal-body-wrap { padding: 1.5rem 2rem; }
-  .notice-modal-body { font-size: 0.92rem; color: var(--dark); line-height: 1.9; white-space: pre-line; margin-bottom: 1.5rem; }
+  .notice-modal-body { font-size: 0.98rem; color: var(--body); line-height: 1.9; white-space: pre-line; margin-bottom: 1.5rem; }
   .edit-area { display: none; margin-bottom: 1.5rem; }
-  .edit-area textarea { width: 100%; min-height: 180px; padding: 0.8rem 1rem; border: 1.5px solid var(--mint2); border-radius: 10px; font-family: inherit; font-size: 0.9rem; line-height: 1.7; outline: none; resize: vertical; }
-  .edit-area textarea:focus { border-color: var(--green); }
+  .edit-area textarea { width: 100%; min-height: 180px; padding: 0.8rem 1rem; border: 1px solid #C1C1C1; border-radius: 10px; font-family: inherit; font-size: 0.95rem; line-height: 1.7; outline: none; resize: vertical; }
+  .edit-area textarea:focus { border-color: var(--ink); }
   .edit-btns { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
-  .edit-save { background: var(--green); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
-  .edit-cancel { background: var(--gray-light); color: var(--gray); border: none; padding: 0.5rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-  .notice-actions { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--mint2); border-bottom: 1px solid var(--mint2); margin-bottom: 1.5rem; }
-  .like-btn { display: flex; align-items: center; gap: 0.4rem; background: none; border: 1.5px solid var(--mint2); border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
-  .like-btn.liked { border-color: #e55; color: #e55; background: #fff5f5; }
-  .like-btn:hover { border-color: #e55; color: #e55; }
+  .edit-save { background: var(--ink); color: #fff; border: none; padding: 0.55rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+  .edit-cancel { background: var(--soft); color: var(--mute); border: none; padding: 0.55rem 1.2rem; border-radius: 8px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+  .notice-actions { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.9rem 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin-bottom: 1.5rem; }
+  .like-btn { display: flex; align-items: center; gap: 0.4rem; background: none; border: 1px solid var(--hair); border-radius: 999px; padding: 0.45rem 1rem; font-family: inherit; font-size: 0.88rem; font-weight: 600; color: var(--mute); cursor: pointer; white-space: nowrap; }
+  .like-btn.liked, .like-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--place); }
   .admin-area { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
-  .admin-btn { background: none; border: 1.5px solid var(--mint2); border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.82rem; font-weight: 600; color: var(--gray); cursor: pointer; transition: all 0.2s; }
-  .admin-btn:hover { border-color: var(--green); color: var(--green); }
-  .edit-mode-btn { display: none; align-items: center; gap: 0.4rem; background: var(--green); color: white; border: none; border-radius: 50px; padding: 0.4rem 1rem; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+  .admin-btn { background: none; border: 1px solid var(--hair); border-radius: 999px; padding: 0.45rem 1rem; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--mute); cursor: pointer; }
+  .admin-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .edit-mode-btn { display: none; align-items: center; gap: 0.4rem; background: var(--ink); color: #fff; border: none; border-radius: 999px; padding: 0.45rem 1rem; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
   .admin-code-row { display: none; align-items: center; gap: 0.5rem; }
-  .admin-code-row input { padding: 0.45rem 0.8rem; border: 1.5px solid var(--mint2); border-radius: 8px; font-family: inherit; font-size: 0.85rem; outline: none; width: 140px; }
-  .admin-code-row input:focus { border-color: var(--green); }
-  .admin-code-row button { background: var(--green); color: white; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-  .admin-code-err { font-size: 0.78rem; color: var(--red); display: none; }
-  .comments-section { margin-top: 0; }
-  .comments-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; }
+  .admin-code-row input { padding: 0.45rem 0.8rem; border: 1px solid #C1C1C1; border-radius: 8px; font-family: inherit; font-size: 0.88rem; outline: none; width: 140px; }
+  .admin-code-row button { background: var(--ink); color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .admin-code-err { font-size: 0.8rem; color: var(--red); display: none; }
+  .comments-title { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
   .comment-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.2rem; }
-  .comment-item { background: var(--gray-light); border-radius: 10px; padding: 0.9rem 1rem; }
+  .comment-item { background: var(--soft); border-radius: 12px; padding: 0.9rem 1rem; }
   .comment-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
-  .comment-author { font-size: 0.82rem; font-weight: 700; color: var(--green); }
-  .comment-date { font-size: 0.75rem; color: var(--gray); }
-  .comment-text { font-size: 0.88rem; line-height: 1.6; }
-  .no-comment { font-size: 0.88rem; color: var(--gray); text-align: center; padding: 1rem 0; }
+  .comment-author { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+  .comment-date { font-size: 0.78rem; color: var(--mute); }
+  .comment-text { font-size: 0.93rem; line-height: 1.6; }
+  .no-comment { font-size: 0.92rem; color: var(--mute); text-align: center; padding: 1rem 0; }
   .comment-form { display: flex; gap: 0.6rem; }
-  .comment-form textarea { flex: 1; padding: 0.6rem 0.9rem; border: 1.5px solid var(--mint2); border-radius: 10px; font-family: inherit; font-size: 0.88rem; outline: none; resize: none; height: 60px; }
-  .comment-form textarea:focus { border-color: var(--green); }
-  .comment-submit { background: var(--green); color: white; border: none; border-radius: 10px; padding: 0 1.1rem; font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .comment-login-notice { font-size: 0.85rem; color: var(--gray); text-align: center; padding: 0.8rem; background: var(--gray-light); border-radius: 10px; }
-  .comment-login-notice a { color: var(--green); font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .comment-form textarea { flex: 1; padding: 0.6rem 0.9rem; border: 1px solid #C1C1C1; border-radius: 10px; font-family: inherit; font-size: 0.92rem; outline: none; resize: none; height: 60px; }
+  .comment-form textarea:focus { border-color: var(--ink); }
+  .comment-submit { background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 0 1.1rem; font-family: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .comment-login-notice { font-size: 0.9rem; color: var(--mute); text-align: center; padding: 0.8rem; background: var(--soft); border-radius: 10px; }
+  .comment-login-notice a { color: var(--accent); font-weight: 700; cursor: pointer; text-decoration: underline; }
 
   /* SUCCESS */
   .success-msg { display: none; text-align: center; padding: 1rem 0; }
-  .success-msg .check { font-size: 3rem; margin-bottom: 0.5rem; }
+  .success-msg .check { width: 56px; height: 56px; margin: 0 auto 0.8rem; }
 
   /* FADE IN */
-  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
-  .fade-in.visible { opacity: 1; transform: translateY(0); }
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .fade-in { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
 
-  /* BG COLORS */
-  .bg-white { background: var(--white); }
-  .bg-gray { background: var(--gray-light); }
-  .bg-mint { background: var(--mint); }
-  .bg-dark { background: var(--dark); color: white; }
-  .bg-dark .section-title { color: white; }
-  .bg-dark .section-sub { color: rgba(255,255,255,0.6); }
-  .bg-dark .section-label { color: var(--green-light); }
+  /* BG */
+  .bg-white { background: #fff; }
+  .bg-soft { background: var(--soft); }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .nav-links { display: none; }
-    .about-grid, .offline-grid, .contact-grid { grid-template-columns: 1fr; }
-    .notice-item { flex-wrap: wrap; gap: 0.5rem; }
-    .notice-meta { width: 100%; justify-content: flex-end; }
+    .hero-copy, .about-grid, .offline-grid, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hwa-section { padding: 4.5rem 20px; }
+    .hero { padding: 1rem 16px 4rem; }
+    .pill { top: 14px; left: 14px; font-size: 0.82rem; }
+    .notice-item { flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+    .notice-title { flex-basis: 100%; order: 2; }
+    .notice-meta { order: 3; }
   }
 </style>
 </head>
 <body>
 
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4.5 7.5 8 12 8zM12 8s1.5-4 4-3.5S16.5 8 12 8z"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12C12 7.5 8.5 5 4 5c0 4.5 3.5 7 8 7zM12 14c0-4 3-6.5 8-6.5 0 4-3 6.5-8 6.5z"/></symbol>
+  <symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="9" r="2.2"/><path d="M12 6.8C11 3.5 13 3.5 12 6.8M14.2 9c3.3-1 3.3 1 0 0M12 11.2c1 3.3-1 3.3 0 0M9.8 9c-3.3 1-3.3-1 0 0"/><path d="M12 11.5V21M12 17c-2.5 0-4-1.5-4-3.5 2.5 0 4 1.5 4 3.5z"/></symbol>
+  <symbol id="i-hands" viewBox="0 0 24 24"><path d="M2.5 12.5 7 8l4 1.5 2-1.5 4 .5 4.5 4"/><path d="M7 8l-1 6 4 4 2-1 2 1 3-3 4-2.5"/><path d="M11 9.5 8.5 12.5c.8 1 2.2 1 3 0L13 11"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+
 <!-- NAV -->
 <nav id="hwa-nav">
-  <div class="logo">🌿 화커뮤니티</div>
+  <div class="logo" data-goto="hero"><span class="logo-mark">和</span>화커뮤니티</div>
   <ul class="nav-links">
     <li><a data-goto="about">소개</a></li>
     <li><a data-goto="members">구성원</a></li>
@@ -242,39 +277,108 @@
 </nav>
 
 <!-- HERO -->
-<section class="hero hwa-section" id="hero">
-  <div>
-    <div class="hero-badge">우울 · 은둔 · 고립 청년을 위한 공간</div>
-    <h1>혼자가 아니에요,<br><span>함께 피어나는</span> 화커뮤니티</h1>
-    <p>우울과 고립 속에서도 조금씩 나아갈 수 있도록, 화커뮤니티가 함께합니다.<br>따뜻한 연결과 실질적인 지원을 제공합니다.</p>
-    <div class="hero-btns">
-      <button class="btn-primary" data-goto="webinar">웨비나 신청하기</button>
-      <button class="btn-outline" data-goto="offline">오프라인 참가 신청</button>
+<section class="hero" id="hero">
+  <div class="section-inner">
+    <div class="hero-art">
+      <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMax slice" role="img" aria-label="노을 지는 언덕에 나란히 앉아 있는 두 사람">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D9B0"/><stop offset="1" stop-color="#F2A869"/></linearGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B7AE"/><stop offset="1" stop-color="#7F9893"/></linearGradient>
+        </defs>
+        <rect width="1200" height="480" fill="url(#sky)"/>
+        <circle cx="760" cy="250" r="92" fill="#FCEBD3"/>
+        <circle cx="760" cy="250" r="132" fill="#FCEBD3" opacity=".25"/>
+        <!-- clouds -->
+        <rect x="140" y="92" width="180" height="22" rx="11" fill="#FCEBD3" opacity=".7"/>
+        <rect x="200" y="122" width="120" height="18" rx="9" fill="#FCEBD3" opacity=".5"/>
+        <rect x="930" y="128" width="150" height="20" rx="10" fill="#FCEBD3" opacity=".6"/>
+        <!-- far sea strip -->
+        <rect x="0" y="300" width="1200" height="40" fill="url(#sea)"/>
+        <rect x="610" y="312" width="300" height="4" rx="2" fill="#FCEBD3" opacity=".6"/>
+        <rect x="660" y="324" width="200" height="3" rx="1.5" fill="#FCEBD3" opacity=".45"/>
+        <!-- far hills -->
+        <path d="M0 300 C120 250 220 262 330 286 C420 306 470 300 520 300 L0 300Z" fill="#7FA05C" opacity=".7"/>
+        <path d="M900 300 C980 262 1080 250 1200 270 L1200 300Z" fill="#7FA05C" opacity=".7"/>
+        <!-- town on right -->
+        <g>
+          <rect x="960" y="232" width="56" height="70" fill="#B4512A"/>
+          <path d="M954 236 L988 208 L1022 236Z" fill="#8E3517"/>
+          <rect x="972" y="250" width="12" height="16" fill="#FCEBD3"/><rect x="992" y="250" width="12" height="16" fill="#FCEBD3"/>
+          <rect x="1024" y="210" width="48" height="92" fill="#C8471C"/>
+          <rect x="1034" y="224" width="10" height="14" fill="#FCEBD3"/><rect x="1052" y="224" width="10" height="14" fill="#F2B41C"/>
+          <rect x="1034" y="250" width="10" height="14" fill="#F2B41C"/><rect x="1052" y="250" width="10" height="14" fill="#FCEBD3"/>
+          <rect x="1080" y="244" width="64" height="58" fill="#B4512A"/>
+          <path d="M1074 248 L1112 222 L1150 248Z" fill="#8E3517"/>
+          <rect x="1094" y="262" width="14" height="14" fill="#FCEBD3"/><rect x="1116" y="262" width="14" height="14" fill="#FCEBD3"/>
+        </g>
+        <!-- main hill -->
+        <path d="M0 340 C200 300 420 300 620 326 C820 352 1000 330 1200 312 L1200 480 L0 480Z" fill="#5F7F5E"/>
+        <path d="M0 400 C260 360 520 372 760 396 C960 416 1100 404 1200 392 L1200 480 L0 480Z" fill="#7FA05C"/>
+        <!-- tree left -->
+        <rect x="186" y="262" width="12" height="70" fill="#8E3517"/>
+        <circle cx="192" cy="250" r="42" fill="#5F7F5E"/>
+        <circle cx="166" cy="272" r="28" fill="#5F7F5E"/>
+        <circle cx="220" cy="270" r="30" fill="#4E6C4D"/>
+        <!-- bench + two people -->
+        <g transform="translate(480 318)">
+          <rect x="-8" y="52" width="196" height="12" rx="4" fill="#8E3517"/>
+          <rect x="6" y="64" width="10" height="30" fill="#8E3517"/><rect x="164" y="64" width="10" height="30" fill="#8E3517"/>
+          <!-- person 1 -->
+          <path d="M26 54 C26 20 40 8 62 8 C84 8 98 20 98 54Z" fill="#C8471C"/>
+          <circle cx="62" cy="-8" r="20" fill="#3B2A22"/>
+          <!-- person 2 -->
+          <path d="M92 54 C92 24 104 12 124 12 C144 12 156 24 156 54Z" fill="#F2B41C"/>
+          <circle cx="124" cy="-2" r="18" fill="#5B3A2A"/>
+          <!-- linked arms -->
+          <path d="M92 34 C100 40 110 40 116 34" stroke="#C8471C" stroke-width="10" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- flowers foreground -->
+        <g>
+          <g transform="translate(90 430)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="11" fill="#D4531F"/><circle r="4.5" fill="#FCEBD3"/></g>
+          <g transform="translate(132 446)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="9" fill="#F2B41C"/><circle r="3.5" fill="#FCEBD3"/></g>
+          <g transform="translate(300 438)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="10" fill="#F2B41C"/><circle r="4" fill="#C8471C"/></g>
+          <g transform="translate(860 440)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="11" fill="#D4531F"/><circle r="4.5" fill="#FCEBD3"/></g>
+          <g transform="translate(900 456)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="8" fill="#FCEBD3"/><circle r="3" fill="#F2B41C"/></g>
+          <g transform="translate(1080 436)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="10" fill="#F2B41C"/><circle r="4" fill="#C8471C"/></g>
+          <g transform="translate(1124 452)"><rect x="-2" y="0" width="4" height="40" fill="#4E6C4D"/><circle r="9" fill="#D4531F"/><circle r="3.5" fill="#FCEBD3"/></g>
+        </g>
+      </svg>
+      <span class="pill">우울 · 은둔 · 고립 청년을 위한 공간</span>
+    </div>
+    <div class="hero-copy">
+      <h1>혼자가 아니에요,<br><em>함께 피어나는</em> 화커뮤니티</h1>
+      <div>
+        <p class="hero-lead">우울과 고립 속에서도 조금씩 나아갈 수 있도록, 화커뮤니티가 함께합니다. 따뜻한 연결과 실질적인 지원을 제공합니다.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" data-goto="webinar">웨비나 신청하기</button>
+          <button class="btn-outline" data-goto="offline">오프라인 참가 신청</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- ABOUT -->
-<section class="hwa-section bg-white" id="about">
+<section class="hwa-section bg-soft" id="about">
   <div class="section-inner">
     <div class="about-grid fade-in">
       <div>
         <div class="section-label">About Us</div>
         <h2 class="section-title">화커뮤니티는<br>어떤 곳인가요?</h2>
-        <p class="section-sub" style="margin-bottom:1.5rem;">화커뮤니티는 우울과 은둔·고립을 경험하는 청년들이 안전하게 연결되고, 서로의 경험을 나누며 함께 성장할 수 있는 커뮤니티입니다.</p>
+        <p class="section-sub" style="margin-bottom:1.2rem;">화커뮤니티는 우울과 은둔·고립을 경험하는 청년들이 안전하게 연결되고, 서로의 경험을 나누며 함께 성장할 수 있는 커뮤니티입니다.</p>
         <p class="section-sub">판단 없이 있는 그대로의 나를 받아들여주는 사람들과 함께, 작은 한 걸음을 내딛을 수 있도록 돕습니다.</p>
       </div>
-      <div class="about-cards">
-        <div class="about-card"><h4>🌱 미션</h4><p>고립된 청년들이 사회와 안전하게 다시 연결될 수 있도록 따뜻한 첫 걸음을 제공합니다.</p></div>
-        <div class="about-card"><h4>🌸 비전</h4><p>모든 청년이 고립감 없이 자신만의 속도로 살아갈 수 있는 사회를 만들어 갑니다.</p></div>
-        <div class="about-card"><h4>🤝 활동</h4><p>온라인 웨비나, 소규모 오프라인 모임, 정기 커뮤니티 활동 등 다양한 방식으로 연결합니다.</p></div>
+      <div class="about-cards" style="background:#fff;">
+        <div class="about-card"><span class="ico-circle"><svg class="ico"><use href="#i-sprout"/></svg></span><div><h4>미션</h4><p>고립된 청년들이 사회와 안전하게 다시 연결될 수 있도록 따뜻한 첫 걸음을 제공합니다.</p></div></div>
+        <div class="about-card"><span class="ico-circle"><svg class="ico"><use href="#i-flower"/></svg></span><div><h4>비전</h4><p>모든 청년이 고립감 없이 자신만의 속도로 살아갈 수 있는 사회를 만들어 갑니다.</p></div></div>
+        <div class="about-card"><span class="ico-circle"><svg class="ico"><use href="#i-hands"/></svg></span><div><h4>활동</h4><p>온라인 웨비나, 소규모 오프라인 모임, 정기 커뮤니티 활동 등 다양한 방식으로 연결합니다.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- MEMBERS -->
-<section class="hwa-section bg-gray" id="members">
+<section class="hwa-section bg-white" id="members">
   <div class="section-inner">
     <div class="section-header fade-in">
       <div class="section-label">Our Team</div>
@@ -282,18 +386,18 @@
       <p class="section-sub">화커뮤니티를 이끌어가는 사람들을 소개합니다.</p>
     </div>
     <div class="members-grid fade-in">
-      <div class="member-card"><div class="member-avatar">🌿</div><div class="role">대표</div><h4>이한빈</h4><p>청년 고립 문제 해결에 3년째 함께하고 있는 커뮤니티 리더입니다.</p><p style="font-size:0.78rem;color:var(--green);margin-top:0.5rem;font-weight:600;">사회복지사</p></div>
-      <div class="member-card"><div class="member-avatar">🌻</div><div class="role">부대표</div><h4>홍창교</h4><p>우울 및 청년 고립 문제에 도움되는 컨텐츠를 기획합니다.</p><p style="font-size:0.78rem;color:var(--green);margin-top:0.5rem;font-weight:600;">임상심리사 2급 (한국산업인력공단)</p></div>
-      <div class="member-card"><div class="member-avatar">🌼</div><div class="role">총무</div><h4>김혜림</h4><p>따뜻하고 안전한 커뮤니티를 위해 투명하고 원활한 예산 운영을 위해 노력하는 총무입니다.</p></div>
-      <div class="member-card"><div class="member-avatar">🍃</div><div class="role">고문</div><h4>이준혁</h4><p>따뜻한 커뮤니티 문화를 만들기 위해 기관 및 단체와 협력 및 홍보합니다.</p></div>
-      <div class="member-card"><div class="member-avatar">📋</div><div class="role">서기</div><h4>김하영</h4><p>커뮤니티의 중요한 기록과 문서 관리를 꼼꼼하게 담당합니다.</p></div>
-      <div class="member-card"><div class="member-avatar">📣</div><div class="role">홍보</div><h4>정현지</h4><p>화커뮤니티의 활동을 더 많은 청년들에게 알리기 위해 노력합니다.</p></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">한빈</div><div><h4>이한빈</h4><div class="role">대표</div></div></div><p>청년 고립 문제 해결에 3년째 함께하고 있는 커뮤니티 리더입니다.</p><div class="cred"><svg class="ico"><use href="#i-badge"/></svg>사회복지사</div></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">창교</div><div><h4>홍창교</h4><div class="role">부대표</div></div></div><p>우울 및 청년 고립 문제에 도움되는 컨텐츠를 기획합니다.</p><div class="cred"><svg class="ico"><use href="#i-badge"/></svg>임상심리사 2급 (한국산업인력공단)</div></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">혜림</div><div><h4>김혜림</h4><div class="role">총무</div></div></div><p>따뜻하고 안전한 커뮤니티를 위해 투명하고 원활한 예산 운영을 위해 노력하는 총무입니다.</p></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">준혁</div><div><h4>이준혁</h4><div class="role">고문</div></div></div><p>따뜻한 커뮤니티 문화를 만들기 위해 기관 및 단체와 협력 및 홍보합니다.</p></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">하영</div><div><h4>김하영</h4><div class="role">서기</div></div></div><p>커뮤니티의 중요한 기록과 문서 관리를 꼼꼼하게 담당합니다.</p></div>
+      <div class="member-card"><div class="member-top"><div class="member-avatar">현지</div><div><h4>정현지</h4><div class="role">홍보</div></div></div><p>화커뮤니티의 활동을 더 많은 청년들에게 알리기 위해 노력합니다.</p></div>
     </div>
   </div>
 </section>
 
 <!-- NOTICE -->
-<section class="hwa-section bg-white" id="notice">
+<section class="hwa-section bg-soft" id="notice">
   <div class="section-inner">
     <div class="section-header fade-in">
       <div class="section-label">Notice</div>
@@ -305,23 +409,41 @@
 </section>
 
 <!-- WEBINAR -->
-<section class="hwa-section bg-mint" id="webinar">
+<section class="hwa-section bg-white" id="webinar">
   <div class="section-inner">
     <div class="section-header fade-in">
       <div class="section-label">Webinar</div>
       <h2 class="section-title">웨비나 강의 일정</h2>
-      <p class="section-sub">온라인으로 편안하게 참여하는 전문가 강의 및 나눔 시간입니다.</p>
+      <p class="section-sub">온라인으로 편안하게 참여하는 전문가 강의 및 나눔 시간입니다. 모든 강의는 Zoom으로 진행되며 무료입니다.</p>
     </div>
     <div class="webinar-grid fade-in">
-      <div class="webinar-card"><div class="webinar-header"><div class="webinar-date">📅 2026년 4월 5일 (토) 14:00</div><div class="webinar-title">혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 90분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 홍창교 부대표</div><button class="webinar-apply" data-webinar="혼자여도 괜찮아">신청하기</button></div></div>
-      <div class="webinar-card"><div class="webinar-header" style="background:var(--green-light);"><div class="webinar-date">📅 2026년 4월 19일 (토) 14:00</div><div class="webinar-title">작은 연결 — 관계 맺기가 두려운 청년들을 위해</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 60분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 이한빈 대표</div><button class="webinar-apply" data-webinar="작은 연결">신청하기</button></div></div>
-      <div class="webinar-card"><div class="webinar-header" style="background:#4a7c6a;"><div class="webinar-date">📅 2026년 5월 3일 (토) 15:00</div><div class="webinar-title">나의 속도로 — 회복은 빠르지 않아도 됩니다</div></div><div class="webinar-body"><div class="webinar-info"><span>🕐 90분</span><span>💻 Zoom</span><span>👥 무료</span></div><div class="webinar-speaker">발표자: 이한빈 대표</div><button class="webinar-apply" data-webinar="나의 속도로">신청하기</button></div></div>
+      <div class="webinar-card">
+        <div class="webinar-no">WEBINAR 01</div>
+        <div class="webinar-title">혼자여도 괜찮아<span>고립을 있는 그대로 받아들이기</span></div>
+        <div class="date-box"><div><div class="lbl">일시</div><div class="val">4월 5일 (일)<br><small>14:00</small></div></div><div><div class="lbl">진행</div><div class="val">90분<br><small>Zoom · 무료</small></div></div></div>
+        <div class="webinar-speaker"><span class="ico-circle"><svg class="ico"><use href="#i-mic"/></svg></span><span>발표 <strong>홍창교 부대표</strong></span></div>
+        <button class="webinar-apply" data-webinar="혼자여도 괜찮아">신청하기</button>
+      </div>
+      <div class="webinar-card">
+        <div class="webinar-no">WEBINAR 02</div>
+        <div class="webinar-title">작은 연결<span>관계 맺기가 두려운 청년들을 위해</span></div>
+        <div class="date-box"><div><div class="lbl">일시</div><div class="val">4월 19일 (일)<br><small>14:00</small></div></div><div><div class="lbl">진행</div><div class="val">60분<br><small>Zoom · 무료</small></div></div></div>
+        <div class="webinar-speaker"><span class="ico-circle"><svg class="ico"><use href="#i-mic"/></svg></span><span>발표 <strong>이한빈 대표</strong></span></div>
+        <button class="webinar-apply" data-webinar="작은 연결">신청하기</button>
+      </div>
+      <div class="webinar-card">
+        <div class="webinar-no">WEBINAR 03</div>
+        <div class="webinar-title">나의 속도로<span>회복은 빠르지 않아도 됩니다</span></div>
+        <div class="date-box"><div><div class="lbl">일시</div><div class="val">5월 3일 (일)<br><small>15:00</small></div></div><div><div class="lbl">진행</div><div class="val">90분<br><small>Zoom · 무료</small></div></div></div>
+        <div class="webinar-speaker"><span class="ico-circle"><svg class="ico"><use href="#i-mic"/></svg></span><span>발표 <strong>이한빈 대표</strong></span></div>
+        <button class="webinar-apply" data-webinar="나의 속도로">신청하기</button>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- OFFLINE -->
-<section class="hwa-section bg-white" id="offline">
+<section class="hwa-section bg-soft" id="offline">
   <div class="section-inner">
     <div class="section-header fade-in">
       <div class="section-label">Offline Community</div>
@@ -329,23 +451,22 @@
     </div>
     <div class="offline-grid fade-in">
       <div class="offline-info">
-        <h3>🌿 봄맞이 소모임<br>— 함께 걷는 오후</h3>
-        <p style="color:var(--gray);font-size:0.92rem;margin:1rem 0;">소수 인원이 편안하게 만나 이야기 나누는 시간입니다.</p>
+        <h3>봄맞이 소모임 — 함께 걷는 오후</h3>
+        <p>소수 인원이 편안하게 만나 이야기 나누는 시간입니다.</p>
+        <div class="date-box" style="background:#fff;"><div><div class="lbl">모임</div><div class="val">4월 12일 (일)<br><small>오후 2시</small></div></div><div><div class="lbl">인원</div><div class="val">최대 10명<br><small>소규모 진행</small></div></div></div>
+        <div class="place-card tbd"><span class="ico-circle" style="background:#fff;"><svg class="ico"><use href="#i-pin"/></svg></span><div><div class="lbl">모임 장소</div><div class="name">안산시<small>신청 후 상세 안내</small></div></div></div>
         <ul class="info-list">
-          <li>일시: 2026년 4월 12일 (일) 오후 2시</li>
-          <li>장소: 안산시 (신청 후 상세 안내)</li>
-          <li>인원: 최대 10명 (소규모 진행)</li>
-          <li>비용: 무료</li>
-          <li>누구나 참여 가능 (멤버 아니어도 OK)</li>
-          <li>음료 및 다과 제공</li>
+          <li><span class="ico-circle"><svg class="ico"><use href="#i-gift"/></svg></span><span>비용은 <strong>무료</strong>예요</span></li>
+          <li><span class="ico-circle"><svg class="ico"><use href="#i-users"/></svg></span><span><strong>누구나 참여 가능</strong> (멤버 아니어도 OK)</span></li>
+          <li><span class="ico-circle"><svg class="ico"><use href="#i-cup"/></svg></span><span><strong>음료 및 다과</strong>를 준비해요</span></li>
         </ul>
       </div>
       <div class="form-card">
         <h4>참가 신청서</h4>
-        <div class="form-group"><label>이름</label><input type="text" id="off-name" placeholder="홍길동"></div>
-        <div class="form-group"><label>연락처</label><input type="text" id="off-phone" placeholder="010-0000-0000"></div>
-        <div class="form-group"><label>나이대</label><select id="off-age"><option value="">선택해주세요</option><option>10대</option><option>20대 초반</option><option>20대 후반</option><option>30대 초반</option><option>30대 후반</option></select></div>
-        <div class="form-group"><label>한 줄 소개 (선택)</label><textarea id="off-intro" placeholder="편하게 한 마디 적어주세요 :)"></textarea></div>
+        <div class="form-group"><label for="off-name">이름</label><input type="text" id="off-name" placeholder="홍길동"></div>
+        <div class="form-group"><label for="off-phone">연락처</label><input type="text" id="off-phone" placeholder="010-0000-0000"></div>
+        <div class="form-group"><label for="off-age">나이대</label><select id="off-age"><option value="">선택해주세요</option><option>10대</option><option>20대 초반</option><option>20대 후반</option><option>30대 초반</option><option>30대 후반</option></select></div>
+        <div class="form-group"><label for="off-intro">한 줄 소개 (선택)</label><textarea id="off-intro" placeholder="편하게 한 마디 적어주세요 :)"></textarea></div>
         <button class="form-submit" id="offline-submit">신청하기</button>
       </div>
     </div>
@@ -353,7 +474,7 @@
 </section>
 
 <!-- CONTACT -->
-<section class="hwa-section bg-dark" id="contact">
+<section class="hwa-section bg-white" id="contact">
   <div class="section-inner">
     <div class="section-header fade-in">
       <div class="section-label">Contact</div>
@@ -361,18 +482,16 @@
       <p class="section-sub">궁금한 점이 있으시면 편하게 연락 주세요.</p>
     </div>
     <div class="contact-grid fade-in">
-      <div>
-        <div class="contact-info">
-          <div class="contact-row"><div class="contact-icon">📧</div><div><strong>이메일</strong><p>hwacommunity@gmail.com</p></div></div>
-          <div class="contact-row"><div class="contact-icon">📸</div><div><strong>인스타그램</strong><p>@withyou_hwa</p></div></div>
-          <div class="contact-row"><div class="contact-icon">📍</div><div><strong>활동 지역</strong><p>안산시 · 온라인 병행 운영</p></div></div>
-          <div class="contact-row"><div class="contact-icon">🕐</div><div><strong>응답 시간</strong><p>평일 오전 10시 ~ 오후 6시</p></div></div>
-        </div>
+      <div class="contact-info">
+        <div class="contact-row"><span class="ico-circle"><svg class="ico"><use href="#i-mail"/></svg></span><div><strong>이메일</strong><p>hwacommunity@gmail.com</p></div></div>
+        <div class="contact-row"><span class="ico-circle"><svg class="ico"><use href="#i-camera"/></svg></span><div><strong>인스타그램</strong><p>@withyou_hwa</p></div></div>
+        <div class="contact-row"><span class="ico-circle"><svg class="ico"><use href="#i-pin"/></svg></span><div><strong>활동 지역</strong><p>안산시 · 온라인 병행 운영</p></div></div>
+        <div class="contact-row"><span class="ico-circle"><svg class="ico"><use href="#i-clock"/></svg></span><div><strong>응답 시간</strong><p class="tnum">평일 오전 10시 ~ 오후 6시</p></div></div>
       </div>
-      <div class="contact-form">
-        <div class="form-group"><label>이름</label><input type="text" id="c-name" placeholder="홍길동"></div>
-        <div class="form-group"><label>이메일 또는 연락처</label><input type="text" id="c-contact" placeholder="이메일 또는 전화번호"></div>
-        <div class="form-group"><label>문의 내용</label><textarea style="min-height:120px;" id="c-msg" placeholder="문의하실 내용을 편하게 적어주세요."></textarea></div>
+      <div class="form-card contact-form">
+        <div class="form-group"><label for="c-name">이름</label><input type="text" id="c-name" placeholder="홍길동"></div>
+        <div class="form-group"><label for="c-contact">이메일 또는 연락처</label><input type="text" id="c-contact" placeholder="이메일 또는 전화번호"></div>
+        <div class="form-group"><label for="c-msg">문의 내용</label><textarea style="min-height:120px;" id="c-msg" placeholder="문의하실 내용을 편하게 적어주세요."></textarea></div>
         <button class="form-submit" id="contact-submit">문의 보내기</button>
       </div>
     </div>
@@ -380,10 +499,11 @@
 </section>
 
 <!-- FOOTER -->
-<footer style="background:#111b16;color:rgba(255,255,255,0.45);text-align:center;padding:2rem 5%;font-size:0.82rem;">
-  <p style="margin-bottom:0.5rem;"><strong style="color:rgba(255,255,255,0.7);">🌿 화커뮤니티</strong></p>
-  <p>우울 및 은둔·고립 청년을 위한 커뮤니티 · hwacommunity@gmail.com</p>
-  <p style="margin-top:0.5rem;">© 2026 화커뮤니티. All rights reserved.</p>
+<footer class="site-footer">
+  <div class="inner">
+    <div class="logo"><span class="logo-mark">和</span>화커뮤니티</div>
+    <div>우울 및 은둔·고립 청년을 위한 커뮤니티 · hwacommunity@gmail.com<br>© 2026 화커뮤니티. All rights reserved.</div>
+  </div>
 </footer>
 
 <!-- NOTICE MODAL -->
@@ -433,7 +553,7 @@
 <div class="hwa-overlay" id="auth-modal">
   <div class="hwa-modal">
     <button class="hwa-modal-close" id="auth-close">✕</button>
-    <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:1.2rem;">🌿 화커뮤니티</h3>
+    <h3 class="logo" style="margin-bottom:1.2rem;"><span class="logo-mark">和</span>화커뮤니티</h3>
     <div class="auth-tabs">
       <button class="auth-tab active" id="tab-login">로그인</button>
       <button class="auth-tab" id="tab-signup">회원가입</button>
@@ -468,7 +588,7 @@
       <button class="form-submit" id="webinar-submit">신청 완료</button>
     </div>
     <div class="success-msg" id="modal-success">
-      <div class="check">🌿</div>
+      <div class="check ico-circle"><svg class="ico" style="width:28px;height:28px"><use href="#i-check"/></svg></div>
       <h4 style="font-size:1.1rem;font-weight:700;">신청이 완료되었어요!</h4>
       <p style="font-size:0.88rem;color:var(--gray);margin-top:0.3rem;">입력하신 연락처로 안내 메시지를 드릴게요.</p>
     </div>
@@ -481,7 +601,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ── 공지 데이터 ── */
   const noticeData = [
-    { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (토) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
+    { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (일) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
     { badge:'이벤트', bc:'badge-event', title:'봄맞이 오프라인 소모임 참가자 모집 (~4/10)', date:'2026.03.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n따뜻한 봄을 맞아 소규모 오프라인 모임을 진행합니다!\n\n📅 일시: 2026년 4월 12일 (일) 오후 2시\n📍 장소: 안산시 (신청 후 상세 안내)\n👥 인원: 최대 10명 (선착순)\n💰 비용: 무료 (음료 및 다과 제공)\n\n신청 마감은 4월 10일까지입니다.` },
     { badge:'안내', bc:'badge-info', title:"3월 웨비나 '나를 이해하는 시간' 다시보기 공개", date:'2026.03.15', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 3월 8일 진행된 웨비나 다시보기 영상이 공개되었습니다.\n\n인스타그램(@withyou_hwa)을 통해 링크를 공유드릴 예정입니다.` },
     { badge:'안내', bc:'badge-info', title:'화커뮤니티 2026 상반기 활동 계획 안내', date:'2026.03.01', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2026년 상반기 활동 계획을 안내드립니다.\n\n📌 웨비나: 매월 1~2회 온라인 진행\n📌 오프라인 모임: 격월 1회 안산시 내 진행\n📌 신규 멤버 모집: 상시 진행\n📌 심리지원 콘텐츠: 인스타그램 정기 업로드` },
