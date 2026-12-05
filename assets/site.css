@@ -1728,3 +1728,4 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .bd-colors li { min-width: 116px; }
 .bd-sw-t b { white-space: nowrap; }
 @media (max-width: 860px) { .bd-colors li { min-width: 0; } }
+.bd-font-link { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hair); transition: text-decoration-color .2s; } .bd-font-link:hover { text-decoration-color: var(--accent); }
