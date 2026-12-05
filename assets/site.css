@@ -1280,3 +1280,9 @@
     .ab-photos::-webkit-scrollbar { display: none; }
     .ab-photo { flex: 0 0 78%; scroll-snap-align: center; border-radius: 28px; }
   }
+  .page-art { position: relative; }
+  .page-art img { position: absolute; inset: 0; }
+  .page-art .art-night { display: none; }
+  :root[data-theme="dark"] .page-art img { filter: none; }
+  :root[data-theme="dark"] .page-art .art-day { display: none; }
+  :root[data-theme="dark"] .page-art .art-night { display: block; }
