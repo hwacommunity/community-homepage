@@ -1596,3 +1596,11 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .ms-row { grid-template-columns: 5.8rem 1fr 5.8rem; gap: 0.6rem; font-size: 0.88rem; }
   .ms-rv { min-width: 0; font-size: 0.8rem; }
 }
+/* 구성원 시트: 아직 내용이 없는 칸의 스켈레톤 */
+.mb-sk { display: block; height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--soft) 0%, color-mix(in srgb, var(--hair) 70%, var(--soft)) 50%, var(--soft) 100%); background-size: 200% 100%; animation: mbSk 1.6s ease-in-out infinite; }
+:root[data-theme="dark"] .mb-sk { background-image: linear-gradient(90deg, #232A40 0%, #2E3650 50%, #232A40 100%); }
+.mb-dlg-intro.is-sk { display: grid; gap: 14px; padding-top: 4px; }
+.mb-dlg-career li.is-sk { align-items: center; padding: 3px 0; }
+.mb-dlg-career li.is-sk .mb-sk:first-child { width: 2.8rem !important; }
+@keyframes mbSk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .mb-sk { animation: none; } }

@@ -580,13 +580,18 @@ document.addEventListener('click', e => {
     if (li.dataset.role) { const sep = document.createElement('span'); sep.className = 'mb-sep'; sep.textContent = ' | '; h.append(sep, li.dataset.role); }
     $('.mb-dlg-text').textContent = li.querySelector(':scope > p').textContent;
     const more = li.querySelector('.mb-more'), intro = more && more.querySelector('.mb-intro');
-    $('.mb-dlg-intro').textContent = intro ? intro.textContent.trim() : '';
-    $('.mb-dlg-s-intro').hidden = !$('.mb-dlg-intro').textContent;
+    // 소개·경력이 아직 없으면 자리만 회색 막대(스켈레톤)로 보여 줘요
+    const sk = w => `<span class="mb-sk" style="width:${w}%"></span>`;
+    const introText = intro ? intro.textContent.trim() : '';
+    const iEl = $('.mb-dlg-intro');
+    if (introText) { iEl.textContent = introText; iEl.classList.remove('is-sk'); }
+    else { iEl.innerHTML = [96, 100, 88, 62].map(sk).join(''); iEl.classList.add('is-sk'); }
     const items = more ? [...more.querySelectorAll('.mb-career li')].map(x => x.cloneNode(true)) : [];
+    const hasYear = items.length > 0;
     if (li.dataset.cred) li.dataset.cred.split(/\s*;\s*/).filter(Boolean).forEach(c => { const x = document.createElement('li'); x.textContent = c; items.push(x); });
     items.forEach(x => { if (!x.querySelector('b')) x.classList.add('no-year'); });
+    if (!hasYear) [58, 72, 46, 64].forEach(w => { const x = document.createElement('li'); x.className = 'is-sk'; x.setAttribute('aria-hidden', 'true'); x.innerHTML = sk(70) + sk(w); items.push(x); });
     $('.mb-dlg-career').replaceChildren(...items);
-    $('.mb-dlg-s-career').hidden = !items.length;
     $('.mb-dlg-in').scrollTop = 0;
     const ph = btn.querySelector('img, .mb-ph').cloneNode(true);
     $('.mb-dlg-photo').replaceChildren(ph);
