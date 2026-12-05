@@ -80,9 +80,9 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { head.classList.add('m-in'); io.disconnect(); } }), { threshold: 0.3 });
     io.observe(head);
     const COLS = [ // 열마다 출발 시점과 올라올 거리(무대 높이 배수)가 달라요 → 속도가 달라 보여요
-      { start: 0.16, dist: 0.95 },
-      { start: 0.00, dist: 2.40 },
-      { start: 0.30, dist: 1.55 },
+      { start: 0.22, dist: 0.80 },
+      { start: 0.00, dist: 3.40 },
+      { start: 0.42, dist: 1.90 },
     ];
     const END = 0.8, ease = t => 1 - Math.pow(1 - t, 3), clamp = v => Math.min(1, Math.max(0, v));
     const mq = matchMedia('(max-width: 860px)');
