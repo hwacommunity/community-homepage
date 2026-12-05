@@ -488,14 +488,18 @@ document.addEventListener('DOMContentLoaded', function () {
   // 상단 메뉴별 하위 메뉴 (href로 찾아요). 하위 메뉴가 없는 항목은 펼치지 않아요.
   const SUBS = {
     'about.html': [
-      ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html']]],
-      ['읽고 배우며', [['매거진', 'magazine.html'], ['스터디', 'education.html']]],
+      ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['걸어온 길', 'history.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html']]],
+      ['읽고 배우며', [['매거진', 'magazine.html']]],
+    ],
+    'notice.html': [
+      ['소식을 놓치지 않게', [['공지', 'notice.html'], ['일정', 'schedule.html']]],
     ],
     'community.html': [
-      ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+      ['처음이라면', [['처음 오셨나요?', 'start.html']]],
+      ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html'], ['스터디', 'education.html']]],
     ],
     'contact.html': [
-      ['궁금한 점을 물어보고', [['문의하기', 'contact.html']]],
+      ['궁금한 점을 물어보고', [['문의하기', 'contact.html'], ['자주 묻는 질문', 'faq.html'], ['도움이 필요할 때', 'help.html']]],
       ['기관과 함께 일해요', [['협업 · 자료', 'partner.html']]],
     ],
   };
