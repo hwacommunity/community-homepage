@@ -1436,7 +1436,7 @@ span.hx-tab { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .cu-item { transition: none; } }/* Vision 사진 3장: motion.js가 --vy(아래로 밀린 거리)와 --vo(투명도)를 스크롤에 맞춰 줘요 */
 .motion-ready .ab-photos .ab-photo { transform: translate3d(0, var(--vy, 0), 0); opacity: var(--vo, 1); will-change: transform; }
 /* Activities와 Culture 사이 넓은 사진 한 장 */
-.ab-wide { margin: clamp(4rem, 10vh, 7rem) 0 0; }
+.ab-wide { margin: clamp(7rem, 17vh, 12rem) 0 clamp(3rem, 8vh, 5rem); }
 .pg-about .ab-wide .ab-in { max-width: 1240px; }
 .ab-wide-frame { position: relative; aspect-ratio: 21 / 9; border-radius: clamp(28px, 3.4vw, 44px); overflow: hidden; background: linear-gradient(170deg, var(--place), var(--icon-bg)); }
 .ab-wide-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
