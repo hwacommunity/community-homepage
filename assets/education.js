@@ -1,5 +1,6 @@
 /* 교육과정
  * 새 과정은 아래 COURSES 맨 위에 하나씩 추가하면 돼요.
+ *   area:    교육 영역 (아래 AREAS 중 하나)
  *   title:   과정 이름
  *   summary: 한두 문장 소개
  *   who:     대상 (예: '19~34세 청년', '청년 지원 기관 실무자')
@@ -10,32 +11,35 @@
  *   video:   유튜브 주소 (선택. 넣으면 16:9 썸네일이 자동으로 붙고, 누르면 이 페이지에서 재생돼요)
  *   thumb:   썸네일 이미지 주소 (선택, 16:9. video의 기본 썸네일 대신 쓰고 싶을 때)
  */
+// 교육 영역: 탭과 카드에 이 순서·이름으로 나와요. 바꾸려면 여기만 고치면 돼요.
+window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 지원'];
+
 window.HWA_COURSES = [
   // { title: '…', summary: '…', who: '…', when: '…', where: '…', status: 'open', url: '' },
 ];
 
 (function () {
-  const ST = { all: '전체', open: '모집 중', soon: '예정', closed: '마감' };
+  const ST = { open: '모집 중', soon: '예정', closed: '마감' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = u => /^https?:\/\//.test(u || '') ? u : '';
   const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
-  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
   document.addEventListener('DOMContentLoaded', () => {
     const tabs = document.getElementById('ed-tabs'), list = document.getElementById('ed-list');
     if (!tabs || !list) return;
     const items = window.HWA_COURSES || [];
-    let cur = 'all';
+    const AREAS = ['전체', ...(window.HWA_AREAS || [])];
+    let cur = '전체';
     const draw = () => {
-      tabs.innerHTML = Object.entries(ST).map(([k, v]) => {
-        const n = k === 'all' ? items.length : items.filter(x => x.status === k).length;
-        return `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}<span>${n}</span></button>`;
+      tabs.innerHTML = AREAS.map(k => {
+        const n = k === '전체' ? items.length : items.filter(x => x.area === k).length;
+        return `<button type="button" role="tab" class="ed-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${esc(k)}">${esc(k)}<span>${n}</span></button>`;
       }).join('');
-      const shown = cur === 'all' ? items : items.filter(x => x.status === cur);
+      const shown = cur === '전체' ? items : items.filter(x => x.area === cur);
       if (!shown.length) {
         list.innerHTML = [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
-          <span class="ed-thumb ed-thumb-slot">${i ? '' : `<span class="ed-play">${PLAY}</span>`}</span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-status">준비 중</span><h3>첫 교육과정을 준비하고 있어요</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
+          <span class="ed-thumb ed-thumb-slot"></span>
+          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '교육과정' : esc(cur)}<i>준비 중</i></span><h3>${cur === '전체' ? '첫 교육과정을' : `'${esc(cur)}' 과정을`} 준비하고 있어요</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
         </li>`).join('');
         return;
       }
@@ -44,15 +48,14 @@ window.HWA_COURSES = [
         const ext = /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
         const id = ytId(x.video);
         const img = safeUrl(x.thumb) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
-        const thumbInner = (img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="ed-thumb-title">${esc(x.title)}</span>`) +
-          (id ? `<span class="ed-play">${PLAY}</span>` : '');
+        const thumbInner = img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="ed-thumb-title">${esc(x.title)}</span>`;
         const thumb = id
           ? `<button type="button" class="ed-thumb${img ? ' has-img' : ''}" data-yt="${id}" style="--t:${i % 3}" aria-label="${esc(x.title)} 영상 보기">${thumbInner}</button>`
           : `<span class="ed-thumb${img ? ' has-img' : ''}" style="--t:${i % 3}">${thumbInner}</span>`;
         return `<li class="ed-card ed-${esc(x.status)}">
           ${thumb}
           <span class="ed-body">
-            <span class="ed-status">${esc(ST[x.status] || '')}</span>
+            <span class="ed-tag">${esc(x.area || '교육과정')}${ST[x.status] ? `<i>${esc(ST[x.status])}</i>` : ''}</span>
             <h3>${esc(x.title)}</h3>
             ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
             <dl class="ed-meta">

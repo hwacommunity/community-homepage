@@ -940,25 +940,23 @@
   button.ed-thumb { cursor: pointer; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; }
   button.ed-thumb:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 18px 34px rgba(20,20,60,.18); }
   .ed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ed-thumb-title { position: absolute; left: 7%; right: 30%; bottom: 10%; font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
-  .ed-play { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.92); color: #222; box-shadow: 0 6px 18px rgba(0,0,0,.25); transition: transform .25s; }
-  .ed-thumb-title ~ .ed-play { left: auto; top: auto; right: 6%; bottom: 9%; margin: 0; width: 48px; height: 48px; }
-  .ed-play svg { width: 22px; height: 22px; fill: currentColor; margin-left: 3px; }
-  button.ed-thumb:hover .ed-play { transform: scale(1.08); }
+  .ed-thumb-title { position: absolute; left: 7%; right: 12%; bottom: 10%; font-size: clamp(1rem, 1.7vw, 1.3rem); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
   .ed-body { display: flex; flex-direction: column; gap: 0.55rem; }
   .ed-card h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.4; }
   .ed-card p { color: var(--body); font-size: 0.93rem; line-height: 1.6; }
-  .ed-status { align-self: flex-start; padding: 0.28rem 0.65rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--icon-bg); color: var(--accent); }
-  .ed-open .ed-status { background: var(--accent-fill); color: #fff; }
+  /* 카드 위 작은 표시: 영역 · 상태 (알약 대신 글자) */
+  .ed-tag { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+  .ed-tag i { font-style: normal; font-weight: 600; color: var(--mute); display: inline-flex; align-items: center; gap: 0.35rem; }
+  .ed-tag i::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .ed-open .ed-tag i { color: var(--ink); }
+  .ed-open .ed-tag i::before { background: #2FB37A; opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, #2FB37A 22%, transparent); }
   .ed-closed .ed-thumb, .ed-closed .ed-body { opacity: .65; }
-  .ed-closed .ed-status { background: var(--soft); color: var(--mute); }
   .ed-meta { display: flex; flex-direction: column; gap: 0.3rem; padding-top: 0.6rem; margin-top: 0.2rem; border-top: 1px solid var(--hair); font-size: 0.88rem; }
   .ed-meta div { display: flex; gap: 0.8rem; }
   .ed-meta dt { width: 2.6rem; flex-shrink: 0; color: var(--mute); }
   .ed-meta dd { color: var(--ink); }
   .ed-go { align-self: flex-start; margin-top: 0.4rem; padding: 0.6rem 1.15rem; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 0.9rem; font-weight: 700; text-decoration: none; }
   .ed-thumb.ed-thumb-slot { background: linear-gradient(160deg, var(--place) 0%, color-mix(in srgb, var(--place) 86%, var(--accent)) 100%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--place-line) 60%, transparent); }
-  .ed-thumb-slot .ed-play { background: color-mix(in srgb, var(--page) 80%, transparent); color: var(--accent); box-shadow: none; }
   .ed-ghost .ed-thumb-slot { box-shadow: none; }
   .ed-ghost:nth-child(2) { opacity: .55; }
   .ed-ghost:nth-child(3) { opacity: .28; }
@@ -969,3 +967,14 @@
   .ed-frame { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
   .ed-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
   .ed-modal-x { position: absolute; right: 0; top: -48px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,.15); color: #fff; font-size: 1rem; cursor: pointer; }
+
+  /* 교육 영역 탭: 밑줄형 */
+  .ed-tabs { display: flex; gap: 1.8rem; margin: 2.2rem 0 2rem; border-bottom: 1px solid var(--hair); overflow-x: auto; scrollbar-width: none; }
+  .ed-tabs::-webkit-scrollbar { display: none; }
+  .ed-tab { position: relative; flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.2rem 0 0.95rem; border: none; background: none; font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--mute); cursor: pointer; transition: color .2s; }
+  .ed-tab span { font-size: 0.82rem; font-weight: 600; color: var(--line-strong); }
+  .ed-tab:hover { color: var(--ink); }
+  .ed-tab.on { color: var(--ink); }
+  .ed-tab.on span { color: var(--accent); }
+  .ed-tab::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ed-tab.on::after { transform: scaleX(1); }
