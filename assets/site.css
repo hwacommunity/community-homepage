@@ -1739,3 +1739,4 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .bd-rule li::before { content: ''; position: absolute; left: 0; top: 0.2rem; width: 20px; height: 20px; border-radius: 50%; background: var(--accent) center / 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .bd-rule.is-no li::before { background-color: #E5484D; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
 @media (max-width: 700px) { .bd-rules { grid-template-columns: 1fr; } }
+.pg-brand .bd-sec, .pg-brand .bd-voice { border-top: 0; }
