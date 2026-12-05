@@ -1435,3 +1435,53 @@ span.hx-tab { cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) { .cu-item { transition: none; } }/* Vision 사진 3장: motion.js가 --vy(아래로 밀린 거리)와 --vo(투명도)를 스크롤에 맞춰 줘요 */
 .motion-ready .ab-photos .ab-photo { transform: translate3d(0, var(--vy, 0), 0); opacity: var(--vo, 1); will-change: transform; }
+/* Activities와 Culture 사이 넓은 사진 한 장 */
+.ab-wide { margin: clamp(4rem, 10vh, 7rem) 0 0; }
+.pg-about .ab-wide .ab-in { max-width: 1240px; }
+.ab-wide-frame { position: relative; aspect-ratio: 21 / 9; border-radius: clamp(28px, 3.4vw, 44px); overflow: hidden; background: linear-gradient(170deg, var(--place), var(--icon-bg)); }
+.ab-wide-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 760px) { .ab-wide-frame { aspect-ratio: 4 / 3; border-radius: 24px; } }
+/* 구성원 — 큰 제목, 가는 선, 왼쪽 라벨, 오른쪽 3열 사진 카드(토스 리더 소개 형태) */
+.mb-sec { padding: clamp(4rem, 10vh, 7rem) 0 clamp(5rem, 12vh, 8rem); }
+.pg-members .mb-sec .ab-in { max-width: 1240px; margin: 0 auto; padding: 0 max(5%, 24px); }
+.mb-title { margin: 0; padding-bottom: clamp(2.5rem, 6vh, 4.5rem); border-bottom: 1px solid var(--hair); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; color: var(--ink); }
+.mb-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 2rem; padding-top: clamp(2rem, 5vh, 3.5rem); }
+.mb-sec .ab-label { align-self: start; display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: var(--body); }
+.mb-sec .ab-label::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+.mb-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(3rem, 7vh, 5rem) clamp(14px, 2.2vw, 28px); }
+.mb-photo { position: relative; display: block; width: 100%; aspect-ratio: 368 / 500; border: 0; padding: 0; border-radius: clamp(28px, 3.6vw, 52px); overflow: hidden; cursor: pointer; background: #E4E5E8; }
+:root[data-theme="dark"] .mb-photo { background: #262D44; }
+.mb-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+.mb-ph { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: radial-gradient(80% 60% at 50% 30%, rgba(255,255,255,0.55), rgba(255,255,255,0)); }
+:root[data-theme="dark"] .mb-ph { background: radial-gradient(80% 60% at 50% 30%, rgba(255,255,255,0.06), rgba(255,255,255,0)); }
+.mb-sil { width: 74%; fill: #C9CBD1; transition: transform 0.5s ease; }
+:root[data-theme="dark"] .mb-sil { fill: #39415C; }
+.mb-photo:hover img, .mb-photo:hover .mb-sil { transform: scale(1.04); }
+.mb-go { position: absolute; right: 12%; bottom: 12%; width: clamp(44px, 4.6vw, 60px); height: clamp(44px, 4.6vw, 60px); border-radius: 50%; background: #1E1F23; color: #fff; display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
+.mb-go svg { width: 46%; height: 46%; }
+.mb-photo:hover .mb-go, .mb-photo:focus-visible .mb-go { transform: scale(1.08); }
+.mb-photo:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.mb-card h3 { margin: 1.2rem 0 0.5rem; font-size: clamp(1.1rem, 1.6vw, 1.4rem); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.mb-sep { font-weight: 400; color: var(--mute); }
+.mb-card p { margin: 0; font-size: clamp(0.95rem, 1.2vw, 1.08rem); line-height: 1.75; color: var(--body); }
+.mb-dlg { margin: auto; max-height: calc(100% - 32px); overflow: auto; border: 0; padding: 0; border-radius: 28px; width: min(760px, calc(100% - 32px)); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,0.25); }
+.mb-dlg::backdrop { background: rgba(10,12,20,0.55); }
+.mb-dlg-in { position: relative; display: grid; grid-template-columns: 0.9fr 1.1fr; }
+.mb-dlg-photo { position: relative; aspect-ratio: 368 / 500; background: #E4E5E8; }
+:root[data-theme="dark"] .mb-dlg-photo { background: #262D44; }
+.mb-dlg-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mb-dlg-body { padding: clamp(1.6rem, 4vw, 2.6rem); align-self: center; }
+.mb-dlg-role { font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+.mb-dlg-body h3 { margin: 0.3rem 0 1rem; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; }
+.mb-dlg-text { margin: 0; font-size: 1.05rem; line-height: 1.8; color: var(--body); }
+.mb-dlg-cred { margin: 1.2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--hair); font-size: 0.92rem; font-weight: 600; color: var(--mute); }
+.mb-dlg-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.mb-dlg-x svg { width: 20px; height: 20px; }
+@media (max-width: 860px) {
+  .mb-row { grid-template-columns: 1fr; gap: 1.6rem; }
+  .mb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem 14px; }
+  .mb-photo { border-radius: 26px; }
+  .mb-dlg-in { grid-template-columns: 1fr; }
+  .mb-dlg-photo { aspect-ratio: 4 / 3; }
+}
+:root[data-theme="dark"] .mb-go { background: #ECEEF3; color: #121726; }

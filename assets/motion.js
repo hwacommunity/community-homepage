@@ -110,7 +110,7 @@
   /* 5. 패럴랙스 */
   function parallax() {
     if (reduce) return;
-    const imgs = [...document.querySelectorAll('.ac-card .ac-bg, .ab-photo img, .hx-photo img')];
+    const imgs = [...document.querySelectorAll('.ac-card .ac-bg, .ab-photo img, .hx-photo img, .ab-wide-frame img')];
     if (!imgs.length) return;
     imgs.forEach(i => i.classList.add('m-px'));
     let raf = 0;

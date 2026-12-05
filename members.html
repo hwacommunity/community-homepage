@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=031f8c51">
+<link rel="stylesheet" href="assets/site.css?v=5341f336">
 <script>
   // theme: saved choice wins, otherwise follow the device setting
   (function () {
@@ -62,24 +62,54 @@
   </div>
 </nav>
 
-<main class="page-main has-art">
+<main class="page-main has-art pg-members">
 <div class="page-art is-px" aria-hidden="true"><canvas class="px-canvas" data-scene="members"></canvas><img class="art-day px-img" src="assets/px/members-day.png?v=2" alt=""><img class="art-night px-img" src="assets/px/members-night.png?v=2" alt="" loading="lazy"></div>
-<section class="hwa-section" id="members">
-  <div class="section-inner">
-    <div class="section-header fade-in">
-      <div class="section-label">Our Team</div>
-      <h2 class="section-title">구성원 소개</h2>
-      <p class="section-sub">화커뮤니티를 이끌어가는 사람들을 소개합니다.</p>
-    </div>
-    <div class="members-grid fade-in">
-      <div class="member-card"><div class="member-top"><div class="member-avatar">한빈</div><div><h4>이한빈</h4><div class="role">대표</div></div></div><p>청년 고립 문제 해결에 3년째 함께하고 있는 커뮤니티 리더입니다.</p><div class="cred"><svg class="ico"><use href="#i-badge"/></svg>사회복지사</div></div>
-      <div class="member-card"><div class="member-top"><div class="member-avatar">창교</div><div><h4>홍창교</h4><div class="role">부대표</div></div></div><p>우울 및 청년 고립 문제에 도움되는 컨텐츠를 기획합니다.</p><div class="cred"><svg class="ico"><use href="#i-badge"/></svg>임상심리사 2급 (한국산업인력공단)</div></div>
-      <div class="member-card"><div class="member-top"><div class="member-avatar">혜림</div><div><h4>김혜림</h4><div class="role">총무</div></div></div><p>따뜻하고 안전한 커뮤니티를 위해 투명하고 원활한 예산 운영을 위해 노력하는 총무입니다.</p></div>
-      <div class="member-card"><div class="member-top"><div class="member-avatar">준혁</div><div><h4>이준혁</h4><div class="role">고문</div></div></div><p>따뜻한 커뮤니티 문화를 만들기 위해 기관 및 단체와 협력 및 홍보합니다.</p></div>
-      <div class="member-card"><div class="member-top"><div class="member-avatar">하영</div><div><h4>김하영</h4><div class="role">서기</div></div></div><p>커뮤니티의 중요한 기록과 문서 관리를 꼼꼼하게 담당합니다.</p></div>
-      <div class="member-card"><div class="member-top"><div class="member-avatar">현지</div><div><h4>정현지</h4><div class="role">홍보</div></div></div><p>화커뮤니티의 활동을 더 많은 청년들에게 알리기 위해 노력합니다.</p></div>
+<section class="mb-sec" id="members">
+  <div class="ab-in">
+    <h2 class="mb-title" data-words>화커뮤니티를 이끌어 가는 사람들</h2>
+    <div class="mb-row">
+      <span class="ab-label">Members</span>
+      <ul class="mb-grid">
+      <li class="mb-card" data-name="이한빈" data-role="대표" data-cred="사회복지사">
+        <button type="button" class="mb-photo" aria-label="이한빈 대표 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>이한빈<span class="mb-sep"> | </span>대표</h3>
+        <p>청년 고립 문제 해결에 3년째 함께하고 있는 커뮤니티 리더입니다.</p>
+      </li>
+      <li class="mb-card" data-name="홍창교" data-role="부대표" data-cred="임상심리사 2급 (한국산업인력공단)">
+        <button type="button" class="mb-photo" aria-label="홍창교 부대표 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>홍창교<span class="mb-sep"> | </span>부대표</h3>
+        <p>우울 및 청년 고립 문제에 도움되는 컨텐츠를 기획합니다.</p>
+      </li>
+      <li class="mb-card" data-name="김혜림" data-role="총무" data-cred="">
+        <button type="button" class="mb-photo" aria-label="김혜림 총무 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>김혜림<span class="mb-sep"> | </span>총무</h3>
+        <p>따뜻하고 안전한 커뮤니티를 위해 투명하고 원활한 예산 운영을 위해 노력하는 총무입니다.</p>
+      </li>
+      <li class="mb-card" data-name="이준혁" data-role="고문" data-cred="">
+        <button type="button" class="mb-photo" aria-label="이준혁 고문 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>이준혁<span class="mb-sep"> | </span>고문</h3>
+        <p>따뜻한 커뮤니티 문화를 만들기 위해 기관 및 단체와 협력 및 홍보합니다.</p>
+      </li>
+      <li class="mb-card" data-name="김하영" data-role="서기" data-cred="">
+        <button type="button" class="mb-photo" aria-label="김하영 서기 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>김하영<span class="mb-sep"> | </span>서기</h3>
+        <p>커뮤니티의 중요한 기록과 문서 관리를 꼼꼼하게 담당합니다.</p>
+      </li>
+      <li class="mb-card" data-name="정현지" data-role="홍보" data-cred="">
+        <button type="button" class="mb-photo" aria-label="정현지 홍보 자세히 보기"><span class="mb-ph"><svg class="mb-sil" viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="92" r="40"/><path d="M22 240c4-56 38-86 78-86s74 30 78 86z"/></svg></span><!-- 사진이 생기면: <img src="assets/members/파일.jpg" alt=""> --><span class="mb-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <h3>정현지<span class="mb-sep"> | </span>홍보</h3>
+        <p>화커뮤니티의 활동을 더 많은 청년들에게 알리기 위해 노력합니다.</p>
+      </li>
+      </ul>
     </div>
   </div>
+  <dialog class="mb-dlg" aria-labelledby="mb-dlg-name">
+    <div class="mb-dlg-in">
+      <button type="button" class="mb-dlg-x" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="mb-dlg-photo"></div>
+      <div class="mb-dlg-body"><span class="mb-dlg-role"></span><h3 id="mb-dlg-name"></h3><p class="mb-dlg-text"></p><p class="mb-dlg-cred"></p></div>
+    </div>
+  </dialog>
 </section>
 </main>
 
@@ -142,7 +172,7 @@
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=294fd4ba"></script>
 <script src="assets/pixeltown.js?v=5d27632b" defer></script>
-<script src="assets/motion.js?v=e7749553"></script>
-<script src="assets/site.js?v=51a1d788"></script>
+<script src="assets/motion.js?v=119dee61"></script>
+<script src="assets/site.js?v=5e0f68a7"></script>
 </body>
 </html>

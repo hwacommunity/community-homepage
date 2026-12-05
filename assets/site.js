@@ -568,3 +568,23 @@ document.addEventListener('click', e => {
   const done = () => { b.classList.add('copied'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('copied'), 1400); };
   if (navigator.clipboard) navigator.clipboard.writeText(hex).then(done, done); else done();
 });
+
+/* 구성원: 사진(화살표)을 누르면 자세히 보기 창이 열려요 */
+(function () {
+  const dlg = document.querySelector('.mb-dlg'); if (!dlg) return;
+  const $ = s => dlg.querySelector(s);
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.mb-photo'); if (!btn) return;
+    const li = btn.closest('.mb-card');
+    $('#mb-dlg-name').textContent = li.dataset.name;
+    $('.mb-dlg-role').textContent = li.dataset.role;
+    $('.mb-dlg-text').textContent = li.querySelector('p').textContent;
+    $('.mb-dlg-cred').textContent = li.dataset.cred || '';
+    $('.mb-dlg-cred').hidden = !li.dataset.cred;
+    const ph = btn.querySelector('img, .mb-ph').cloneNode(true);
+    $('.mb-dlg-photo').replaceChildren(ph);
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  });
+  $('.mb-dlg-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
