@@ -5,6 +5,7 @@
  * 4. 소개 페이지 Activities: 문구가 한 줄씩 크게 떠오르고, 카드가 덮을수록 작아지며 사라져요.
  * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
  * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아져요.
+ * 7. 소개 페이지 Vision 사진 3장은 스크롤에 따라 1열부터 차례로 올라와요.
  * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +55,7 @@
 
   function reveals() {
     const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2')];
-    const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .ab-photo, .hx-head, .hx-body > *, .hx-more, .mz-lead')];
+    const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead')];
     // 같은 부모 안의 차례
     rises.forEach(el => {
       const sib = [...el.parentElement.children].filter(c => rises.includes(c));
@@ -144,9 +145,32 @@
     set(0);
   }
 
+  /* 7. Vision 사진 3장: 스크롤하면 1열부터 차례로 아래에서 올라와요 */
+  function visionRise() {
+    const photos = [...document.querySelectorAll('.ab-photos .ab-photo')]; if (!photos.length) return;
+    if (reduce) return;
+    const wrap = photos[0].parentElement, mq = matchMedia('(max-width: 860px)');
+    const ease = t => 1 - Math.pow(1 - t, 3), clamp = v => Math.min(1, Math.max(0, v));
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      if (mq.matches) { photos.forEach(el => { el.style.removeProperty('--vy'); el.style.removeProperty('--vo'); }); return; }
+      const r = wrap.getBoundingClientRect(), vh = innerHeight;
+      const p = clamp((vh - r.top) / (vh * 0.85));        // 사진 줄이 화면 아래에 닿으면 0, 충분히 올라오면 1
+      photos.forEach((el, i) => {
+        const t = ease(clamp((p - i * 0.2) / 0.55));
+        el.style.setProperty('--vy', ((1 - t) * r.height * 0.6).toFixed(1) + 'px');
+        el.style.setProperty('--vo', Math.min(1, 0.15 + t * 1.2).toFixed(3));
+      });
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener('resize', tick);
+    tick();
+  }
+
   const start = () => {
     root.classList.add('motion-ready');
-    navAutoHide(); reveals(); acts(); parallax(); culture();
+    navAutoHide(); reveals(); acts(); parallax(); culture(); visionRise();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

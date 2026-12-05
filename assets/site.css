@@ -1433,4 +1433,5 @@ span.hx-tab { cursor: default; }
     .cu-item { grid-template-columns: 2.8rem minmax(0, 1fr); padding: 1.6rem 0 !important; opacity: 1; }
   .cu-item p { grid-column: 2; margin-top: 0.6rem; }
 }
-@media (prefers-reduced-motion: reduce) { .cu-item { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cu-item { transition: none; } }/* Vision 사진 3장: motion.js가 --vy(아래로 밀린 거리)와 --vo(투명도)를 스크롤에 맞춰 줘요 */
+.motion-ready .ab-photos .ab-photo { transform: translate3d(0, var(--vy, 0), 0); opacity: var(--vo, 1); will-change: transform; }
