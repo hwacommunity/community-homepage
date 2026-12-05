@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
   (function () {
     var slot = document.getElementById('hero-roll');
     if (!slot) return;
-    var WORDS = ['피어나는', '걷는', '웃는', '쉬어가는', '이야기하는'];
+    var WORDS = ['하는', '걷는', '웃는', '쉬어가는', '이야기하는', '피어나는'];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // keep the static word
 
     function S(x, k, c) { return { x: x, v: 0, t: x, k: k, c: c }; }
