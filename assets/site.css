@@ -629,7 +629,43 @@
   .sc-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 1180px) { .sc-nav { display: none; } }
   @media (prefers-reduced-motion: reduce) { .sc .rv { opacity: 1; transform: none; transition: none; } .sc-cue svg { animation: none; } .sc .ig-nest .n-in, .sc .ig-trend-bar i, .sc .ig-bt i, .sc .ig-dots .d.on { transform: none; transition: none; } .sc .ig-people svg.on { fill: var(--accent); } }
+
+  /* HOME: morphing data stage */
+  .morph { position: relative; height: 560svh; }
+  .morph-stage { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 2vh) max(5%, 24px) 4vh; background: var(--page); transition: background-color .7s ease; overflow: hidden; }
+  .morph-inner { width: 100%; max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; height: 100%; }
+  .morph-texts { display: grid; }
+  .morph em { font-style: normal; color: var(--accent); }
+  .mt .sc-h { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+  .mt { grid-area: 1 / 1; opacity: 0; transform: translateY(28px); transition: opacity .55s ease, transform .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+  .mt.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .12s; }
+  .mt .ig-trend { margin-top: 2rem; max-width: 460px; }
+  .mt-compare { margin-top: 2rem; max-width: 460px; }
+  .mt-compare .ig-bt { height: 12px; }
+  .mt .sc-help { display: inline-block; margin-top: 1.6rem; }
+  .mt .ig-trend-bar i, .mt .ig-bt i { transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.2,.8,.2,1) .35s; }
+  .mt.on .ig-trend-bar i, .mt.on .ig-bt i { transform: none; }
+  .morph-art { position: relative; height: min(600px, 70svh); }
+  .morph-art canvas { position: absolute; inset: 0; display: block; }
+  .morph-steps { position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%); display: flex; gap: 8px; list-style: none; }
+  .morph-steps li { width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: width .3s, background .3s; }
+  .morph-steps li.on { width: 22px; background: var(--ink); }
+  .morph.is-dark .morph-stage { background: #0E1020; }
+  :root[data-theme="dark"] .morph.is-dark .morph-stage { background: #080A14; }
+  .morph.is-dark { --ink: #FFFFFF; --body: rgba(255,255,255,0.78); --mute: rgba(255,255,255,0.52); --hair: rgba(255,255,255,0.14); --soft: rgba(255,255,255,0.08); --accent: #8F88EA; --accent-fill: #5A52C8; --line-strong: rgba(255,255,255,0.3); }
+  .morph .sc-h, .morph .sc-p, .morph .sc-k, .morph .sc-src { transition: color .6s ease; }
+  @media (prefers-reduced-motion: reduce) { .mt, .mt.on { transition: none; } .mt .ig-trend-bar i, .mt .ig-bt i { transform: none; transition: none; } .morph-stage { transition: none; } }
   @media (max-width: 900px) {
+    .morph { height: 520svh; }
+    .morph-stage { padding: calc(var(--nav-h) + 1rem) 22px 2.4rem; align-items: stretch; }
+    .morph-inner { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+    .morph-art { height: auto; min-height: 0; }
+    .mt .sc-h { font-size: clamp(1.7rem, 7.4vw, 2.3rem); }
+    .mt .sc-p { font-size: 0.98rem; margin-top: 0.8rem; }
+    .mt .ig-trend, .mt-compare { margin-top: 1rem; }
+    .mt .sc-src { margin-top: 0.8rem; font-size: 0.74rem; }
+    .mt .sc-help { margin-top: 0.8rem; font-size: 0.82rem; }
+    .morph-steps { bottom: 1rem; }
     .sc { min-height: auto; padding: 5.5rem 22px; }
     .sc-first { min-height: auto; }
     .sc-split .sc-inner { grid-template-columns: 1fr; gap: 2.6rem; }

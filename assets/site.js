@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* home scenes: reveal each screen and keep the side indicator in step */
 (function () {
-  const scenes = [...document.querySelectorAll('.sc, .sc-first')];
+  const scenes = [...document.querySelectorAll('.sc, .sc-first, .morph')];
   if (!scenes.length) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!('IntersectionObserver' in window) || reduce) { scenes.forEach(s => s.classList.add('in')); }
