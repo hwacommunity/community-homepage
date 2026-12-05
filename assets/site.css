@@ -659,6 +659,8 @@
   @media (max-width: 768px) {
     .hero-home .hero-art { height: calc(82svh - var(--nav-h)); }
     .hero-over { padding-top: 2rem; }
+    /* 가장 긴 '우리는 함께 이야기하는'(약 10em)도 한 줄에 들어가게 */
+    .hero-over h1 { font-size: min(2.3rem, calc((100vw - 72px) / 10.4)); }
   }
   @media (prefers-reduced-motion: reduce) { .sc .rv { opacity: 1; transform: none; transition: none; } .sc-cue svg { animation: none; } .sc .ig-nest .n-in, .sc .ig-trend-bar i, .sc .ig-bt i, .sc .ig-dots .d.on { transform: none; transition: none; } .sc .ig-people svg.on { fill: var(--accent); } }
 
