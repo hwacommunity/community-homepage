@@ -1485,3 +1485,15 @@ span.hx-tab { cursor: default; }
   .mb-dlg-photo { aspect-ratio: 4 / 3; }
 }
 :root[data-theme="dark"] .mb-go { background: #ECEEF3; color: #121726; }
+/* 실사 장면(삽화 자리): 사진이 아주 천천히 확대·이동하는 시네마틱 루프. 영상이 준비되면 이 자리를 <video>로 바꾸면 돼요 */
+.hero-art > img.cine-img, .page-art.is-cine img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; transform-origin: 50% 55%; animation: cineDrift 26s ease-in-out infinite alternate; }
+.page-art.is-cine { position: relative; }
+:root[data-theme="dark"] .page-art.is-cine img, :root[data-theme="dark"] .hero-art > img.cine-img { filter: brightness(.82) saturate(.92); }
+@keyframes cineDrift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.1) translate3d(-1.2%, -0.8%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hero-art > img.cine-img, .page-art.is-cine img { animation: none; transform: none; } }
+/* 홈 첫 화면: 실사 사진 위 제목이 잘 읽히도록 위쪽을 부드럽게 밝혀요(밤 모드는 어둡게) */
+.hero-home .hero-art::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255,250,243,.9) 0%, rgba(255,250,243,.62) 24%, rgba(255,250,243,0) 52%); }
+:root[data-theme="dark"] .hero-home .hero-art::before { background: linear-gradient(180deg, rgba(14,18,32,.85) 0%, rgba(14,18,32,.55) 26%, rgba(14,18,32,0) 54%); }
+.hero-home .hero-over { z-index: 2; }
+.ab-art > img.cine-img { object-position: 50% 12%; }
+@media (max-width: 760px) { .hero-home .hero-art > img.cine-img { object-position: 72% 50%; } }
