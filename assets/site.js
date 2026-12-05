@@ -487,8 +487,14 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!links) return;
   // 상단 메뉴별 하위 메뉴 (href로 찾아요). 하위 메뉴가 없는 항목은 펼치지 않아요.
   const SUBS = {
-    'about.html': ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html'], ['매거진', 'magazine.html'], ['협업 · 자료', 'partner.html']]],
-    'community.html': ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+    'about.html': [
+      ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html']]],
+      ['브랜드와 이야기를 살펴보고', [['브랜드', 'brand.html'], ['매거진', 'magazine.html']]],
+      ['기관과 함께 일해요', [['협업 · 자료', 'partner.html']]],
+    ],
+    'community.html': [
+      ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+    ],
   };
   const mega = document.createElement('div');
   mega.className = 'mega'; mega.id = 'mega';
@@ -499,11 +505,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const wide = window.matchMedia('(min-width: 901px)');
   let timer = null, shown = null;
-  const place = a => mega.style.setProperty('--mega-x', Math.round(a.getBoundingClientRect().left) + 'px');
+  const place = a => {
+    const cols = grid.querySelectorAll('.mega-col');
+    const w = cols.length ? cols[cols.length - 1].getBoundingClientRect().right - cols[0].getBoundingClientRect().left : 0;
+    const x = Math.min(a.getBoundingClientRect().left, window.innerWidth - w - 48);
+    mega.style.setProperty('--mega-x', Math.max(24, Math.round(x)) + 'px');
+  };
   const render = key => {
-    const [cap, items] = SUBS[key];
-    grid.innerHTML = `<div class="mega-col" style="--i:0"><p class="mega-cap">${cap}</p><ul>` +
-      items.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('') + '</ul></div>';
+    grid.innerHTML = SUBS[key].map(([cap, items], i) =>
+      `<div class="mega-col" style="--i:${i}"><p class="mega-cap">${cap}</p><ul>` +
+      items.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('') + '</ul></div>').join('');
   };
   const hide = () => {
     clearTimeout(timer); shown = null;
