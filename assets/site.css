@@ -1286,3 +1286,5 @@
   :root[data-theme="dark"] .page-art img { filter: none; }
   :root[data-theme="dark"] .page-art .art-day { display: none; }
   :root[data-theme="dark"] .page-art .art-night { display: block; }
+/* Codex-drawn raster page illustrations (3:1) */
+.page-art.is-raster img { object-position: 50% 62%; }
