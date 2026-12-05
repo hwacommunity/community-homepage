@@ -620,14 +620,14 @@
   .sc.in .ig-map .m-pulse { animation: m-pulse 2.4s ease-out 1.2s infinite; }
 
   /* side table of contents (toss.im style): lines swell around the pointer */
-  .sc-nav { position: fixed; left: 26px; top: 50%; transform: translate(-12px, -50%); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
+  .sc-nav { position: fixed; left: 20px; top: 50%; transform: translate(-12px, -50%); z-index: 90; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
   .sc-nav.shown { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
   .sc-nav ol { list-style: none; display: flex; flex-direction: column; }
-  .sc-nav button { display: flex; align-items: center; gap: 14px; height: 18px; padding: 0 10px 0 0; border: none; background: none; cursor: pointer; font-family: inherit; color: var(--ink); }
-  .sc-nav i { display: block; width: var(--w, 26px); height: 2px; border-radius: 2px; background: var(--line-strong); transition: width .35s cubic-bezier(.2,.8,.2,1), background .25s; }
+  .sc-nav button { display: flex; align-items: center; gap: 10px; height: 18px; padding: 0 10px 0 0; border: none; background: none; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .sc-nav i { display: block; width: var(--w, 22px); height: 2px; border-radius: 2px; background: var(--line-strong); transition: width .35s cubic-bezier(.2,.8,.2,1), background .25s; }
   .sc-nav button.focus i, .sc-nav button.on i { background: var(--ink); }
   .sc-nav.open button.on:not(.focus) i { background: var(--line-strong); }
-  .sc-nav span { font-size: 0.92rem; font-weight: 700; white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s; pointer-events: none; }
+  .sc-nav span { font-size: 0.84rem; font-weight: 700; white-space: nowrap; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .25s; pointer-events: none; }
   .sc-nav button.focus span { opacity: 1; transform: none; }
   .sc-nav.on-dark button { color: #fff; }
   .sc-nav.on-dark i { background: rgba(255,255,255,.32); }
@@ -635,11 +635,8 @@
   .sc-nav.on-dark.open button.on:not(.focus) i { background: rgba(255,255,255,.32); }
   .sc-nav button:focus-visible { outline: none; }
   .sc-nav button:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
-  /* 목차가 펼쳐져도 본문에 닿지 않도록 홈 화면 좌우에 여백을 둬요 */
-  @media (min-width: 1101px) {
-    .hero-home, .sc, .morph .morph-stage { padding-left: max(5%, 190px); padding-right: max(5%, 190px); }
-  }
-  @media (max-width: 1100px) { .sc-nav { display: none; } }
+  /* 목차는 본문 바깥 여백이 충분한 넓은 화면에서만 보여요 */
+  @media (max-width: 1419px) { .sc-nav { display: none; } }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }

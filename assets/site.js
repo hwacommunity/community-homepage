@@ -446,7 +446,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btns.forEach((b, i) => {
       if (hover < 0) { b.style.removeProperty('--w'); b.classList.remove('focus'); return; }
       const d = Math.abs(i - hover);
-      b.style.setProperty('--w', Math.max(10, 44 - d * 8) + 'px');
+      b.style.setProperty('--w', Math.max(8, 36 - d * 7) + 'px');
       b.classList.toggle('focus', i === hover);
     });
   };
