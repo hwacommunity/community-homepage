@@ -6,6 +6,7 @@
  * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
  * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아져요.
  * 7. 소개 페이지 Vision 사진 3장은 스크롤에 따라 1열부터 차례로 올라와요.
+ * 9. 브랜드 페이지 和: 스크롤하면 큰 로고가 흐림에서 또렷해지며 제자리를 찾아요.
  * 8. 구성원 카드·브랜드 블록처럼 줄 맞춰 놓인 카드는 열 순서대로(왼쪽부터) 떠올라요.
  * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
 (function () {
@@ -58,7 +59,7 @@
     const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2, .ms-title')];
     const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead, .pr-lead'
       + ', .mb-row > .ab-label, .ms-sec .ab-label, .ms-lead, .ms-meta'
-      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li')];
+      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li, .bd-sec .ab-label, .bd-dl, .bd-h3, .bd-dos > li, .bd-colors > li')];
     // 같은 부모 안의 차례
     rises.forEach(el => {
       const sib = [...el.parentElement.children].filter(c => rises.includes(c));
@@ -66,7 +67,7 @@
       el.classList.add('mr');
     });
     // 8. 격자 카드는 같은 줄 안에서 왼쪽부터 차례로 (윗줄을 기다리지 않아요)
-    const cols = () => document.querySelectorAll('.mb-grid, .br-colors, .br-fonts, .br-voice, .br-rules, .br-logo').forEach(g => {
+    const cols = () => document.querySelectorAll('.mb-grid, .br-colors, .br-fonts, .br-voice, .br-rules, .br-logo, .bd-dos, .bd-colors').forEach(g => {
       const kids = [...g.children].filter(c => rises.includes(c)); if (!kids.length) return;
       const tops = [...new Set(kids.map(k => k.offsetTop))];
       kids.forEach(k => { const row = kids.filter(x => x.offsetTop === k.offsetTop); k.style.setProperty('--d', (row.indexOf(k) * 120) + 'ms'); });
@@ -181,9 +182,28 @@
     tick();
   }
 
+  /* 9. 브랜드 和: 화면 가운데로 올수록 흐림이 걷히고 크기가 제자리로 와요 */
+  function hanFocus() {
+    const el = document.querySelector('.bd-han-mark'); if (!el || reduce) return;
+    const clamp = v => Math.min(1, Math.max(0, v));
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect(), vh = innerHeight;
+      const t = clamp((vh - r.top) / (vh * 0.75));          // 아래에서 들어오면 0, 화면 위쪽 1/4쯤 오면 1
+      const e = 1 - Math.pow(1 - t, 3);
+      el.style.setProperty('--hb', ((1 - e) * 24).toFixed(1) + 'px');
+      el.style.setProperty('--hs', (1.25 - e * 0.25).toFixed(3));
+      el.style.setProperty('--ho', (0.15 + e * 0.85).toFixed(3));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener('resize', tick);
+    tick();
+  }
+
   const start = () => {
     root.classList.add('motion-ready');
-    navAutoHide(); reveals(); acts(); parallax(); culture(); visionRise();
+    navAutoHide(); reveals(); acts(); parallax(); culture(); visionRise(); hanFocus();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
