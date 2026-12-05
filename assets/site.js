@@ -345,3 +345,37 @@ document.addEventListener('DOMContentLoaded', function () {
       i = (i + 1) % WORDS.length; show(WORDS[i]);
     }, 2600);
   })();
+
+/* infographic count-up */
+(function () {
+  const els = document.querySelectorAll('.ig [data-count]');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fmt = (v, dec, comma) => {
+    const s = v.toFixed(dec);
+    return comma ? Number(s).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : s;
+  };
+  const items = [...els].map(el => {
+    const raw = el.dataset.count;
+    const it = { el, to: parseFloat(raw.replace(/,/g, '')), dec: (raw.split('.')[1] || '').length, comma: raw.includes(','), raw };
+    el.textContent = fmt(0, it.dec, it.comma);
+    return it;
+  });
+  const run = it => {
+    const t0 = performance.now(), dur = it.to >= 100 ? 1600 : 1200;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      it.el.textContent = p < 1 ? fmt(it.to * e, it.dec, it.comma) : it.raw;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      items.filter(it => en.target.contains(it.el)).forEach(run);
+    });
+  }, { threshold: 0.35 });
+  document.querySelectorAll('.ig-hero, .ig-panel, .ig-ansan').forEach(b => io.observe(b));
+})();
