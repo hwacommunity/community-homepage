@@ -4,7 +4,7 @@
  * 3. 문단·카드는 블러가 걷히며 살짝 떠올라요. 같은 묶음은 차례로 나와요.
  * 4. 소개 페이지 Activities: 문구가 한 줄씩 크게 떠오르고, 카드가 덮을수록 작아지며 사라져요.
  * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
- * 6. 소개 페이지 Culture: 읽고 있는 모토가 밝아지고 왼쪽 카드가 바뀌어요.
+ * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아지고 왼쪽 카드가 바뀌어요.
  * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -129,29 +129,21 @@
     tick();
   }
 
-  /* 6. Culture: 화면 가운데에 온 항목을 밝히고, 왼쪽 카드를 그 항목으로 바꿔요 */
+  /* 6. Culture: 마우스를 올린(또는 키보드로 고른) 항목이 밝아지고 왼쪽 카드가 그 모토로 바뀌어요 */
   function culture() {
     const sec = document.querySelector('.ab-culture'); if (!sec) return;
     const card = sec.querySelector('.cu-card'), faces = [...sec.querySelectorAll('.cu-face')], items = [...sec.querySelectorAll('.cu-item')];
-    const mq = matchMedia('(max-width: 860px)');
-    let cur = -1, raf = 0;
     const set = i => {
-      if (i === cur) return; cur = i;
       items.forEach((el, k) => el.classList.toggle('is-on', k === i));
       faces.forEach((el, k) => el.classList.toggle('is-on', k === i));
       card.dataset.on = i;
     };
-    const tick = () => {
-      raf = 0;
-      if (mq.matches) { set(0); return; }
-      const mid = innerHeight * 0.42;
-      let best = 0;
-      items.forEach((el, k) => { if (el.getBoundingClientRect().top <= mid) best = k; });
-      set(best);
-    };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-    addEventListener('resize', tick);
-    tick();
+    items.forEach((el, i) => {
+      el.tabIndex = 0;
+      el.addEventListener('mouseenter', () => set(i));
+      el.addEventListener('focus', () => set(i));
+    });
+    set(0);
   }
 
   const start = () => {

@@ -1409,7 +1409,7 @@ span.hx-tab { cursor: default; }
 .hero-art .px-canvas { object-position: 50% 78%; }
 .ab-art .px-canvas, .ab-art img.px-img { object-position: 50% 62%; }
 @media (max-width: 760px) { .hero-art .px-canvas { object-position: 44% 78%; } .ab-art .px-canvas { object-position: 42% 62%; } }
-/* Culture — 화커뮤니티가 함께하는 방식(모토). 왼쪽 카드는 붙어 있고, 오른쪽 항목이 화면 가운데 오면 카드가 바뀌어요 */
+/* Culture — 화커뮤니티가 함께하는 방식(모토). 왼쪽 카드는 붙어 있고, 오른쪽 항목에 마우스를 올리면 카드가 바뀌어요 */
 .ab-culture { padding: clamp(5rem, 12vh, 8rem) 0 clamp(5rem, 12vh, 8rem); }
 .pg-about .ab-culture .ab-in { max-width: 1240px; }
 .cu-title { margin: 0; padding-bottom: clamp(2.5rem, 6vh, 4.5rem); border-bottom: 1px solid var(--hair); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; color: var(--ink); }
@@ -1431,6 +1431,9 @@ span.hx-tab { cursor: default; }
 .cu-item + .cu-item { padding-top: clamp(2.5rem, 6vh, 3.5rem); }
 .cu-item:last-child { border-bottom: 0; }
 .cu-item.is-on { opacity: 1; }
+.cu-item { cursor: default; outline: none; }
+.cu-item:focus-visible { box-shadow: 0 0 0 2px var(--accent); border-radius: 12px; }
+@media (hover: none) { .cu-item { opacity: 1; } }
 .cu-num { font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 500; color: var(--mute); line-height: 1.4; }
 .cu-item h3 { margin: 0; font-size: clamp(1.25rem, 1.9vw, 1.6rem); font-weight: 700; line-height: 1.5; letter-spacing: -0.02em; color: var(--ink); }
 .cu-en { display: block; }
