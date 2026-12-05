@@ -1,0 +1,347 @@
+/* 화커뮤니티 — shared page script */
+document.addEventListener('DOMContentLoaded', function () {
+  const ADMIN_CODE = 'hwa2026';
+
+  /* ── 공지 데이터 ── */
+  const noticeData = [
+    { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (일) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
+    { badge:'이벤트', bc:'badge-event', title:'봄맞이 오프라인 소모임 참가자 모집 (~4/10)', date:'2026.03.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n따뜻한 봄을 맞아 소규모 오프라인 모임을 진행합니다!\n\n📅 일시: 2026년 4월 12일 (일) 오후 2시\n📍 장소: 안산시 (신청 후 상세 안내)\n👥 인원: 최대 10명 (선착순)\n💰 비용: 무료 (음료 및 다과 제공)\n\n신청 마감은 4월 10일까지입니다.` },
+    { badge:'안내', bc:'badge-info', title:"3월 웨비나 '나를 이해하는 시간' 다시보기 공개", date:'2026.03.15', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 3월 8일 진행된 웨비나 다시보기 영상이 공개되었습니다.\n\n인스타그램(@withyou_hwa)을 통해 링크를 공유드릴 예정입니다.` },
+    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2026 상반기 활동 계획 안내', date:'2026.03.01', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2026년 상반기 활동 계획을 안내드립니다.\n\n📌 웨비나: 매월 1~2회 온라인 진행\n📌 오프라인 모임: 격월 1회 안산시 내 진행\n📌 신규 멤버 모집: 상시 진행\n📌 심리지원 콘텐츠: 인스타그램 정기 업로드` },
+    { badge:'이벤트', bc:'badge-event', title:'신규 멤버 환영회 후기 및 사진 공유', date:'2026.02.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 2월 15일 신규 멤버 환영회가 성황리에 마무리되었습니다!\n\n총 8명의 새로운 멤버분들이 함께해 주셨습니다. 사진은 인스타그램(@withyou_hwa)에서 확인하세요.` },
+    { badge:'안내', bc:'badge-info', title:'2월 오프라인 모임 장소 변경 안내', date:'2026.02.10', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2월 오프라인 모임 장소가 변경되었음을 안내드립니다.\n\n신청하신 분들께는 개별적으로 새로운 장소를 안내드릴 예정입니다.\n\n문의: hwacommunity@gmail.com` },
+    { badge:'이벤트', bc:'badge-event', title:'설 연휴 특별 온라인 채팅방 운영 안내', date:'2026.01.25', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n설 연휴 기간 특별 온라인 채팅방을 운영합니다.\n\n📅 운영 기간: 2026년 1월 28일 ~ 1월 30일\n💬 방식: 오픈 카카오톡 채팅방\n\n링크는 인스타그램을 통해 공유드립니다.` },
+    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2025 연간 활동 결과 보고', date:'2025.12.31', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n📊 2025년 주요 활동 결과\n- 웨비나 총 12회 / 참여자 누적 340명\n- 오프라인 모임 6회 / 참여자 누적 89명\n- 신규 멤버 가입 총 52명\n\n2026년에도 함께해 주세요!` }
+  ];
+  const noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
+
+  const $ = id => document.getElementById(id);
+  const hasNotice = !!$('notice-list');
+
+  /* ── 공지 목록 렌더링 ── */
+  function renderNoticeList() {
+    const list = document.getElementById('notice-list');
+    list.innerHTML = '';
+    noticeData.forEach((n, i) => {
+      const el = document.createElement('div');
+      el.className = 'notice-item' + (i >= 5 ? ' notice-extra' : '');
+      if (i >= 5) el.style.display = 'none';
+      el.innerHTML = `
+        <span class="notice-badge ${n.bc}">${n.badge}</span>
+        <span class="notice-title">${n.title}</span>
+        <div class="notice-meta">
+          <span>👁 ${noticeState[i].views}</span>
+          <span>❤️ ${noticeState[i].likes}</span>
+          <span>${n.date}</span>
+        </div>`;
+      el.addEventListener('click', () => openNoticeModal(i));
+      list.appendChild(el);
+    });
+  }
+  if (hasNotice) renderNoticeList();
+
+  /* ── 공지 더보기 ── */
+  let noticeExpanded = false;
+  if (hasNotice) document.getElementById('notice-more-btn').addEventListener('click', function () {
+    noticeExpanded = !noticeExpanded;
+    document.querySelectorAll('.notice-extra').forEach(el => el.style.display = noticeExpanded ? 'flex' : 'none');
+    this.textContent = noticeExpanded ? '접기 ↑' : '더보기 ↓';
+  });
+
+  /* ── 공지 모달 ── */
+  let curIdx = null, isAdmin = false;
+
+  function openNoticeModal(idx) {
+    curIdx = idx; isAdmin = false;
+    noticeState[idx].views++;
+    renderNoticeList();
+    renderNoticeModal();
+    document.getElementById('notice-modal').classList.add('active');
+    document.getElementById('admin-code-row').style.display = 'none';
+    document.getElementById('admin-code-err').style.display = 'none';
+    document.getElementById('admin-code-input').value = '';
+    document.getElementById('edit-mode-btn').style.display = 'none';
+    document.getElementById('admin-toggle-btn').style.display = '';
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+  }
+
+  function renderNoticeModal() {
+    const n = noticeData[curIdx], s = noticeState[curIdx];
+    const badge = document.getElementById('nm-badge');
+    badge.textContent = n.badge; badge.className = 'notice-modal-badge ' + n.bc;
+    document.getElementById('nm-title').textContent = n.title;
+    document.getElementById('nm-date').textContent = n.date;
+    document.getElementById('nm-views').textContent = s.views;
+    document.getElementById('nm-likes').textContent = s.likes;
+    document.getElementById('nm-body').textContent = n.body;
+    document.getElementById('like-count').textContent = s.likes;
+    document.getElementById('like-btn').className = 'like-btn' + (s.liked ? ' liked' : '');
+    renderComments();
+  }
+
+  function renderComments() {
+    const s = noticeState[curIdx];
+    document.getElementById('comments-title').textContent = `댓글 ${s.comments.length}개`;
+    const list = document.getElementById('comment-list');
+    list.innerHTML = s.comments.length === 0
+      ? '<div class="no-comment">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</div>'
+      : s.comments.map(c => `
+          <div class="comment-item">
+            <div class="comment-top"><span class="comment-author">${c.author}</span><span class="comment-date">${c.date}</span></div>
+            <div class="comment-text">${c.text}</div>
+          </div>`).join('');
+    const area = document.getElementById('comment-input-area');
+    if (currentUser) {
+      area.innerHTML = `<div class="comment-form"><textarea id="comment-text" placeholder="${currentUser.name}님, 댓글을 남겨보세요..."></textarea><button class="comment-submit" id="comment-submit">등록</button></div>`;
+      document.getElementById('comment-submit').addEventListener('click', () => {
+        const txt = document.getElementById('comment-text').value.trim();
+        if (!txt) return;
+        const d = new Date();
+        noticeState[curIdx].comments.push({ author: currentUser.name, date: `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`, text: txt });
+        renderComments();
+      });
+    } else {
+      area.innerHTML = `<div class="comment-login-notice">댓글은 <a id="comment-login-link">로그인</a> 후 작성할 수 있어요.</div>`;
+      document.getElementById('comment-login-link').addEventListener('click', () => {
+        document.getElementById('notice-modal').classList.remove('active');
+        openAuthModal();
+      });
+    }
+  }
+
+  if (hasNotice) {
+  document.getElementById('like-btn').addEventListener('click', () => {
+    const s = noticeState[curIdx];
+    s.liked = !s.liked; s.likes += s.liked ? 1 : -1;
+    renderNoticeModal(); renderNoticeList();
+  });
+  document.getElementById('admin-toggle-btn').addEventListener('click', () => {
+    if (isAdmin) return;
+    const row = document.getElementById('admin-code-row');
+    row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
+    document.getElementById('admin-code-err').style.display = 'none';
+  });
+  document.getElementById('admin-code-confirm').addEventListener('click', () => {
+    if (document.getElementById('admin-code-input').value === ADMIN_CODE) {
+      isAdmin = true;
+      document.getElementById('admin-code-row').style.display = 'none';
+      document.getElementById('admin-toggle-btn').style.display = 'none';
+      document.getElementById('edit-mode-btn').style.display = 'flex';
+      document.getElementById('admin-code-err').style.display = 'none';
+    } else {
+      document.getElementById('admin-code-err').style.display = 'block';
+    }
+  });
+  document.getElementById('edit-mode-btn').addEventListener('click', () => {
+    document.getElementById('edit-textarea').value = noticeData[curIdx].body;
+    document.getElementById('edit-area').style.display = 'block';
+    document.getElementById('nm-body').style.display = 'none';
+  });
+  document.getElementById('edit-save').addEventListener('click', () => {
+    noticeData[curIdx].body = document.getElementById('edit-textarea').value;
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+    document.getElementById('nm-body').textContent = noticeData[curIdx].body;
+  });
+  document.getElementById('edit-cancel').addEventListener('click', () => {
+    document.getElementById('edit-area').style.display = 'none';
+    document.getElementById('nm-body').style.display = 'block';
+  });
+  document.getElementById('notice-modal-close').addEventListener('click', () => document.getElementById('notice-modal').classList.remove('active'));
+  document.getElementById('notice-modal').addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('notice-modal').classList.remove('active'); });
+  }
+
+  /* ── 회원 / 인증 ── */
+  const members = [];
+  let currentUser = null;
+
+  function openAuthModal() { document.getElementById('auth-modal').classList.add('active'); }
+  function closeAuthModal() { document.getElementById('auth-modal').classList.remove('active'); }
+  function switchTab(tab) {
+    ['login','signup'].forEach(t => {
+      document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+      document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+    });
+  }
+  document.getElementById('auth-open-btn').addEventListener('click', openAuthModal);
+  document.querySelectorAll('[data-auth]').forEach(el => el.addEventListener('click', e => {
+    e.preventDefault(); switchTab(el.dataset.auth === 'login' ? 'login' : 'signup'); openAuthModal();
+  }));
+  document.getElementById('auth-close').addEventListener('click', closeAuthModal);
+  document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAuthModal(); });
+  document.getElementById('tab-login').addEventListener('click', () => switchTab('login'));
+  document.getElementById('tab-signup').addEventListener('click', () => switchTab('signup'));
+  document.getElementById('go-signup').addEventListener('click', e => { e.preventDefault(); switchTab('signup'); });
+  document.getElementById('go-login').addEventListener('click', e => { e.preventDefault(); switchTab('login'); });
+
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function showErr(id, msg) { document.getElementById(id).classList.add('input-error'); const e=document.getElementById(id+'-err'); e.textContent=msg; e.style.display='block'; }
+  function clearErr(id) { const i=document.getElementById(id), e=document.getElementById(id+'-err'); if(i) i.classList.remove('input-error'); if(e){e.textContent='';e.style.display='none';} }
+  ['login-email','login-pw','signup-name','signup-email','signup-pw','signup-pw2'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('input',()=>clearErr(id)); });
+
+  document.getElementById('login-submit').addEventListener('click', () => {
+    const email=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pw').value;
+    let ok=true;
+    if (!email) { showErr('login-email','이메일을 입력해 주세요.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('login-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
+    if (!pw) { showErr('login-pw','비밀번호를 입력해 주세요.'); ok=false; }
+    if (!ok) return;
+    const m=members.find(m=>m.email===email);
+    if (!m) { showErr('login-email','가입되지 않은 이메일입니다.'); return; }
+    if (m.pw!==pw) { showErr('login-pw','비밀번호가 일치하지 않습니다.'); return; }
+    currentUser=m;
+    document.getElementById('auth-open-btn').textContent=`${m.name}님 ✓`;
+    closeAuthModal();
+    alert(`환영합니다, ${m.name}님! 🌿`);
+  });
+  document.getElementById('signup-submit').addEventListener('click', () => {
+    const name=document.getElementById('signup-name').value.trim(), email=document.getElementById('signup-email').value.trim(), pw=document.getElementById('signup-pw').value, pw2=document.getElementById('signup-pw2').value;
+    let ok=true;
+    if (!name) { showErr('signup-name','이름을 입력해 주세요.'); ok=false; }
+    if (!email) { showErr('signup-email','이메일을 입력해 주세요.'); ok=false; }
+    else if (!emailRe.test(email)) { showErr('signup-email','올바른 이메일 형식이 아닙니다.'); ok=false; }
+    else if (members.find(m=>m.email===email)) { showErr('signup-email','이미 가입된 이메일입니다.'); ok=false; }
+    if (!pw) { showErr('signup-pw','비밀번호를 입력해 주세요.'); ok=false; }
+    else if (pw.length<6) { showErr('signup-pw','비밀번호는 6자 이상이어야 합니다.'); ok=false; }
+    if (!pw2) { showErr('signup-pw2','비밀번호 확인을 입력해 주세요.'); ok=false; }
+    else if (pw!==pw2) { showErr('signup-pw2','비밀번호가 일치하지 않습니다.'); ok=false; }
+    if (!ok) return;
+    members.push({name,email,pw});
+    alert(`가입이 완료되었어요, ${name}님! 🌿`);
+    switchTab('login');
+  });
+
+  /* ── 웨비나 모달 ── */
+  if ($('webinar-modal')) {
+  document.querySelectorAll('.webinar-apply').forEach(btn => {
+    btn.addEventListener('click', function () {
+      document.getElementById('modal-title').textContent = this.dataset.webinar+' 웨비나 신청';
+      document.getElementById('webinar-modal-content').style.display='block';
+      document.getElementById('modal-success').style.display='none';
+      document.getElementById('webinar-modal').classList.add('active');
+    });
+  });
+  document.getElementById('webinar-close').addEventListener('click', () => document.getElementById('webinar-modal').classList.remove('active'));
+  document.getElementById('webinar-modal').addEventListener('click', e => { if(e.target===e.currentTarget) document.getElementById('webinar-modal').classList.remove('active'); });
+  document.getElementById('webinar-submit').addEventListener('click', () => {
+    document.getElementById('webinar-modal-content').style.display='none';
+    document.getElementById('modal-success').style.display='block';
+  });
+  }
+
+  /* ── 오프라인 / 문의 ── */
+  if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', () => {
+    if (!document.getElementById('off-name').value||!document.getElementById('off-phone').value) { alert('이름과 연락처를 입력해 주세요.'); return; }
+    alert('✅ 참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
+  });
+  if ($('contact-submit')) document.getElementById('contact-submit').addEventListener('click', () => {
+    if (!document.getElementById('c-name').value||!document.getElementById('c-contact').value||!document.getElementById('c-msg').value) { alert('모든 항목을 입력해 주세요.'); return; }
+    alert('✅ 문의가 접수되었어요!\n빠르게 답변드릴게요 :)');
+  });
+
+  /* ── 모바일 메뉴 ── */
+  const menuBtn = $('nav-menu-btn'), links = document.querySelector('#hwa-nav .nav-links');
+  if (menuBtn && links) {
+    menuBtn.addEventListener('click', () => {
+      const open = links.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { links.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); } });
+  }
+
+  /* ── 페이드인 ── */
+  const obs = new IntersectionObserver(els => els.forEach(el => { if(el.isIntersecting){el.target.classList.add('visible');obs.unobserve(el.target);} }), {threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+});
+
+/* theme toggle */
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('theme-toggle');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    function label() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      if (meta) meta.setAttribute('content', dark ? '#121726' : '#ffffff');
+      var t = dark ? '아침 풍경으로 보기' : '밤 풍경으로 보기';
+      btn.setAttribute('aria-label', t); btn.title = t;
+    }
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('hwa-theme', next); } catch (e) {}
+      label();
+    });
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var follow = function (e) {
+      var saved = null; try { saved = localStorage.getItem('hwa-theme'); } catch (err) {}
+      if (!saved) { root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); label(); }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', follow);
+    label();
+  })();
+
+/* hero word roll (home only) */
+  // Hero word roll: "함께 ___" turns through what we do together.
+  (function () {
+    var slot = document.getElementById('hero-roll');
+    if (!slot) return;
+    var WORDS = ['피어나는', '걷는', '웃는', '쉬어가는', '이야기하는'];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // keep the static word
+
+    function S(x, k, c) { return { x: x, v: 0, t: x, k: k, c: c }; }
+    function step(s, dt) { var a = -s.k * (s.x - s.t) - s.c * s.v; s.v += a * dt; s.x += s.v * dt; }
+    var width = S(0, 320, 30), live = [], timers = [], i = 0, running = false, last = 0;
+    function after(sec, fn) { timers.push({ t: sec, fn: fn }); }
+
+    function make(word) {
+      var el = document.createElement('span'); el.className = 'roll-word';
+      var letters = Array.from(word).map(function (ch) {
+        var l = document.createElement('span'); l.className = 'roll-ch'; l.textContent = ch; el.appendChild(l);
+        return { el: l, s: S(1, 420, 26) };   // 1 = below, 0 = in place, -1 = above
+      });
+      slot.appendChild(el);
+      return { el: el, letters: letters, out: false };
+    }
+    function show(word, first) {
+      live.forEach(function (w) {
+        if (w.out) return; w.out = true;
+        w.letters.forEach(function (l, k) { after(k * 0.03, function () { l.s.t = -1; }); });
+        after(1, function () { w.el.remove(); live = live.filter(function (x) { return x !== w; }); });
+      });
+      var w = make(word);
+      w.letters.forEach(function (l, k) {
+        if (first) { l.s.x = l.s.t = 0; } else after(0.08 + k * 0.04, function () { l.s.t = 0; });
+      });
+      live.push(w);
+      width.t = w.el.offsetWidth; if (first) width.x = width.t;
+      wake();
+    }
+    function settled() {
+      if (timers.length || Math.abs(width.x - width.t) > 0.3 || Math.abs(width.v) > 0.3) return false;
+      return live.every(function (w) { return w.letters.every(function (l) { return Math.abs(l.s.x - l.s.t) < 0.002 && Math.abs(l.s.v) < 0.01; }); });
+    }
+    function frame(now) {
+      var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+      for (var j = timers.length - 1; j >= 0; j--) if ((timers[j].t -= dt) <= 0) timers.splice(j, 1)[0].fn();
+      for (var n = 0; n < 4; n++) {
+        step(width, dt / 4);
+        live.forEach(function (w) { w.letters.forEach(function (l) { step(l.s, dt / 4); }); });
+      }
+      slot.style.width = width.x + 'px';
+      live.forEach(function (w) { w.letters.forEach(function (l) {
+        l.el.style.transform = 'translateY(' + (l.s.x * 105) + '%)';
+        l.el.style.opacity = Math.max(0, Math.min(1, 1 - Math.abs(l.s.x) * 0.9));
+      }); });
+      if (settled()) { running = false; return; }
+      requestAnimationFrame(frame);
+    }
+    function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+
+    slot.innerHTML = '';
+    show(WORDS[0], true);
+    if (document.fonts) document.fonts.ready.then(function () { width.t = live[live.length - 1].el.offsetWidth; wake(); });
+    setInterval(function () {
+      if (document.hidden) return;
+      i = (i + 1) % WORDS.length; show(WORDS[i]);
+    }, 2600);
+  })();
