@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!links) return;
   // 상단 메뉴별 하위 메뉴 (href로 찾아요). 하위 메뉴가 없는 항목은 펼치지 않아요.
   const SUBS = {
-    'about.html': ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['매거진 · 소식', 'magazine.html']]],
+    'about.html': ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['매거진', 'magazine.html']]],
     'community.html': ['온라인에서, 동네에서 함께해요', [['커뮤니티', 'community.html'], ['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
   };
   const mega = document.createElement('div');
