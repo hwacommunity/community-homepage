@@ -489,7 +489,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const SUBS = {
     'about.html': [
       ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html']]],
-      ['읽고 배우며', [['매거진', 'magazine.html']]],
+      ['읽고 배우며', [['매거진', 'magazine.html'], ['보도·영상', 'press.html']]],
     ],
     'notice.html': [
       ['소식을 놓치지 않게', [['공지', 'notice.html'], ['일정', 'schedule.html']]],
