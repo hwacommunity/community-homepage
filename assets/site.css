@@ -635,8 +635,12 @@
   .sc-nav.on-dark.open button.on:not(.focus) i { background: rgba(255,255,255,.32); }
   .sc-nav button:focus-visible { outline: none; }
   .sc-nav button:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
-  /* 목차는 본문 바깥 여백이 충분한 넓은 화면에서만 보여요 */
-  @media (max-width: 1419px) { .sc-nav { display: none; } }
+  /* 여백이 좁은 화면에선 펼친 목차 이름을 카드처럼 띄워 본문 위에서도 읽히게 해요 */
+  @media (max-width: 1419px) {
+    .sc-nav span { margin-left: -4px; padding: 5px 11px; border-radius: 9px; background: var(--page); border: 1px solid var(--hair); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .sc-nav.on-dark span { background: #1B1E33; border-color: rgba(255,255,255,.14); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  }
+  @media (max-width: 1100px) { .sc-nav { display: none; } }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }
