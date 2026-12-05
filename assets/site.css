@@ -640,6 +640,19 @@
     .hero-home, .sc, .morph .morph-stage { padding-left: max(5%, 190px); padding-right: max(5%, 190px); }
   }
   @media (max-width: 1100px) { .sc-nav { display: none; } }
+  /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
+  .hero.hero-home { padding: 0; min-height: 0; display: block; }
+  .hero-home .section-inner { max-width: none; position: relative; }
+  .hero-home .hero-art { height: calc(100svh - var(--nav-h)); min-height: 460px; aspect-ratio: auto; border-radius: 0; }
+  .hero-over { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: clamp(2.2rem, 10svh, 7rem) max(5%, 24px) 0; text-align: center; pointer-events: none; }
+  .hero-over h1 { color: #191F28; font-size: clamp(2.3rem, 5.6vw, 4.4rem); text-shadow: 0 1px 24px rgba(255,255,255,.55); }
+  .hero-over h1 em { color: var(--accent); }
+  :root[data-theme="dark"] .hero-over h1 { color: #FFFFFF; text-shadow: 0 2px 28px rgba(10,14,30,.6); }
+  .hero-home .sc-cue { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); margin: 0; color: #FFFFFF; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  @media (max-width: 768px) {
+    .hero-home .hero-art { height: calc(82svh - var(--nav-h)); }
+    .hero-over { padding-top: 2rem; }
+  }
   @media (prefers-reduced-motion: reduce) { .sc .rv { opacity: 1; transform: none; transition: none; } .sc-cue svg { animation: none; } .sc .ig-nest .n-in, .sc .ig-trend-bar i, .sc .ig-bt i, .sc .ig-dots .d.on { transform: none; transition: none; } .sc .ig-people svg.on { fill: var(--accent); } }
 
   /* HOME: morphing data stage */
