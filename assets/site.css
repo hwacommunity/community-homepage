@@ -1255,12 +1255,12 @@
   }
 
   /* 페이지별 삽화 띠 */
-  .page-art { margin: 4px 20px 0; height: clamp(150px, 19vw, 260px); border-radius: 28px; overflow: hidden; background: #E4EEEE; }
-  .page-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+  .page-art { margin: 4px 20px 0; height: clamp(220px, 28vw, 380px); border-radius: 28px; overflow: hidden; background: #E4EEEE; }
+  .page-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   :root[data-theme="dark"] .page-art img { filter: brightness(.72) saturate(.85); }
   :root[data-theme="dark"] .page-art { background: #1F2B48; }
   .has-art > .page-art + section, .has-art > .page-art + .hwa-section { padding-top: clamp(2.6rem, 6vh, 4rem); }
-  @media (max-width: 760px) { .page-art { margin: 4px 12px 0; height: 170px; border-radius: 20px; } }
+  @media (max-width: 760px) { .page-art { margin: 4px 12px 0; height: 210px; border-radius: 20px; } }
   /* 소개: 제목을 삽화 아래, 왼쪽 정렬 */
   .ab-title { text-align: left; padding: clamp(2.4rem, 6vh, 3.6rem) 0 0; }
   .pg-about .ab-hero2 .ab-title { max-width: 1240px; margin: 0 auto; padding-left: max(5%, 4px); padding-right: max(5%, 4px); }
