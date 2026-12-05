@@ -1389,3 +1389,4 @@ span.hx-tab { cursor: default; }
   .motion-ready .mw-wrap .mw, .motion-ready .mr, .motion-ready .ac-head .ac-line, .motion-ready .ac-head .ab-label { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
   .motion-ready .ac-head { transform: none; opacity: 1; }
 }
+#history { scroll-margin-top: calc(var(--nav-h) + 24px); }

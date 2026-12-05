@@ -1,4 +1,4 @@
-/* 걸어온 길 — 소개 페이지의 History 섹션과 '걸어온 길' 페이지가 같은 데이터를 써요.
+/* 걸어온 길 — 소개 페이지(about.html#history)의 History 섹션 데이터예요.
  *
  * 1) 기록 하나씩: HWA_HISTORY
  *   date:  'YYYY-MM' 또는 'YYYY-MM-DD'
