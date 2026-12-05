@@ -576,11 +576,18 @@ document.addEventListener('click', e => {
   document.addEventListener('click', e => {
     const btn = e.target.closest('.mb-photo'); if (!btn) return;
     const li = btn.closest('.mb-card');
-    $('#mb-dlg-name').textContent = li.dataset.name;
-    $('.mb-dlg-role').textContent = li.dataset.role;
-    $('.mb-dlg-text').textContent = li.querySelector('p').textContent;
-    $('.mb-dlg-cred').textContent = li.dataset.cred || '';
-    $('.mb-dlg-cred').hidden = !li.dataset.cred;
+    const h = $('#mb-dlg-name'); h.textContent = li.dataset.name;
+    if (li.dataset.role) { const sep = document.createElement('span'); sep.className = 'mb-sep'; sep.textContent = ' | '; h.append(sep, li.dataset.role); }
+    $('.mb-dlg-text').textContent = li.querySelector(':scope > p').textContent;
+    const more = li.querySelector('.mb-more'), intro = more && more.querySelector('.mb-intro');
+    $('.mb-dlg-intro').textContent = intro ? intro.textContent.trim() : '';
+    $('.mb-dlg-s-intro').hidden = !$('.mb-dlg-intro').textContent;
+    const items = more ? [...more.querySelectorAll('.mb-career li')].map(x => x.cloneNode(true)) : [];
+    if (li.dataset.cred) li.dataset.cred.split(/\s*;\s*/).filter(Boolean).forEach(c => { const x = document.createElement('li'); x.textContent = c; items.push(x); });
+    items.forEach(x => { if (!x.querySelector('b')) x.classList.add('no-year'); });
+    $('.mb-dlg-career').replaceChildren(...items);
+    $('.mb-dlg-s-career').hidden = !items.length;
+    $('.mb-dlg-in').scrollTop = 0;
     const ph = btn.querySelector('img, .mb-ph').cloneNode(true);
     $('.mb-dlg-photo').replaceChildren(ph);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
