@@ -1,0 +1,121 @@
+/* 화커뮤니티 모션 (토스 회사소개 페이지의 움직임을 참고)
+ * 1. 아래로 스크롤하면 상단 메뉴가 숨고, 위로 올리면 다시 나와요.
+ * 2. 큰 제목은 단어마다 아래에서 흐릿하게 떠올라요. (투명 → 또렷, 24px 위로, 블러 16px → 0)
+ * 3. 문단·카드는 블러가 걷히며 살짝 떠올라요. 같은 묶음은 차례로 나와요.
+ * 4. 소개 페이지 Activities: 문구가 한 줄씩 크게 떠오르고, 카드가 덮을수록 작아지며 사라져요.
+ * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
+ * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  /* 1. 스크롤 방향에 따라 메뉴 숨기기 */
+  function navAutoHide() {
+    const nav = document.getElementById('hwa-nav');
+    if (!nav) return;
+    let lastY = scrollY, acc = 0, raf = 0;
+    const busy = () => nav.classList.contains('mega-on') || nav.querySelector('.nav-links.open') || document.querySelector('.hwa-overlay.open, .hwa-overlay.active');
+    const tick = () => {
+      raf = 0;
+      const y = scrollY, dy = y - lastY; lastY = y;
+      if (y < 120 || busy()) { nav.classList.remove('nav-hide'); acc = 0; return; }
+      acc = (Math.sign(dy) === Math.sign(acc)) ? acc + dy : dy;
+      if (acc > 24) nav.classList.add('nav-hide');
+      else if (acc < -12) nav.classList.remove('nav-hide');
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    nav.addEventListener('focusin', () => nav.classList.remove('nav-hide'));
+  }
+
+  /* 2. 단어별 등장: 글자 노드를 단어 단위로 감싸요(줄바꿈·강조 span은 그대로) */
+  function splitWords(el) {
+    if (el.dataset.split) return; el.dataset.split = '1';
+    let i = 0;
+    const walk = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const parts = n.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach(t => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+            const s = document.createElement('span');
+            s.className = 'mw'; s.style.setProperty('--d', (i++ * 70) + 'ms'); s.textContent = t;
+            frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR' && !n.classList.contains('roll-slot')) walk(n);
+      });
+    };
+    walk(el);
+    el.classList.add('mw-wrap');
+  }
+
+  function reveals() {
+    const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2')];
+    const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .ab-photo, .hx-head, .hx-body > *, .hx-more, .mz-lead')];
+    // 같은 부모 안의 차례
+    rises.forEach(el => {
+      const sib = [...el.parentElement.children].filter(c => rises.includes(c));
+      el.style.setProperty('--d', (sib.indexOf(el) * 90) + 'ms');
+      el.classList.add('mr');
+    });
+    words.forEach(splitWords);
+    const all = [...words, ...rises];
+    if (reduce || !('IntersectionObserver' in window)) { all.forEach(e => e.classList.add('m-in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('m-in'); io.unobserve(e.target); }
+    }), { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    all.forEach(e => io.observe(e));
+  }
+
+  /* 4. Activities 문구 */
+  function acts() {
+    const sec = document.querySelector('.ab-acts'); if (!sec) return;
+    const head = sec.querySelector('.ac-head'), grid = sec.querySelector('.ac-grid');
+    const lines = sec.querySelectorAll('.ac-line');
+    lines.forEach((l, i) => l.style.setProperty('--d', (i * 140) + 'ms'));
+    if (reduce || !('IntersectionObserver' in window)) { head.classList.add('m-in'); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { head.classList.add('m-in'); io.disconnect(); } }), { threshold: 0.3 });
+    io.observe(head);
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight, top = grid.getBoundingClientRect().top;
+      const p = Math.min(1, Math.max(0, (vh * 0.75 - top) / (vh * 0.9)));
+      head.style.setProperty('--sc', (1 - p * 0.2).toFixed(4));
+      head.style.setProperty('--op', (1 - p).toFixed(4));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    tick();
+  }
+
+  /* 5. 패럴랙스 */
+  function parallax() {
+    if (reduce) return;
+    const imgs = [...document.querySelectorAll('.ac-card img, .ab-photo img, .hx-photo img')];
+    if (!imgs.length) return;
+    imgs.forEach(i => i.classList.add('m-px'));
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight;
+      imgs.forEach(img => {
+        if (!img.isConnected || !img.parentElement) return;
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > vh + 50) return;
+        const p = ((r.top + r.height / 2) - vh / 2) / (vh / 2 + r.height / 2);   // -1(위) ~ 1(아래)
+        img.style.setProperty('--py', (p * 6).toFixed(2) + '%');
+      });
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    addEventListener('resize', tick);
+    tick();
+  }
+
+  const start = () => {
+    root.classList.add('motion-ready');
+    navAutoHide(); reveals(); acts(); parallax();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

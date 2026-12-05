@@ -1363,3 +1363,29 @@ span.hx-tab { cursor: default; }
 .ft-social a { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem .5rem .7rem; border-radius: 999px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.85); text-decoration: none; font-size: .85rem; font-weight: 600; transition: background .2s, color .2s; }
 .ft-social a:hover, .ft-social a:focus-visible { background: rgba(255,255,255,.16); color: #fff; }
 .ft-social svg { width: 18px; height: 18px; }
+/* ===== 모션 (motion.js) ===== */
+#hwa-nav { transition: border-color .25s, background-color .4s, transform .45s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+#hwa-nav.nav-hide { transform: translateY(-100%); }
+.motion-ready .mw-wrap .mw { display: inline-block; opacity: 0; transform: translateY(24px); filter: blur(16px);
+  transition: opacity .7s ease var(--d, 0ms), transform .9s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), filter .7s ease var(--d, 0ms); }
+.motion-ready .mw-wrap.m-in .mw { opacity: 1; transform: none; filter: blur(0); }
+.motion-ready .mr { opacity: 0; transform: translateY(28px); filter: blur(10px);
+  transition: opacity .8s ease var(--d, 0ms), transform 1s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), filter .8s ease var(--d, 0ms); }
+.motion-ready .mr.m-in { opacity: 1; transform: none; filter: blur(0); }
+/* Activities 문구: 한 줄씩 크게 떠오른 뒤, 카드가 덮을수록 작아지며 사라짐 */
+.ac-head h2 { transition: none; }
+.ac-line { display: block; }
+.motion-ready .ac-head { transform: scale(var(--sc, 1)); opacity: var(--op, 1); transform-origin: 50% 40%; }
+.motion-ready .ac-head .ac-line { opacity: 0; transform: translateY(240px); filter: blur(16px);
+  transition: opacity .9s ease var(--d), transform 1.2s cubic-bezier(.16,.8,.2,1) var(--d), filter .9s ease var(--d); }
+.motion-ready .ac-head.m-in .ac-line { opacity: 1; transform: none; filter: blur(0); }
+.motion-ready .ac-head .ab-label { opacity: 0; transition: opacity .8s ease; }
+.motion-ready .ac-head.m-in .ab-label { opacity: 1; }
+/* 패럴랙스: 사진을 살짝 키워 두고 스크롤에 따라 위아래로 */
+.m-px { transform: translateY(var(--py, 0)) scale(1.14); will-change: transform; }
+.ac-card:hover img.m-px { transform: translateY(var(--py, 0)) scale(1.18); }
+@media (prefers-reduced-motion: reduce) {
+  #hwa-nav.nav-hide { transform: none; }
+  .motion-ready .mw-wrap .mw, .motion-ready .mr, .motion-ready .ac-head .ac-line, .motion-ready .ac-head .ab-label { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+  .motion-ready .ac-head { transform: none; opacity: 1; }
+}

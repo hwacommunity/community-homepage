@@ -10,17 +10,5 @@
       });
       if (img.complete && img.naturalWidth === 0) img.dispatchEvent(new Event('error'));
     });
-    const sec = document.querySelector('.ab-acts'), head = sec && sec.querySelector('.ac-head h2');
-    const grid = sec && sec.querySelector('.ac-grid');
-    if (!head || !grid) return;
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const vh = innerHeight, top = grid.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - top) / (vh * 0.7)));
-      head.style.opacity = String(1 - p * 0.7);
-    };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-    tick();
   });
 })();
