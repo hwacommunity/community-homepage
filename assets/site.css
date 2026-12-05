@@ -1237,7 +1237,11 @@
   /* 소개 히어로: 홈과 같은 삽화 카드 + 차이활짝 제목 */
   .ab-hero2 { padding: 4px 0 0; }
   .pg-about .ab-hero2 .ab-in { max-width: none; padding: 0 20px; }
-  .ab-art { height: clamp(440px, calc(92svh - var(--nav-h)), 820px); aspect-ratio: auto; width: 100%; border-radius: 28px; }
+  .ab-art { height: clamp(220px, 28vw, 380px); aspect-ratio: auto; width: 100%; border-radius: 28px; }
+  .ab-art img { object-position: 50% 66%; }
+  .ab-title { text-align: center; padding: clamp(2.6rem, 7vh, 4.5rem) 0 clamp(2rem, 5vh, 3rem); }
+  .ab-title h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; color: var(--ink); font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
+  .ab-title .hl-soft { font-weight: 500; } .ab-title .hl-name { font-weight: 700; }
   .ab-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
   :root[data-theme="dark"] .ab-art .art-night { display: block; }
   .ab-over h1 { font-size: clamp(2.3rem, 5vw, 4rem); }
@@ -1245,7 +1249,7 @@
   .ab-vision .ab-label::before { background: var(--accent); }
   @media (max-width: 760px) {
     .pg-about .ab-hero2 .ab-in { padding: 0 12px; }
-    .ab-art { height: calc(72svh - var(--nav-h)); min-height: 380px; border-radius: 20px; }
+    .ab-art { height: 210px; min-height: 0; border-radius: 20px; }
     .ab-art img { object-position: 42% 100%; }
-    .ab-over h1 { font-size: min(2.3rem, calc((100vw - 72px) / 10)); }
+    .ab-title h1 { font-size: min(2.2rem, calc((100vw - 48px) / 10)); }
   }
