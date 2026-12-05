@@ -788,3 +788,26 @@
     .hero-home .hero-art { height: calc(82svh - var(--nav-h)); border-radius: 20px; }
     .hero-home .sc-cue { bottom: calc(12px + 1rem); }
   }
+
+  /* 매거진 · 소식 */
+  .mz-lead { color: var(--body); font-size: 1.05rem; }
+  .mz-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 2rem 0 1.4rem; }
+  .mz-tab { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.05rem; border-radius: 999px; border: 1px solid var(--hair); background: var(--surface); color: var(--body); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+  .mz-tab span { font-size: 0.8rem; color: var(--mute); font-weight: 600; }
+  .mz-tab.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .mz-tab.on span { color: inherit; opacity: .7; }
+  .mz-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .mz-card { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; padding: 1.6rem; border-radius: var(--r-card); border: 1px solid var(--hair); background: var(--surface); color: var(--ink); text-decoration: none; transition: transform .25s, box-shadow .25s; }
+  a.mz-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,.08); }
+  .mz-card.mz-mag { background: var(--place); border-color: var(--place-line); }
+  .mz-kind { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+  .mz-card h3 { font-size: 1.15rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.02em; }
+  .mz-card p { color: var(--body); font-size: 0.95rem; line-height: 1.6; }
+  .mz-meta { margin-top: auto; font-size: 0.82rem; color: var(--mute); }
+  .mz-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; padding: 4rem 1.5rem; border: 1px dashed var(--line-strong); border-radius: var(--r-big); background: var(--place); color: var(--body); }
+  .mz-empty strong { font-size: 1.15rem; color: var(--ink); }
+  .mz-empty-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--icon-bg); color: var(--accent); margin-bottom: 0.4rem; }
+  .mz-empty-ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .mz-help { margin-top: 2.4rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; padding: 1.1rem 1.4rem; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--hair); font-size: 0.95rem; color: var(--body); }
+  .mz-help strong { color: var(--ink); }
+  .mz-help a { color: var(--accent); font-weight: 700; }
