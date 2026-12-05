@@ -6,6 +6,7 @@
  * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
  * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아져요.
  * 7. 소개 페이지 Vision 사진 3장은 스크롤에 따라 1열부터 차례로 올라와요.
+ * 8. 구성원 카드·브랜드 블록처럼 줄 맞춰 놓인 카드는 열 순서대로(왼쪽부터) 떠올라요.
  * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,14 +55,26 @@
   }
 
   function reveals() {
-    const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2')];
-    const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead')];
+    const words = [...document.querySelectorAll('[data-words], .section-title, .ab-title h1, .ab-vision h2, .ab-h2, .ms-title')];
+    const rises = [...document.querySelectorAll('[data-rise], .ab-vision p, .hx-head, .hx-body > *, .hx-more, .mz-lead, .pr-lead'
+      + ', .mb-row > .ab-label, .ms-sec .ab-label, .ms-lead, .ms-meta'
+      + ', .br-lead, .br-head, .br-desc, .br-logo > *, .br-rules > li, .br-colors > li, .br-fonts > *, .br-voice > li')];
     // 같은 부모 안의 차례
     rises.forEach(el => {
       const sib = [...el.parentElement.children].filter(c => rises.includes(c));
       el.style.setProperty('--d', (sib.indexOf(el) * 90) + 'ms');
       el.classList.add('mr');
     });
+    // 8. 격자 카드는 같은 줄 안에서 왼쪽부터 차례로 (윗줄을 기다리지 않아요)
+    const cols = () => document.querySelectorAll('.mb-grid, .br-colors, .br-fonts, .br-voice, .br-rules, .br-logo').forEach(g => {
+      const kids = [...g.children].filter(c => rises.includes(c)); if (!kids.length) return;
+      const tops = [...new Set(kids.map(k => k.offsetTop))];
+      kids.forEach(k => { const row = kids.filter(x => x.offsetTop === k.offsetTop); k.style.setProperty('--d', (row.indexOf(k) * 120) + 'ms'); });
+      return tops;
+    });
+    rises.push(...document.querySelectorAll('.mb-card'));
+    document.querySelectorAll('.mb-card').forEach(el => el.classList.add('mr'));
+    cols(); addEventListener('resize', cols);
     words.forEach(splitWords);
     const all = [...words, ...rises];
     if (reduce || !('IntersectionObserver' in window)) { all.forEach(e => e.classList.add('m-in')); return; }

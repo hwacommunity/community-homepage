@@ -1619,3 +1619,26 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 @keyframes mbSk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .mb-sk { animation: none; } }
 .ms-rv b[data-to] { margin-right: 0; }
+/* 구성원·브랜드 손질: 소개 페이지와 같은 결의 호버 */
+.mb-go svg { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.mb-photo:hover .mb-go svg, .mb-photo:focus-visible .mb-go svg { transform: translateX(3px); }
+.mb-photo { transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s ease; }
+.mb-photo:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(20,24,40,0.10); }
+.br-font, .br-voice li { transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, border-color .3s ease; }
+.br-font:hover, .br-voice li:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(20,24,40,0.08); border-color: transparent; }
+.br-logo figure img { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.br-logo figure:hover img { transform: scale(1.06) rotate(-2deg); }
+.br-chip { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+.br-sw:hover .br-chip { box-shadow: 0 14px 28px rgba(20,24,40,0.12); }
+.br-sw.copied .br-chip { animation: brPop .45s cubic-bezier(.3,1.5,.5,1); }
+@keyframes brPop { 0% { transform: scale(.96); } 100% { transform: translateY(-3px); } }
+/* 구성원 시트가 닫힐 때도 오른쪽으로 부드럽게 빠져요 */
+.mb-dlg.is-closing { animation: mbSheetOut .3s cubic-bezier(.4,0,.6,1) forwards; }
+.mb-dlg.is-closing::backdrop { animation: mbFadeOut .3s ease forwards; }
+@keyframes mbSheetOut { to { transform: translateX(48px); opacity: 0; } }
+@keyframes mbFadeOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mb-photo:hover, .br-font:hover, .br-voice li:hover { transform: none; }
+  .br-logo figure:hover img, .mb-photo:hover .mb-go svg { transform: none; }
+  .mb-dlg.is-closing, .mb-dlg.is-closing::backdrop, .br-sw.copied .br-chip { animation: none; }
+}

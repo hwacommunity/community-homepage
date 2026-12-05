@@ -597,6 +597,14 @@ document.addEventListener('click', e => {
     $('.mb-dlg-photo').replaceChildren(ph);
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   });
-  $('.mb-dlg-x').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  // 닫을 때 시트가 오른쪽으로 빠지는 움직임을 보여 주고 닫아요
+  const shut = () => {
+    if (!dlg.open || dlg.classList.contains('is-closing')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dlg.close();
+    dlg.classList.add('is-closing');
+    setTimeout(() => { dlg.classList.remove('is-closing'); dlg.close(); }, 290);
+  };
+  $('.mb-dlg-x').addEventListener('click', shut);
+  dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
+  dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 })();
