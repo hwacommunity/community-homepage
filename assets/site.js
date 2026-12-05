@@ -488,8 +488,8 @@ document.addEventListener('DOMContentLoaded', function () {
   // 상단 메뉴별 하위 메뉴 (href로 찾아요). 하위 메뉴가 없는 항목은 펼치지 않아요.
   const SUBS = {
     'about.html': [
-      ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html']]],
-      ['브랜드와 이야기를 살펴보고', [['브랜드', 'brand.html'], ['매거진', 'magazine.html']]],
+      ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['구성원', 'members.html'], ['브랜드', 'brand.html']]],
+      ['읽고 배우며', [['매거진', 'magazine.html'], ['교육과정', 'education.html']]],
       ['기관과 함께 일해요', [['협업 · 자료', 'partner.html']]],
     ],
     'community.html': [
