@@ -185,11 +185,11 @@
   .partners-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; color: var(--mute); }
   .partners-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .partners ul { list-style: none; display: flex; gap: 0.7rem; flex-wrap: wrap; }
-  .partners li { display: flex; align-items: center; height: 64px; padding: 0 1.4rem; border: 1px solid var(--hair); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 0.98rem; font-weight: 700; }
-  .partner-logo { display: block; height: 36px; width: auto; }
-  .partner-logo.on-dark { display: none; }
-  :root[data-theme="dark"] .partner-logo.on-light { display: none; }
-  :root[data-theme="dark"] .partner-logo.on-dark { display: block; }
+  .partners ul { align-items: center; gap: 2.2rem; }
+  .partners li { display: flex; align-items: center; height: 40px; color: var(--mute); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+  /* one-colour logos: a white mark turned grey (light) or soft white (dark) to sit in the same tone as the text */
+  .partner-mark { display: block; height: 34px; width: auto; filter: brightness(0); opacity: 0.55; }
+  :root[data-theme="dark"] .partner-mark { filter: none; opacity: 0.62; }
 
   /* MODAL BASE */
   .hwa-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
