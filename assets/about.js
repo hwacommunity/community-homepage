@@ -2,7 +2,7 @@
  * 카드가 올라오면 뒤의 큰 문구가 옅어져요. */
 (function () {
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.ac-card img[data-fb]').forEach(img => {
+    document.querySelectorAll('.ac-card .ac-bg[data-fb]').forEach(img => {
       const list = img.dataset.fb.split('|');
       img.addEventListener('error', function next() {
         const u = list.shift();

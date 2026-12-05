@@ -1344,8 +1344,8 @@ span.hx-tab { cursor: default; }
 .ac-col:nth-child(1) { margin-top: 9rem; }
 .ac-col:nth-child(2) { margin-top: 18rem; }
 .ac-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 528 / 640; border-radius: clamp(28px, 3.4vw, 52px); overflow: hidden; color: #fff; text-decoration: none; text-align: center; background: linear-gradient(170deg, #5D7895, #2B394A); box-shadow: 0 20px 50px rgba(20, 24, 40, .12); }
-.ac-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-.ac-card:hover img { transform: scale(1.04); }
+.ac-card .ac-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.ac-card:hover .ac-bg { transform: scale(1.04); }
 .ac-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 30% at 50% 47%, rgba(20,24,40,.35), transparent 70%), linear-gradient(180deg, rgba(20,24,40,.3) 0%, rgba(20,24,40,.42) 45%, rgba(20,24,40,.85) 100%); }
 .ac-name, .ac-ko, .ac-card p { position: relative; z-index: 1; }
 .ac-name { display: inline-flex; align-items: center; gap: .55rem; font-size: clamp(1.9rem, 3.4vw, 3rem); font-weight: 800; letter-spacing: -0.03em; text-transform: lowercase; text-shadow: 0 2px 18px rgba(0,0,0,.25); }
@@ -1383,10 +1383,17 @@ span.hx-tab { cursor: default; }
 .motion-ready .ac-head.m-in .ab-label { opacity: 1; }
 /* 패럴랙스: 사진을 살짝 키워 두고 스크롤에 따라 위아래로 */
 .m-px { transform: translateY(var(--py, 0)) scale(1.14); will-change: transform; }
-.ac-card:hover img.m-px { transform: translateY(var(--py, 0)) scale(1.18); }
+.ac-card:hover .ac-bg.m-px { transform: translateY(var(--py, 0)) scale(1.18); }
 @media (prefers-reduced-motion: reduce) {
   #hwa-nav.nav-hide { transform: none; }
   .motion-ready .mw-wrap .mw, .motion-ready .mr, .motion-ready .ac-head .ac-line, .motion-ready .ac-head .ab-label { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
   .motion-ready .ac-head { transform: none; opacity: 1; }
 }
 #history { scroll-margin-top: calc(var(--nav-h) + 24px); }
+.ac-logo { position: relative; z-index: 1; height: 1.1em; width: auto; filter: drop-shadow(0 2px 10px rgba(0,0,0,.25)); }
+/* 홈·소개 메인 삽화 (Codex, 16:9 래스터) */
+.hero-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; display: block; }
+.hero-art > img.art-night { display: none; }
+:root[data-theme="dark"] .hero-art > img.art-day { display: none; }
+:root[data-theme="dark"] .hero-art > img.art-night { display: block; }
+@media (max-width: 760px) { .hero-art > img { object-position: 46% 78%; } }
