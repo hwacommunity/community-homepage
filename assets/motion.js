@@ -4,7 +4,7 @@
  * 3. 문단·카드는 블러가 걷히며 살짝 떠올라요. 같은 묶음은 차례로 나와요.
  * 4. 소개 페이지 Activities: 문구가 한 줄씩 크게 떠오르고, 카드가 덮을수록 작아지며 사라져요.
  * 5. 카드 사진은 스크롤에 따라 살짝 다른 속도로 움직여요(패럴랙스).
- * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아지고 왼쪽 카드가 바뀌어요.
+ * 6. 소개 페이지 Culture: 마우스를 올린 모토가 밝아져요.
  * 움직임 줄이기 설정을 켠 사람에게는 모두 꺼져요. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,9 +80,9 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { head.classList.add('m-in'); io.disconnect(); } }), { threshold: 0.3 });
     io.observe(head);
     const COLS = [ // 열마다 출발 시점과 올라올 거리(무대 높이 배수)가 달라요 → 속도가 달라 보여요
-      { start: 0.10, dist: 1.15 },
-      { start: 0.02, dist: 1.65 },
-      { start: 0.16, dist: 1.35 },
+      { start: 0.16, dist: 0.95 },
+      { start: 0.00, dist: 2.40 },
+      { start: 0.30, dist: 1.55 },
     ];
     const END = 0.8, ease = t => 1 - Math.pow(1 - t, 3), clamp = v => Math.min(1, Math.max(0, v));
     const mq = matchMedia('(max-width: 860px)');
@@ -129,14 +129,12 @@
     tick();
   }
 
-  /* 6. Culture: 마우스를 올린(또는 키보드로 고른) 항목이 밝아지고 왼쪽 카드가 그 모토로 바뀌어요 */
+  /* 6. Culture: 마우스를 올린(또는 키보드로 고른) 항목이 밝아져요 */
   function culture() {
     const sec = document.querySelector('.ab-culture'); if (!sec) return;
-    const card = sec.querySelector('.cu-card'), faces = [...sec.querySelectorAll('.cu-face')], items = [...sec.querySelectorAll('.cu-item')];
+    const items = [...sec.querySelectorAll('.cu-item')];
     const set = i => {
       items.forEach((el, k) => el.classList.toggle('is-on', k === i));
-      faces.forEach((el, k) => el.classList.toggle('is-on', k === i));
-      card.dataset.on = i;
     };
     items.forEach((el, i) => {
       el.tabIndex = 0;
