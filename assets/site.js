@@ -475,3 +475,67 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', () => { current = -1; setActive(); });
   setActive(); showHide();
 })();
+
+/* 상단 메뉴: 스크롤 선 + 펼침 메뉴 */
+(function () {
+  const nav = document.getElementById('hwa-nav');
+  if (!nav) return;
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const links = nav.querySelector('.nav-links');
+  if (!links) return;
+  const cols = [
+    ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['함께하는 사람들', 'members.html'], ['숫자로 본 청년 고립', './#s-data']]],
+    ['집에서, 동네에서 만나며', [['온라인 웨비나', 'webinar.html'], ['오프라인 소모임', 'offline.html']]],
+    ['익명으로 마음을 나누고', [['커뮤니티', 'community.html'], ['공지사항', 'notice.html']]],
+    ['언제든 손 내밀어요', [['가입 및 참가 문의', 'contact.html'], ['회원가입 / 로그인', null], ['위기 상담 109', 'tel:109']]],
+  ];
+  const mega = document.createElement('div');
+  mega.className = 'mega'; mega.id = 'mega';
+  mega.innerHTML = '<div class="mega-grid">' + cols.map(([cap, items], i) =>
+    `<div class="mega-col" style="--i:${i}"><p class="mega-cap">${cap}</p><ul>` +
+    items.map(([t, h]) => `<li>${h ? `<a href="${h}">${t}</a>` : `<button type="button" class="mega-auth">${t}</button>`}</li>`).join('') +
+    '</ul></div>').join('') + '</div>';
+  nav.after(mega);
+  mega.querySelectorAll('a,button').forEach(el => el.tabIndex = -1);
+
+  const wide = window.matchMedia('(min-width: 901px)');
+  let timer = null;
+  const place = () => mega.style.setProperty('--mega-x', Math.round(links.getBoundingClientRect().left) + 'px');
+  const open = a => {
+    if (!wide.matches) return;
+    clearTimeout(timer); place();
+    const o = document.getElementById('auth-open-btn'), m = mega.querySelector('.mega-auth');
+    if (o && m) m.textContent = o.textContent.trim();
+    mega.classList.add('open'); nav.classList.add('mega-on');
+    mega.querySelectorAll('a,button').forEach(el => el.tabIndex = 0);
+    links.querySelectorAll('a').forEach(x => x.classList.toggle('mega-hot', x === a));
+  };
+  const close = () => {
+    if (!mega.classList.contains('open')) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      mega.classList.remove('open'); nav.classList.remove('mega-on');
+      mega.querySelectorAll('a,button').forEach(el => el.tabIndex = -1);
+      links.querySelectorAll('a').forEach(x => x.classList.remove('mega-hot'));
+    }, 140);
+  };
+  links.querySelectorAll('a').forEach(a => { a.addEventListener('mouseenter', () => open(a)); a.addEventListener('focus', () => open(a)); });
+  links.addEventListener('mouseleave', close);
+  mega.addEventListener('mouseenter', () => clearTimeout(timer));
+  // 메뉴 글자 영역 아래로 내려가면 접어요
+  mega.addEventListener('mousemove', e => {
+    const g = mega.querySelector('.mega-grid').getBoundingClientRect();
+    if (e.clientY > g.bottom + 56) close(); else clearTimeout(timer);
+  });
+  mega.addEventListener('mouseleave', close);
+  mega.addEventListener('click', e => {
+    const b = e.target.closest('.mega-auth'); if (b) { const o = document.getElementById('auth-open-btn'); if (o) o.click(); }
+    if (e.target.closest('a,button')) close();
+  });
+  mega.addEventListener('focusout', e => { if (!mega.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) close(); });
+  links.addEventListener('focusout', e => { if (!mega.contains(e.relatedTarget) && !links.contains(e.relatedTarget)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', () => { if (mega.classList.contains('open')) place(); });
+})();
