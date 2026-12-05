@@ -185,7 +185,11 @@
   .partners-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; color: var(--mute); }
   .partners-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .partners ul { list-style: none; display: flex; gap: 0.7rem; flex-wrap: wrap; }
-  .partners li { padding: 0.55rem 1.15rem; border: 1px solid var(--hair); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.95rem; font-weight: 700; }
+  .partners li { display: flex; align-items: center; height: 64px; padding: 0 1.4rem; border: 1px solid var(--hair); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 0.98rem; font-weight: 700; }
+  .partner-logo { display: block; height: 36px; width: auto; }
+  .partner-logo.on-dark { display: none; }
+  :root[data-theme="dark"] .partner-logo.on-light { display: none; }
+  :root[data-theme="dark"] .partner-logo.on-dark { display: block; }
 
   /* MODAL BASE */
   .hwa-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
