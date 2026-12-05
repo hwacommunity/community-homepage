@@ -1642,3 +1642,7 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .br-logo figure:hover img, .mb-photo:hover .mb-go svg { transform: none; }
   .mb-dlg.is-closing, .mb-dlg.is-closing::backdrop, .br-sw.copied .br-chip { animation: none; }
 }
+/* 라벨 기준 통일: 소개 페이지처럼 11px 안산 블루 점 + 1rem 보통 굵기 (모든 페이지) */
+.section-label, .ab-label { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--body); }
+.section-label::before, .ab-label::before, .partners-label::before { content: ''; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); opacity: 1; }
+.partners-label { gap: 0.6rem; }
