@@ -81,30 +81,12 @@
 /* 和 장면: 禾(왼쪽)·口(오른쪽)에 마우스를 올리거나 누르면 그 부분에서 선이 뻗어 나가 뜻이 나타나요 */
 (function () {
   const st = document.querySelector('.bd-hs'); if (!st) return;
-  const glyph = st.querySelector('.bd-hs-glyph'), svg = st.querySelector('.bd-hs-lines');
   const hits = [...st.querySelectorAll('.bd-hs-hit')];
-  const SPLIT = 152 / 256;                                  // 로고 이미지에서 禾와 口 사이 빈틈
   const touch = matchMedia('(hover: none), (pointer: coarse)');
   let on = '', wait = 0, bye = 0;
 
-  // 글자 부분 → 설명의 첫 줄(禾 벼 화 / 口 입 구)까지 곡선 위치를 계산해요
-  function layout() {
-    const S = st.getBoundingClientRect(), G = glyph.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
-    ['l', 'r'].forEach(k => {
-      const tag = st.querySelector('.bd-hs-' + k + ' .bd-hs-tag').getBoundingClientRect();
-      const path = svg.querySelector(`.bd-hs-line[data-k="${k}"]`), dot = svg.querySelector(`.bd-hs-dot[data-k="${k}"]`);
-      const gx = G.left - S.left, gy = G.top - S.top, gw = G.width, gh = G.height;
-      // 앵커는 글자 부분 바로 아래(글자와 떨어지게), 선은 글자 아래를 지나 글자 왼쪽 바깥에서 올라가 설명 제목으로 가요
-      const gap = 18, sx = gx + gw * (k === 'l' ? 0.3 : 0.8), sy = gy + gh + gap;
-      const ex = tag.right - S.left + 16, ey = tag.top - S.top + tag.height / 2;
-      const cx = Math.max(ex + 12, gx - 28), r = 6, f = n => n.toFixed(1);
-      path.setAttribute('d', `M${f(sx)} ${f(sy)} L${f(cx + r)} ${f(sy)} Q${f(cx)} ${f(sy)} ${f(cx)} ${f(sy - r)} L${f(cx)} ${f(ey + r)} Q${f(cx)} ${f(ey)} ${f(cx - r)} ${f(ey)} L${f(ex)} ${f(ey)}`);
-      dot.setAttribute('cx', sx.toFixed(1)); dot.setAttribute('cy', sy.toFixed(1));
-    });
-  }
   function set(k) {
-    if (k === on) return; on = k; layout();
+    if (k === on) return; on = k;
     st.dataset.on = k;
     hits.forEach(h => h.setAttribute('aria-expanded', String(h.dataset.k === k)));
   }
@@ -123,8 +105,4 @@
   st.addEventListener('mouseenter', () => clearTimeout(bye));
   document.addEventListener('click', e => { if (touch.matches && !st.contains(e.target)) set(''); });
   st.addEventListener('keydown', e => { if (e.key === 'Escape') { set(''); } });
-  addEventListener('resize', layout);
-  if (document.fonts) document.fonts.ready.then(layout);
-  layout(); setTimeout(layout, 400);
-  void SPLIT;
 })();
