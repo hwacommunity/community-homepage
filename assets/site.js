@@ -25,18 +25,16 @@ window.hwaSkel = function (el, n, cls) {
   var t = (window.hwaL || function (k) { return k; })('불러오는 중이에요', 'Loading');
   el.innerHTML = '<' + tag + ' class="sk-wrap mole-load m-' + (cls || 'sk-row') + '" role="status" aria-label="' + t + '">' +
     '<svg class="mole" viewBox="0 0 120 84" aria-hidden="true">' +
-      '<defs><clipPath id="mole-clip"><rect x="0" y="0" width="120" height="62"/></clipPath></defs>' +
-      '<ellipse class="mole-hole" cx="60" cy="62" rx="25" ry="5.5"/>' +
+      '<defs><clipPath id="mole-clip"><rect x="0" y="0" width="120" height="63"/></clipPath></defs>' +
       '<g clip-path="url(#mole-clip)"><g class="mole-body">' +
-        '<ellipse cx="60" cy="66" rx="21" ry="25" fill="#54514A"/>' +
-        '<ellipse cx="60" cy="58" rx="9.5" ry="7.5" fill="#EBDDD2"/>' +
-        '<ellipse class="mole-nose" cx="60" cy="53.2" rx="3.4" ry="2.8" fill="#D98C9A"/>' +
-        '<g class="mole-eyes" fill="#1E1D1B"><circle cx="51.5" cy="47" r="1.9"/><circle cx="68.5" cy="47" r="1.9"/></g>' +
-        '<g fill="#EBDDD2"><ellipse cx="43.5" cy="61" rx="6" ry="3.6"/><ellipse cx="76.5" cy="61" rx="6" ry="3.6"/></g>' +
+        '<path d="M40 92 V56 C40 43 49 35 60 35 C71 35 80 43 80 56 V92 Z"/>' +
+        '<ellipse cx="36" cy="60" rx="8" ry="4.6"/><ellipse cx="84" cy="60" rx="8" ry="4.6"/>' +
+        '<g class="mole-claw"><path d="M30 58.5v3M34 58v3.5M38 58.5v3M82 58.5v3M86 58v3.5M90 58.5v3"/></g>' +
+        '<g class="mole-eyes"><circle cx="52" cy="46" r="2.2"/><circle cx="68" cy="46" r="2.2"/></g>' +
+        '<ellipse class="mole-nose" cx="60" cy="53" rx="4.6" ry="3.4"/>' +
       '</g></g>' +
-      '<path class="mole-ground" d="M4 70 Q22 60 40 63 L80 63 Q98 60 116 70 Q116 78 108 78 L12 78 Q4 78 4 70 Z"/>' +
-      '<g class="mole-crumbs"><circle cx="38" cy="61" r="1.8"/><circle cx="84" cy="61" r="1.6"/><circle cx="45" cy="60" r="1.2"/><circle cx="77" cy="60" r="1.3"/></g>' +
-      '<g class="mole-sprout"><path d="M20 66 V56"/><path d="M20 59 C14 58 12 53 13 51 C18 51 20 55 20 59 Z"/><path d="M20 57 C26 56 28 51 27 49 C22 49 20 53 20 57 Z"/></g>' +
+      '<path class="mole-ground" d="M14 66 Q60 58 106 66 Q106 70 102 70 L18 70 Q14 70 14 66 Z"/>' +
+      '<g class="mole-crumbs"><circle cx="36" cy="62" r="2"/><circle cx="84" cy="62" r="1.8"/><circle cx="43" cy="60" r="1.3"/><circle cx="77" cy="60" r="1.4"/></g>' +
     '</svg><span class="mole-t">' + t + '</span></' + tag + '>';
 };
 /* 문의·신청 보내기 (관리자 페이지 접수함으로 가요) */
