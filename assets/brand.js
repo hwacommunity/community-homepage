@@ -98,7 +98,10 @@
       // 시작점: 禾는 왼쪽 삐침 끝 근처, 口는 아래 가로획 가운데
       const sx = k === 'l' ? gx + gw * 0.16 : gx + gw * 0.8, sy = k === 'l' ? gy + gh * 0.7 : gy + gh * 0.88;
       const ex = tag.right - S.left + 16, ey = tag.top - S.top + tag.height / 2;
-      path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${ey.toFixed(1)}, ${sx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+      // 세로로 올라가다 한 번 꺾여 가로로 가는 직각 지시선 (모서리만 살짝 둥글게)
+      const r = Math.min(6, Math.abs(sy - ey), Math.abs(sx - ex)), vy = Math.sign(sy - ey) || 1, hx = Math.sign(sx - ex) || 1;
+      const f = n => n.toFixed(1);
+      path.setAttribute('d', `M${f(sx)} ${f(sy)} L${f(sx)} ${f(ey + vy * r)} Q${f(sx)} ${f(ey)} ${f(sx - hx * r)} ${f(ey)} L${f(ex)} ${f(ey)}`);
       dot.setAttribute('cx', sx.toFixed(1)); dot.setAttribute('cy', sy.toFixed(1));
     });
   }
