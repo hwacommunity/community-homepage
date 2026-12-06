@@ -671,3 +671,20 @@ document.addEventListener('click', e => {
   };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 })();
+
+/* AI로 만든 이미지에는 모서리에 작은 'AI 생성 이미지' 표시를 붙여요.
+   사이트의 사진(cine·about·vision·acts 폴더)은 모두 AI로 만든 가상 장면이에요. */
+(function () {
+  var re = /assets\/(cine|about|vision|acts)\//;
+  var txt = (window.hwaL || function (k) { return k; })('AI 생성 이미지', 'AI-generated image');
+  document.querySelectorAll('img').forEach(function (img) {
+    if (!re.test(img.getAttribute('src') || '')) return;
+    var box = img.parentElement;
+    if (!box || box.querySelector(':scope > .ai-mark')) return;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    var m = document.createElement('span');
+    m.className = 'ai-mark';
+    m.textContent = txt;
+    box.appendChild(m);
+  });
+})();
