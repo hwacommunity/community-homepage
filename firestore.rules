@@ -79,17 +79,27 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
         allow delete: if signedIn() && request.auth.uid == uid;
       }
+      // 댓글: parent 가 비어 있으면 댓글, 다른 댓글 id 면 그 댓글의 답글 (답글의 답글은 없어요)
       match /opinions/{oid} {
+        function opPath(id) { return /databases/$(db)/documents/talk/$(pid)/opinions/$(id); }
+        function parentOk(p) { return p == '' || (p is string && exists(opPath(p)) && get(opPath(p)).data.get('parent', '') == ''); }
         allow read: if signedIn();
         allow create: if signedIn() && !suspended()
-          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'body', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'body', 'createdAt', 'parent', 'likes'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.nickname == myNick()
           && textOk(request.resource.data.body, 1, 1000)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+          && parentOk(request.resource.data.get('parent', ''))
+          && request.resource.data.get('likes', []) == [];
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
-        allow update: if isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
-          && request.resource.data.hidden is bool;
+        // 운영진: 가리기 / 회원: 댓글 좋아요는 자기 uid 하나만 넣거나 빼기
+        allow update: if (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+            && request.resource.data.hidden is bool)
+          || (signedIn() && !suspended() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+            && request.resource.data.likes is list
+            && request.resource.data.likes.toSet().difference(resource.data.get('likes', []).toSet()).hasOnly([request.auth.uid])
+            && resource.data.get('likes', []).toSet().difference(request.resource.data.likes.toSet()).hasOnly([request.auth.uid]));
       }
     }
 

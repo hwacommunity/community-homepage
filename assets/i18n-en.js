@@ -804,4 +804,7 @@ window.HWA_EN = {
 "자살예방상담전화 109": "Suicide Prevention Hotline 109",
 "에 언제든 전화할 수 있어요.": "at any time.",
 "좋아요": "Like",
+"정렬 기준": "Sort by",
+"인기 댓글순": "Top comments",
+"최신순": "Newest first",
 };

@@ -91,9 +91,13 @@ function demoBackend() {
       x.likes = liked ? x.likes.filter(u => u !== me.uid) : [...new Set([...x.likes, me.uid])]; write('hwa-demo-talk', t);
     },
     async listOpinions(pid) { need(); return ((read('hwa-demo-talk', {})[pid] || {}).ops || []).slice(); },
-    async addOpinion(pid, body) {
+    async addOpinion(pid, body, parent = '') {
       const me = need(); const t = read('hwa-demo-talk', {}); const x = t[pid] = t[pid] || { likes: [], ops: [] };
-      x.ops.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, body, createdAt: Date.now() }); write('hwa-demo-talk', t);
+      x.ops.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: Date.now() }); write('hwa-demo-talk', t);
+    },
+    async toggleOpinionLike(pid, oid, liked) {
+      const me = need(); const t = read('hwa-demo-talk', {}); const o = ((t[pid] || {}).ops || []).find(o => o.id === oid); if (!o) return;
+      const l = o.likes || []; o.likes = liked ? l.filter(u => u !== me.uid) : [...new Set([...l, me.uid])]; write('hwa-demo-talk', t);
     },
     async deleteOpinion(pid, oid) { need(); const t = read('hwa-demo-talk', {}); const x = t[pid]; if (!x) return; x.ops = x.ops.filter(o => o.id !== oid); write('hwa-demo-talk', t); },
     async hideOpinion(pid, oid, hidden) { const t = read('hwa-demo-talk', {}); const o = ((t[pid] || {}).ops || []).find(o => o.id === oid); if (o) o.hidden = !!hidden; write('hwa-demo-talk', t); },
@@ -292,9 +296,9 @@ async function firebaseBackend(config) {
       const s = await F.getDocs(F.query(F.collection(db, 'talk', pid, 'opinions'), F.orderBy('createdAt', 'asc'), F.limit(300)));
       return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
     },
-    async addOpinion(pid, body) {
+    async addOpinion(pid, body, parent = '') {
       const me = need(); const b = F.writeBatch(db);
-      b.set(F.doc(F.collection(db, 'talk', pid, 'opinions')), { uid: me.uid, nickname: me.nickname, body, createdAt: F.serverTimestamp() });
+      b.set(F.doc(F.collection(db, 'talk', pid, 'opinions')), { uid: me.uid, nickname: me.nickname, body, parent, likes: [], createdAt: F.serverTimestamp() });
       b.set(F.doc(db, 'talk', pid), { comments: F.increment(1) }, { merge: true });
       await b.commit();
     },
@@ -303,6 +307,10 @@ async function firebaseBackend(config) {
       b.delete(F.doc(db, 'talk', pid, 'opinions', oid));
       b.set(F.doc(db, 'talk', pid), { comments: F.increment(-1) }, { merge: true });
       await b.commit();
+    },
+    async toggleOpinionLike(pid, oid, liked) {
+      const me = need();
+      await F.updateDoc(F.doc(db, 'talk', pid, 'opinions', oid), { likes: liked ? F.arrayRemove(me.uid) : F.arrayUnion(me.uid) });
     },
     async hideOpinion(pid, oid, hidden) { await F.updateDoc(F.doc(db, 'talk', pid, 'opinions', oid), { hidden: !!hidden }); },
     async submitInquiry(data) {

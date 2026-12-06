@@ -253,7 +253,7 @@
        좋아요·의견 수는 누구나 보고, 의견 내용은 회원만 보고 남길 수 있어요 (당사자 이야기라 회원 사이에서만 나눠요) */
     const T = dlg && {
       title: dlg.querySelector('.pt-title'), meta: dlg.querySelector('.pt-meta'), like: dlg.querySelector('.pt-like'),
-      n: dlg.querySelector('.pt-n'), write: dlg.querySelector('.pt-write'), list: dlg.querySelector('.pt-list'),
+      n: dlg.querySelector('.pt-n'), write: dlg.querySelector('.pt-write'), list: dlg.querySelector('.pt-list'), sort: dlg.querySelector('.yc-sort'),
     };
     let tid = '', me = null, my = { grade: 'sprout', suspended: false }, admin = false, ops = [];
     const ago = ms => {
@@ -272,26 +272,79 @@
       T.title.textContent = x.title || '';
       T.meta.textContent = [TYPES[x.type], x.source, String(x.date || '').replace(/-/g, '.'), L(`조회 ${views['press_' + tid] || 0}`, `${views['press_' + tid] || 0} views`)].filter(Boolean).join(' · ');
       T.like.querySelector('b').textContent = t.likes || 0;
-      T.n.textContent = t.comments || '';
+      T.n.textContent = t.comments ? L(`${t.comments}개`, String(t.comments)) : '';
     }
     function setLiked(on) { T.like.classList.toggle('on', on); T.like.setAttribute('aria-pressed', String(on)); }
+    /* 유튜브와 비슷한 댓글: 동그란 프로필, 이름·시간, 긴 글 접기, 좋아요·답글, ⋮ 메뉴, 답글 펼치기, 인기순/최신순 */
+    let sort = 'top', openReplies = new Set(), replyTo = '';
+    const AV = ['#5C792A', '#7B6CF0', '#E8804F', '#3D7FF2', '#1FA493', '#C0587E', '#B08A2E'];
+    const avColor = uid => { let h = 0; for (const c of String(uid)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; };
+    const avatar = (uid, nick, sm) => `<span class="yc-av${sm ? ' sm' : ''}" style="--c:${avColor(uid)}" aria-hidden="true">${esc(String(nick || '?').trim().charAt(0) || '?')}</span>`;
+    const THUMB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5v9H4.2a.7.7 0 0 1-.7-.7v-7.6c0-.4.3-.7.7-.7zm0 0 3.6-6.4c.3-.5.9-.8 1.5-.6 1 .3 1.6 1.3 1.4 2.3l-.6 3.2h5.1c1.3 0 2.2 1.2 1.9 2.4l-1.6 6.2c-.2.9-1 1.5-1.9 1.5H7.5"/></svg>';
+    const DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>';
+    const CARET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>';
+    const nLikes = o => (o.likes || []).length;
+    function box(parent, at) {
+      return `<form class="yc-box${parent ? ' is-reply' : ''}" data-parent="${esc(parent)}">
+        ${avatar(me.uid, me.nickname, !!parent)}
+        <div class="yc-box-m">
+          <label class="sr-only" for="yc-in-${esc(parent || 'top')}">${parent ? L('답글', 'Reply') : L('댓글', 'Comment')}</label>
+          <textarea id="yc-in-${esc(parent || 'top')}" rows="1" maxlength="1000" placeholder="${parent ? L('답글 추가…', 'Add a reply…') : L('댓글 추가…', 'Add a comment…')}">${at ? esc('@' + at + ' ') : ''}</textarea>
+          <div class="yc-box-bar"${parent ? '' : ' hidden'}><span class="yc-len"></span><button type="button" data-act="cancel">${L('취소', 'Cancel')}</button><button type="submit" class="yc-send"${at ? '' : ' disabled'}>${parent ? L('답글', 'Reply') : L('댓글', 'Comment')}</button></div>
+        </div></form>`;
+    }
+    function item(o, isReply) {
+      const mine = o.uid === me.uid, hid = o.hidden && !staff(), liked = (o.likes || []).includes(me.uid), n = nLikes(o);
+      const long = !hid && (o.body.length > 220 || (o.body.match(/\n/g) || []).length > 3);
+      const menu = [
+        staff() ? `<button type="button" role="menuitem" data-act="hide">${o.hidden ? L('다시 보이기', 'Unhide') : L('가리기', 'Hide')}</button>` : '',
+        !mine && !my.suspended ? `<button type="button" role="menuitem" data-act="report">${L('신고', 'Report')}</button>` : '',
+        mine || admin ? `<button type="button" role="menuitem" data-act="del">${L('삭제', 'Delete')}</button>` : '',
+      ].join('');
+      return `<div class="yc-c${o.hidden ? ' is-hidden' : ''}" data-oid="${esc(o.id)}" data-uid="${esc(o.uid)}">
+        ${avatar(o.uid, o.nickname, isReply)}
+        <div class="yc-m">
+          <div class="yc-h"><strong${mine ? ' class="is-me"' : ''}>${esc(o.nickname)}</strong><span>${ago(o.createdAt)}</span></div>
+          ${hid ? `<p class="yc-hidden">${L('운영진이 가린 댓글이에요.', 'Hidden by moderators.')}</p>`
+            : `${o.hidden ? `<p class="yc-hidden">${L('가려진 댓글 · 운영진에게만 보여요', 'Hidden · visible to moderators only')}</p>` : ''}<p class="yc-b${long ? ' clamp' : ''}">${esc(o.body)}</p>${long ? `<button type="button" class="yc-more" data-act="more">${L('자세히 보기', 'Read more')}</button>` : ''}`}
+          <div class="yc-a">
+            <button type="button" class="yc-like${liked ? ' on' : ''}" data-act="like" aria-pressed="${liked}" aria-label="${L('좋아요', 'Like')}">${THUMB}</button><span class="yc-ln">${n || ''}</span>
+            ${my.suspended ? '' : `<button type="button" class="yc-rep" data-act="reply">${L('답글', 'Reply')}</button>`}
+          </div>
+          <div class="yc-rbox"></div>
+        </div>
+        ${menu ? `<div class="yc-menu"><button type="button" class="yc-dots" data-act="menu" aria-haspopup="true" aria-expanded="false" aria-label="${L('더보기', 'More')}">${DOTS}</button><div class="yc-pop" role="menu" hidden>${menu}</div></div>` : ''}
+      </div>`;
+    }
     function drawOps() {
       if (!me) {
-        T.write.innerHTML = `<p class="pt-login">${L('댓글은 회원끼리만 보고 나눠요.', 'Comments are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 댓글 보기', 'Log in to see comments')}</button></p>`;
+        T.write.innerHTML = `<p class="pt-login"><span class="yc-av" aria-hidden="true"></span><span>${L('댓글은 회원끼리만 보고 나눠요.', 'Comments are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 댓글 보기', 'Log in to see comments')}</button></span></p>`;
         T.list.innerHTML = '';
+        T.sort.hidden = true;
         return;
       }
-      T.write.innerHTML = my.suspended
-        ? `<p class="pt-login">${L('활동이 정지된 계정이라 댓글을 남길 수 없어요.', 'This account is suspended.')}</p>`
-        : `<form class="pt-form"><label class="sr-only" for="pt-body">${L('댓글', 'Comment')}</label>
-            <textarea id="pt-body" maxlength="1000" rows="3" placeholder="${L('영상을 보며 든 생각이나 내 경험을 편하게 적어 주세요', 'Share what you thought or felt')}"></textarea>
-            <div class="pt-form-bar"><span class="pt-len">0 / 1000</span><button type="submit" disabled>${L('남기기', 'Post')}</button></div></form>`;
-      T.list.innerHTML = ops.length ? ops.map(o => {
-        const mine = o.uid === me.uid, hid = o.hidden && !staff();
-        return `<li data-oid="${esc(o.id)}" data-uid="${esc(o.uid)}"${o.hidden ? ' class="is-hidden"' : ''}>
-          <div class="pt-who"><strong>${esc(o.nickname)}</strong>${mine ? `<em>${L('나', 'me')}</em>` : ''}<span>${ago(o.createdAt)}</span>
-            <span class="pt-tools">${staff() ? `<button type="button" data-act="hide">${o.hidden ? L('다시 보이기', 'Unhide') : L('가리기', 'Hide')}</button>` : ''}${!mine && !my.suspended ? `<button type="button" data-act="report">${L('신고', 'Report')}</button>` : ''}${mine || admin ? `<button type="button" data-act="del">${L('삭제', 'Delete')}</button>` : ''}</span></div>
-          ${hid ? `<p class="pt-hidden">${L('운영진이 가린 댓글이에요.', 'Hidden by moderators.')}</p>` : `${o.hidden ? `<p class="pt-hidden">${L('가려진 댓글 · 운영진에게만 보여요', 'Hidden · visible to moderators only')}</p>` : ''}<p>${esc(o.body)}</p>`}
+      T.sort.hidden = !ops.length;
+      T.sort.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.sort === sort)));
+      // 다시 그려도 쓰고 있던 댓글은 그대로 둬요
+      const prev = T.write.querySelector('#yc-in-top'), draft = prev ? prev.value : '';
+      T.write.innerHTML = my.suspended ? `<p class="pt-login">${L('활동이 정지된 계정이라 댓글을 남길 수 없어요.', 'This account is suspended.')}</p>` : box('');
+      const ta = T.write.querySelector('#yc-in-top');
+      if (ta && draft) { ta.value = draft; T.write.querySelector('.yc-box-bar').hidden = false; T.write.querySelector('.yc-send').disabled = !draft.trim(); requestAnimationFrame(() => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; }); }
+      const byId = new Map(ops.map(o => [o.id, o]));
+      const tops = ops.filter(o => !o.parent), kids = {};
+      ops.filter(o => o.parent).forEach(o => {
+        (kids[o.parent] = kids[o.parent] || []).push(o);
+        // 원댓글이 지워진 답글은 '삭제된 댓글' 아래에 모아 둬요
+        if (!byId.has(o.parent)) { byId.set(o.parent, { id: o.parent, gone: true, createdAt: o.createdAt, likes: [] }); tops.push(byId.get(o.parent)); }
+      });
+      const score = o => nLikes(o) * 3 + (kids[o.id] || []).length * 2;
+      tops.sort(sort === 'top' ? (a, b) => score(b) - score(a) || b.createdAt - a.createdAt : (a, b) => b.createdAt - a.createdAt);
+      T.list.innerHTML = tops.length ? tops.map(o => {
+        const rs = (kids[o.id] || []).sort((a, b) => a.createdAt - b.createdAt), open = openReplies.has(o.id);
+        return `<li class="yc-t" data-top="${esc(o.id)}">
+          ${o.gone ? `<div class="yc-c is-gone"><span class="yc-av" aria-hidden="true"></span><div class="yc-m"><p class="yc-hidden">${L('삭제된 댓글이에요.', 'This comment was deleted.')}</p></div></div>` : item(o, false)}
+          ${rs.length ? `<div class="yc-rs"><button type="button" class="yc-tog${open ? ' on' : ''}" data-act="toggle" aria-expanded="${open}">${CARET}${L(`답글 ${rs.length}개`, `${rs.length} ${rs.length > 1 ? 'replies' : 'reply'}`)}</button>
+            <div class="yc-rlist"${open ? '' : ' hidden'}>${rs.map(r => item(r, true)).join('')}</div></div>` : ''}
         </li>`;
       }).join('') : `<li class="pt-empty">${L('아직 댓글이 없어요. 첫 생각을 들려주세요.', 'No comments yet. Be the first to share.')}</li>`;
     }
@@ -310,7 +363,7 @@
     }
     async function openTalk(id) {
       if (!T) return;
-      tid = id || ''; ops = []; setLiked(false);
+      tid = id || ''; ops = []; setLiked(false); openReplies = new Set(); sort = 'top';
       dlg.querySelector('.pt').hidden = !tid;
       if (!tid) return;
       head(); drawOps();
@@ -383,36 +436,90 @@
         catch (e) { console.warn(e); t.likes = Math.max(0, t.likes + (on ? 1 : -1)); setLiked(on); head(); restat(tid); toast(h.message ? h.message(e)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
         finally { T.like.disabled = false; }
       });
-      T.write.addEventListener('input', e => {
-        if (e.target.id !== 'pt-body') return;
-        T.write.querySelector('.pt-len').textContent = `${e.target.value.length} / 1000`;
-        T.write.querySelector('button[type=submit]').disabled = !e.target.value.trim();
+      const grow = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+      const sec = dlg.querySelector('.pt-ops');
+      const closeMenus = except => sec.querySelectorAll('.yc-pop:not([hidden])').forEach(p => { if (p !== except) { p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
+      sec.addEventListener('focusin', e => {
+        const f = e.target.closest('.yc-box'); if (!f || e.target.tagName !== 'TEXTAREA') return;
+        f.querySelector('.yc-box-bar').hidden = false;
       });
-      T.write.addEventListener('click', e => {
-        if (e.target.closest('[data-act="login"]')) { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); }
+      sec.addEventListener('input', e => {
+        const f = e.target.closest('.yc-box'); if (!f) return;
+        grow(e.target);
+        const v = e.target.value; f.querySelector('.yc-send').disabled = !v.trim();
+        f.querySelector('.yc-len').textContent = v.length > 800 ? `${v.length} / 1000` : '';
       });
-      T.write.addEventListener('submit', async e => {
+      sec.addEventListener('keydown', e => {
+        const f = e.target.closest('.yc-box'); if (!f) return;
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); f.requestSubmit(); }
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(f); }
+      });
+      function cancel(f) {
+        if (f.dataset.parent) { f.remove(); replyTo = ''; return; }
+        const ta = f.querySelector('textarea'); ta.value = ''; grow(ta); ta.blur();
+        f.querySelector('.yc-box-bar').hidden = true; f.querySelector('.yc-send').disabled = true;
+      }
+      sec.addEventListener('submit', async e => {
+        const f = e.target.closest('.yc-box'); if (!f) return;
         e.preventDefault();
-        const ta = T.write.querySelector('textarea'), btn = T.write.querySelector('button[type=submit]'), body = ta.value.trim();
+        const ta = f.querySelector('textarea'), btn = f.querySelector('.yc-send'), body = ta.value.trim(), parent = f.dataset.parent || '';
         if (!body) return;
-        btn.disabled = true; btn.textContent = L('남기는 중…', 'Posting…');
+        btn.disabled = true;
         try {
-          await H().addOpinion(tid, body.slice(0, 1000));
-          ta.value = '';
+          await H().addOpinion(tid, body.slice(0, 1000), parent);
+          if (!parent) ta.value = '';
+          if (parent) openReplies.add(parent); else sort = 'new';
+          replyTo = '';
           await loadOps();
-          T.list.lastElementChild && T.list.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        } catch (err) { console.warn(err); toast(H().message ? H().message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); btn.disabled = false; btn.textContent = L('남기기', 'Post'); }
+          const el = parent ? T.list.querySelector(`[data-top="${CSS.escape(parent)}"] .yc-rlist > .yc-c:last-child`) : T.list.querySelector('.yc-t');
+          el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (err) { console.warn(err); toast(H().message ? H().message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); btn.disabled = false; }
       });
-      T.list.addEventListener('click', async e => {
-        const b = e.target.closest('[data-act]'); if (!b) return;
-        const li = b.closest('[data-oid]'), oid = li.dataset.oid, o = ops.find(x => x.id === oid), act = b.dataset.act, h = H();
+      document.addEventListener('click', e => { if (dlg.open && !e.target.closest('.yc-menu, .yc-sort')) { closeMenus(); T.sort.querySelector('.yc-pop').hidden = true; } });
+      T.sort.addEventListener('click', e => {
+        const pop = T.sort.querySelector('.yc-pop'), b = e.target.closest('[data-sort]');
+        if (b) { sort = b.dataset.sort; pop.hidden = true; drawOps(); return; }
+        if (e.target.closest('.yc-sort-b')) { closeMenus(); pop.hidden = !pop.hidden; T.sort.querySelector('.yc-sort-b').setAttribute('aria-expanded', String(!pop.hidden)); }
+      });
+      sec.addEventListener('click', async e => {
+        const b = e.target.closest('[data-act]'); if (!b || !sec.contains(b)) return;
+        const act = b.dataset.act, h = H();
+        if (act === 'login') { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
+        if (act === 'cancel') { cancel(b.closest('.yc-box')); return; }
+        if (act === 'toggle') {
+          const top = b.closest('[data-top]').dataset.top, open = !openReplies.has(top);
+          open ? openReplies.add(top) : openReplies.delete(top);
+          b.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); b.nextElementSibling.hidden = !open;
+          return;
+        }
+        const c = b.closest('[data-oid]'); if (!c) return;
+        const oid = c.dataset.oid, o = ops.find(x => x.id === oid);
+        if (act === 'more') { const p = c.querySelector('.yc-b'); const on = p.classList.toggle('clamp'); b.textContent = on ? L('자세히 보기', 'Read more') : L('간략히', 'Show less'); return; }
+        if (act === 'menu') { const pop = b.nextElementSibling; closeMenus(pop); T.sort.querySelector('.yc-pop').hidden = true; pop.hidden = !pop.hidden; b.setAttribute('aria-expanded', String(!pop.hidden)); return; }
+        if (!o) return;
+        closeMenus();
         try {
-          if (act === 'del') {
+          if (act === 'like') {
+            if (my.suspended) return;
+            const on = (o.likes || []).includes(me.uid);
+            o.likes = on ? o.likes.filter(u => u !== me.uid) : [...(o.likes || []), me.uid];
+            b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); b.nextElementSibling.textContent = nLikes(o) || '';
+            try { await h.toggleOpinionLike(tid, oid, on); }
+            catch (err) { o.likes = on ? [...o.likes, me.uid] : o.likes.filter(u => u !== me.uid); drawOps(); throw err; }
+          } else if (act === 'reply') {
+            // 답글은 한 단계만: 답글에 답하면 원댓글 아래에 '@이름'을 붙여 달아요
+            const top = c.closest('[data-top]').dataset.top, at = o.parent ? o.nickname : '';
+            sec.querySelectorAll('.yc-box.is-reply').forEach(f => f.remove());
+            const slot = c.querySelector('.yc-rbox');
+            slot.innerHTML = box(top, at);
+            replyTo = top;
+            const ta = slot.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+          } else if (act === 'del') {
             if (!confirm(L('이 댓글을 삭제할까요?', 'Delete this comment?'))) return;
             await h.deleteOpinion(tid, oid); toast(L('댓글을 삭제했어요.', 'Deleted.')); await loadOps();
-          } else if (act === 'hide' && o) {
+          } else if (act === 'hide') {
             await h.hideOpinion(tid, oid, !o.hidden); o.hidden = !o.hidden; drawOps();
-          } else if (act === 'report' && o) {
+          } else if (act === 'report') {
             askReport(o);
           }
         } catch (err) { console.warn(err); toast(h.message ? h.message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
