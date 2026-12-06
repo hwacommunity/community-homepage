@@ -77,3 +77,48 @@
     btn.addEventListener('click', e => e.preventDefault());
   });
 })();
+
+/* 和 장면: 禾(왼쪽)·口(오른쪽)에 마우스를 올리거나 누르면 그 부분에서 선이 뻗어 나가 뜻이 나타나요 */
+(function () {
+  const st = document.querySelector('.bd-hs'); if (!st) return;
+  const glyph = st.querySelector('.bd-hs-glyph'), svg = st.querySelector('.bd-hs-lines');
+  const hits = [...st.querySelectorAll('.bd-hs-hit')];
+  const SPLIT = 152 / 256;                                  // 로고 이미지에서 禾와 口 사이 빈틈
+  const touch = matchMedia('(hover: none), (pointer: coarse)');
+  let on = '';
+
+  // 글자 부분 → 설명 상자까지 곡선 위치를 계산해요
+  function layout() {
+    const S = st.getBoundingClientRect(), G = glyph.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
+    ['l', 'r'].forEach(k => {
+      const call = st.querySelector('.bd-hs-' + k).getBoundingClientRect();
+      const path = svg.querySelector(`.bd-hs-line[data-k="${k}"]`), dot = svg.querySelector(`.bd-hs-dot[data-k="${k}"]`);
+      const gx = G.left - S.left, gy = G.top - S.top, gw = G.width, gh = G.height;
+      // 시작점: 禾는 왼쪽 삐침 끝 근처, 口는 오른쪽 세로획 가운데
+      const sx = k === 'l' ? gx + gw * 0.16 : gx + gw * 0.93, sy = k === 'l' ? gy + gh * 0.7 : gy + gh * 0.42;
+      const ex = k === 'l' ? call.right - S.left + 18 : call.left - S.left - 18, ey = call.top - S.top + 22;
+      const mx = (sx + ex) / 2;
+      path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${mx.toFixed(1)} ${sy.toFixed(1)}, ${mx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+      dot.setAttribute('cx', sx.toFixed(1)); dot.setAttribute('cy', sy.toFixed(1));
+    });
+  }
+  function set(k) {
+    if (k === on) return; on = k;
+    st.dataset.on = k;
+    hits.forEach(h => h.setAttribute('aria-expanded', String(h.dataset.k === k)));
+  }
+  hits.forEach(h => {
+    h.addEventListener('mouseenter', () => { if (!touch.matches) set(h.dataset.k); });
+    h.addEventListener('focus', () => { if (h.matches(':focus-visible')) set(h.dataset.k); });
+    h.addEventListener('click', () => set(on === h.dataset.k && touch.matches ? '' : h.dataset.k));
+  });
+  // 글자와 설명 상자 밖으로 마우스가 나가면 닫혀요 (설명 상자 안의 링크는 누를 수 있게 열어 둬요)
+  st.addEventListener('mouseleave', () => { if (!touch.matches) set(''); });
+  document.addEventListener('click', e => { if (touch.matches && !st.contains(e.target)) set(''); });
+  st.addEventListener('keydown', e => { if (e.key === 'Escape') { set(''); } });
+  addEventListener('resize', layout);
+  if (document.fonts) document.fonts.ready.then(layout);
+  layout(); setTimeout(layout, 400);
+  void SPLIT;
+})();
