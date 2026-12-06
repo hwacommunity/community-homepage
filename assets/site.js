@@ -1,3 +1,16 @@
+/* 소셜 채널 주소: 주소를 넣으면 푸터에 그 버튼이 나타나요 (비워 두면 숨겨요) */
+var HWA_SNS = {
+  youtube: '',   // 예: https://www.youtube.com/@채널이름
+  band: '',      // 예: https://band.us/band/밴드번호
+  discord: ''    // 예: https://discord.gg/초대코드
+};
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.ft-social [data-sns]').forEach(function (li) {
+    var url = HWA_SNS[li.getAttribute('data-sns')];
+    if (url) { li.querySelector('a').href = url; li.hidden = false; }
+  });
+});
+
 /* 화커뮤니티 — shared page script */
 document.addEventListener('DOMContentLoaded', function () {
   const ADMIN_CODE = 'hwa2026';
