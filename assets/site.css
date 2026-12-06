@@ -2731,3 +2731,8 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .hc-row .hc-dot::before { background: linear-gradient(168deg, var(--c, #5C792A) 0%, color-mix(in srgb, var(--c, #5C792A) 72%, #fff) 26%, color-mix(in srgb, var(--c, #5C792A) 45%, #fff) 48%, color-mix(in srgb, var(--c, #5C792A) 18%, #fff) 68%, #FFFFFF 88%); }
 /* 흰색은 아래쪽 끝에만 살짝 */
 .hc-row .hc-dot::before { background: linear-gradient(168deg, var(--c, #6A9A2C) 0%, color-mix(in srgb, var(--c, #6A9A2C) 88%, #fff) 30%, color-mix(in srgb, var(--c, #6A9A2C) 62%, #fff) 58%, color-mix(in srgb, var(--c, #6A9A2C) 30%, #fff) 82%, color-mix(in srgb, var(--c, #6A9A2C) 12%, #fff) 100%); }
+
+/* 공지사항: 탭 줄 오른쪽 검색 (보도·영상과 같은 모양) */
+.notice-bar { margin: 1.6rem 0 .4rem; }
+.notice-bar #notice-tabs { margin: 0; }
+.notice-bar + .notice-list { border-top: none; }

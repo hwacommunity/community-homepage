@@ -84,14 +84,19 @@ document.addEventListener('DOMContentLoaded', function () {
   const NOTICE_TABS = ['전체', '안내', 'NEW', '이벤트'];
   const NOTICE_HASH = { '안내': 'info', 'NEW': 'new', '이벤트': 'event' };
   let noticeTab = Object.keys(NOTICE_HASH).find(k => '#' + NOTICE_HASH[k] === location.hash) || '전체';
-  const shownNotices = () => noticeData.filter(n => noticeTab === '전체' || n.badge === noticeTab);
+  /* 검색: 제목·내용에서 찾아요 (띄어쓰기로 여러 낱말을 모두 포함) */
+  let noticeQ = '';
+  const nNorm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const qMatch = n => { const w = nNorm(noticeQ).split(' ').filter(Boolean); if (!w.length) return true; const h = nNorm(n.title + ' ' + n.body); return w.every(x => h.includes(x)); };
+  const shownNotices = () => noticeData.filter(n => (noticeTab === '전체' || n.badge === noticeTab) && qMatch(n));
   let noticeLoaded = false;
   function renderNoticeTabs() {
     const tabs = document.getElementById('notice-tabs'); if (!tabs) return;
     const T = window.hwaT || (x => x);
-    tabs.hidden = noticeLoaded && !noticeData.length;
+    const bar = document.getElementById('notice-bar');
+    (bar || tabs).hidden = noticeLoaded && !noticeData.length;
     tabs.innerHTML = NOTICE_TABS.map(k => {
-      const c = k === '전체' ? noticeData.length : noticeData.filter(n => n.badge === k).length;
+      const c = noticeData.filter(n => (k === '전체' || n.badge === k) && qMatch(n)).length;
       return `<button type="button" role="tab" class="mz-tab${k === noticeTab ? ' on' : ''}" aria-selected="${k === noticeTab}" data-k="${k}">${T(k)}${noticeLoaded ? `<span>${c}</span>` : ''}</button>`;
     }).join('');
   }
@@ -104,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (more) { more.style.display = rows.length > 5 ? '' : 'none'; more.textContent = '더보기 ↓'; }
     noticeExpanded = false;
     if (!noticeData.length) { list.innerHTML = '<p class="notice-empty">아직 올라온 공지가 없어요.</p>'; return; }
-    if (!rows.length) { list.innerHTML = '<p class="notice-empty">이 분류에는 아직 공지가 없어요.</p>'; return; }
+    if (!rows.length) { list.innerHTML = noticeQ.trim() ? `<p class="notice-empty">‘${String(noticeQ).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}’에 맞는 공지가 없어요.</p>` : '<p class="notice-empty">이 분류에는 아직 공지가 없어요.</p>'; return; }
     const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     rows.forEach((n, i) => {
       const el = document.createElement('div');
@@ -125,6 +130,11 @@ document.addEventListener('DOMContentLoaded', function () {
     noticeLoaded = true;
     renderNoticeList();
   });
+  if (hasNotice && $('notice-q')) {
+    const qi = $('notice-q'); let qt;
+    if (window.hwaL) qi.placeholder = window.hwaL('제목·내용 검색', 'Search notices');
+    qi.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { noticeQ = qi.value; if (noticeLoaded) renderNoticeList(); }, 160); });
+  }
   if (hasNotice) {
     renderNoticeTabs();
     window.hwaSkel(document.getElementById('notice-list'), 5, 'sk-row');
@@ -135,6 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const BC = { 'NEW': 'badge-new', '이벤트': 'badge-event' };
     noticeData = r.filter(n => n.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
       .map(n => ({ badge: n.badge || '안내', bc: BC[n.badge] || 'badge-info', title: n.title, date: String(n.date || '').replace(/-/g, '.'), body: n.body || '' }));
+    noticeLoaded = true;
     renderNoticeList();
   });
 
