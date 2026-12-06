@@ -2608,3 +2608,6 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .hw-call-art > .hc-cal { top: 60%; }
   .hw-call-art > .hc-list, .hw-call-art > .hc-chat, .hw-call-art > .hc-cal { -webkit-mask: linear-gradient(180deg, transparent 0, #000 22%, #000 85%, transparent); mask: linear-gradient(180deg, transparent 0, #000 22%, #000 85%, transparent); }
 }
+/* 한 줄에 5부: 겹침을 줄여 여유 있게 */
+@media (min-width: 721px) { .ns-row { --w: 34%; --ov: 17.5%; } }
+@media (min-width: 1100px) { .ns-view { --gut: 4.5rem; } }

@@ -88,7 +88,7 @@
     const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     function stand(mine, soon) {
       if (!mine.length && q) return `<p class="ns-none">‘${esc(q)}’에 맞는 기사가 없어요.</p>`;
-      const per = mobile() ? 3 : 6;
+      const per = mobile() ? 3 : 5;
       const old = mine.slice().reverse();           // 왼쪽이 오래된 기사, 오른쪽이 새 기사
       const papers = old.length ? old.map(paper) : [0, 1, 2, 3, 4, 5].slice(0, per).map(i => blank(i, soon));
       const max = Math.max(0, papers.length - per);
