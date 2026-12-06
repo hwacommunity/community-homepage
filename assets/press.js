@@ -16,12 +16,14 @@
   const OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
   document.addEventListener('DOMContentLoaded', async () => {
-    const tabs = document.getElementById('pr-tabs'), list = document.getElementById('pr-secs'), dlg = document.getElementById('pr-player');
+    const tabs = document.getElementById('pr-tabs'), list = document.getElementById('pr-secs'), dlg = document.getElementById('pr-watch');
     if (!tabs || !list) return;
     let cur = ['article', 'video', 'docu'].find(k => location.hash === '#' + k) || 'article';
     /* 불러오는 동안에도 탭은 먼저 보여요 (개수는 불러온 뒤에 채워요) */
     const preTabs = () => { tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}</button>`).join(''); };
     preTabs();
+    // 영상 주소(?v=)로 들어오면 처음부터 보는 화면 자리를 잡아 둬요
+    if (dlg && new URLSearchParams(location.search).get('v')) { document.body.classList.add('is-watch'); document.getElementById('press').hidden = true; dlg.hidden = false; }
     if (cur !== 'article') { const sp = document.querySelector('.pr-info span'); if (sp) { sp.removeAttribute('data-en'); sp.textContent = (window.hwaL || (k => k))('각 자료의 저작권은 해당 언론사와 방송사에 있어요.', 'Copyright of each item belongs to its news outlet or broadcaster.'); } }
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); const sp = document.querySelector('.pr-info span'); if (sp) { sp.removeAttribute('data-en'); sp.textContent = (window.hwaL || (k => k))(cur === 'article' ? '각 자료의 저작권은 해당 언론사와 방송사에 있어요. 원문은 해당 사이트에서 볼 수 있어요.' : '각 자료의 저작권은 해당 언론사와 방송사에 있어요.', cur === 'article' ? 'Copyright of each item belongs to its news outlet or broadcaster. You can read the original on their site.' : 'Copyright of each item belongs to its news outlet or broadcaster.'); } };
     /* 뉴스 기사 탭은 불러오는 동안에도 다 불러온 뒤와 같은 높이의 빈 가판대 자리를 잡아 둬요.
@@ -79,7 +81,8 @@
       const date = esc(String(x.date || '').replace(/-/g, '.'));
       const thumb = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="pr-type">${esc(x.source || TYPES[x.type])}</span><span class="pr-ttl">${esc(x.title)}</span>`;
       const badge = vid ? `<span class="pr-play">${PLAY}</span>` : '';
-      const attrs = (yt ? `href="${esc(x.url)}" data-yt="${yt}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`) + ` data-id="${esc(x.id || '')}"`;
+      const watchable = yt && x.id;
+      const attrs = (watchable ? `href="press.html?v=${encodeURIComponent(x.id)}" data-watch="${esc(x.id)}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`) + ` data-id="${esc(x.id || '')}"`;
       return `<li><a class="pr-card pr-${x.type}" ${attrs}>
         <span class="pr-thumb${img ? ' has-img' : ''}">${thumb}${badge}</span>
         <span class="pr-body">
@@ -87,7 +90,7 @@
           <h3>${esc(x.title)}</h3>
           ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
           ${vid && x.id ? `<span class="pr-stats" data-sid="${esc(x.id)}">${stats(x.id)}</span>` : ''}
-          <span class="pr-go">${yt ? '여기서 바로 보기' : '원문 보기'}${yt ? '' : OUT}</span>
+          <span class="pr-go">${watchable ? '보러 가기' : '원문 보기'}${watchable ? '' : OUT}</span>
         </span></a></li>`;
     }
 
@@ -229,24 +232,85 @@
 
     // 원문(또는 영상)을 열면 조회수를 1 올려요. 같은 자료는 이 창을 닫기 전까지 한 번만 세요
     function count(e) {
-      const a = e.target.closest('a[data-id]'); if (!a || !a.dataset.id) return;
+      const a = e.target.closest('a[data-id]'); if (!a || !a.dataset.id || a.dataset.watch) return;
       const key = 'press_' + a.dataset.id;
       try { if (sessionStorage.getItem('hwa-v-' + key)) return; sessionStorage.setItem('hwa-v-' + key, '1'); } catch (_) {}
       window.hwaBumpView && window.hwaBumpView(key);
       views[key] = (views[key] || 0) + 1;
-      if (a.dataset.yt) restat(a.dataset.id);
+    }
+    function countId(id) {
+      const key = 'press_' + id;
+      try { if (sessionStorage.getItem('hwa-v-' + key)) return; sessionStorage.setItem('hwa-v-' + key, '1'); } catch (_) {}
+      window.hwaBumpView && window.hwaBumpView(key);
+      views[key] = (views[key] || 0) + 1;
     }
     list.addEventListener('click', count, true);
     if (topBox) topBox.addEventListener('click', count, true);
-    // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
-    list.addEventListener('click', e => {
-      const a = e.target.closest('a[data-yt]'); if (!a || !dlg || !dlg.showModal) return;
-      e.preventDefault();
-      dlg.querySelector('.pr-frame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0" title="${esc(a.querySelector('h3').textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-      dlg.querySelector('.pr-orig').href = a.href;
-      openTalk(a.dataset.id);
-      dlg.showModal();
-      dlg.scrollTop = 0;
+    /* 영상·다큐는 따로 보는 화면(press.html?v=id)에서 봐요. 영상, 좋아요, 댓글, 다른 영상 목록이 함께 있어요.
+       페이지를 새로 불러오지 않고 주소만 바꿔서, 뒤로 가기·링크 공유가 자연스러워요 */
+    const sideList = dlg && dlg.querySelector('.pw-list');
+    const thumbOf = x => safeUrl(x.image) || (ytId(x.url) ? `https://i.ytimg.com/vi/${ytId(x.url)}/mqdefault.jpg` : '');
+    function side(cur) {
+      const others = all.filter(x => x.type !== 'article' && x.id && x.id !== cur.id && ytId(x.url));
+      // 같은 분류를 먼저, 그다음 최신순
+      others.sort((a, b) => (b.type === cur.type) - (a.type === cur.type) || String(b.date).localeCompare(String(a.date)));
+      dlg.querySelector('.pw-side').hidden = !others.length;
+      sideList.innerHTML = others.slice(0, 12).map(x => `<li><a href="press.html?v=${encodeURIComponent(x.id)}" data-watch="${esc(x.id)}">
+        <span class="pw-th">${thumbOf(x) ? `<img src="${esc(thumbOf(x))}" alt="" loading="lazy">` : ''}</span>
+        <span class="pw-tb"><span class="pw-tt">${esc(x.title)}</span><span class="pw-tm">${esc([x.source, TYPES[x.type]].filter(Boolean).join(' · '))}</span>
+        <span class="pw-tm">${L(`조회 ${views['press_' + x.id] || 0}`, `${views['press_' + x.id] || 0} views`)}${x.date ? ' · ' + esc(String(x.date).replace(/-/g, '.')) : ''}</span></span></a></li>`).join('');
+    }
+    function showWatch(id, push) {
+      const x = id && all.find(y => y.id === id && ytId(y.url));
+      if (!x) { // 없는 영상이면 목록으로
+        if (id) history.replaceState(null, '', 'press.html#video');
+        document.body.classList.remove('is-watch'); dlg.hidden = true; dlg.querySelector('.pr-frame').innerHTML = '';
+        document.getElementById('press').hidden = false; document.title = baseTitle;
+        if (id) { cur = 'video'; draw(); }
+        return;
+      }
+      if (push) history.pushState({ v: id }, '', 'press.html?v=' + encodeURIComponent(id));
+      document.body.classList.add('is-watch');
+      document.getElementById('press').hidden = true;
+      dlg.hidden = false;
+      document.title = `${x.title} — ${baseTitle}`;
+      dlg.querySelector('.pw-back').href = 'press.html#' + x.type;
+      dlg.querySelector('.pw-back span').textContent = x.type === 'docu' ? L('다큐멘터리 목록', 'Documentaries') : L('영상 목록', 'Videos');
+      dlg.querySelector('.pr-frame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ytId(x.url)}?autoplay=1&rel=0" title="${esc(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      dlg.querySelector('.pr-orig').href = x.url;
+      dlg.querySelector('.pt-sum').textContent = x.summary || '';
+      countId(id);
+      side(x);
+      openTalk(id);
+      window.scrollTo(0, 0);
+    }
+    function hideWatch() {
+      document.body.classList.remove('is-watch'); dlg.hidden = true; dlg.querySelector('.pr-frame').innerHTML = '';
+      document.getElementById('press').hidden = false; document.title = baseTitle; tid = '';
+      cur = ['article', 'video', 'docu'].find(k => location.hash === '#' + k) || cur;
+      draw();
+    }
+    const baseTitle = document.title;
+    // 카드나 옆 목록을 누르면 주소만 바꿔 보여 줘요 (새 탭·가운데 클릭은 그대로)
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-watch]'); if (!a || !dlg || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); showWatch(a.dataset.watch, true);
+    });
+    dlg && dlg.querySelector('.pw-back').addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey) return;
+      e.preventDefault(); history.pushState(null, '', e.currentTarget.getAttribute('href')); hideWatch();
+    });
+    window.addEventListener('popstate', () => {
+      const v = new URLSearchParams(location.search).get('v');
+      v ? showWatch(v, false) : (dlg.hidden ? null : hideWatch());
+    });
+    // 공유: 이 영상 주소를 복사해요 (휴대폰은 공유 창)
+    dlg && dlg.querySelector('.pt-share').addEventListener('click', async () => {
+      const url = location.origin + location.pathname + '?v=' + encodeURIComponent(tid), title = T.title.textContent;
+      try {
+        if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title, url }); return; }
+        await navigator.clipboard.writeText(url); toast(L('링크를 복사했어요.', 'Link copied.'));
+      } catch (e) { if (e && e.name !== 'AbortError') prompt(L('이 주소를 복사해 주세요', 'Copy this link'), url); }
     });
 
     /* ── 영상 아래: 좋아요와 의견 나누기 ──
@@ -264,7 +328,7 @@
       if (s < 86400 * 30) return L(`${Math.floor(s / 86400)}일 전`, `${Math.floor(s / 86400)} d ago`);
       const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     };
-    const toast = msg => { if (window.hwaToast) return window.hwaToast(msg); let t = document.querySelector('.pt-toast'); if (!t) { t = document.createElement('div'); t.className = 'pt-toast'; t.setAttribute('role', 'status'); dlg.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400); };
+    const toast = msg => { if (window.hwaToast) return window.hwaToast(msg); let t = document.querySelector('.pt-toast'); if (!t) { t = document.createElement('div'); t.className = 'pt-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400); };
     const H = () => window.HWA;
     const staff = () => admin || my.grade === 'staff';
     function head() {
@@ -401,7 +465,7 @@
           <textarea id="pt-rep-t" maxlength="200" rows="2" placeholder="${L('자세한 내용 (선택)', 'Details (optional)')}"></textarea>
           <div class="tel-act"><button type="button" data-r="cancel">${L('취소', 'Cancel')}</button><button type="submit" class="tel-go" disabled>${L('신고하기', 'Report')}</button></div>
         </form>`;
-        dlg.appendChild(rdlg);
+        document.body.appendChild(rdlg);
         const f = rdlg.querySelector('form'), go = rdlg.querySelector('[type=submit]');
         f.addEventListener('change', () => { go.disabled = !f.querySelector('input[name=r]:checked'); });
         rdlg.querySelector('[data-r=cancel]').addEventListener('click', () => rdlg.close());
@@ -424,10 +488,10 @@
       rdlg.showModal();
     }
     if (T) {
-      document.addEventListener('hwa:auth', () => { if (dlg.open && tid) { me = window.HWA.user; loadOps(); } });
+      document.addEventListener('hwa:auth', () => { if (!dlg.hidden && tid) { me = window.HWA.user; loadOps(); } });
       T.like.addEventListener('click', async () => {
         const h = H(); if (!tid) return;
-        if (!h || !h.user) { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
+        if (!h || !h.user) { window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
         if (my.suspended) { toast(L('활동이 정지된 계정이에요.', 'This account is suspended.')); return; }
         const on = T.like.classList.contains('on'), t = talk[tid] = { ...(talk[tid] || {}) };
         t.likes = Math.max(0, (t.likes || 0) + (on ? -1 : 1)); setLiked(!on); head(); restat(tid);
@@ -475,7 +539,7 @@
           el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         } catch (err) { console.warn(err); toast(H().message ? H().message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); btn.disabled = false; }
       });
-      document.addEventListener('click', e => { if (dlg.open && !e.target.closest('.yc-menu, .yc-sort')) { closeMenus(); T.sort.querySelector('.yc-pop').hidden = true; } });
+      document.addEventListener('click', e => { if (!dlg.hidden && !e.target.closest('.yc-menu, .yc-sort')) { closeMenus(); T.sort.querySelector('.yc-pop').hidden = true; } });
       T.sort.addEventListener('click', e => {
         const pop = T.sort.querySelector('.yc-pop'), b = e.target.closest('[data-sort]');
         if (b) { sort = b.dataset.sort; pop.hidden = true; drawOps(); return; }
@@ -484,7 +548,7 @@
       sec.addEventListener('click', async e => {
         const b = e.target.closest('[data-act]'); if (!b || !sec.contains(b)) return;
         const act = b.dataset.act, h = H();
-        if (act === 'login') { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
+        if (act === 'login') { window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
         if (act === 'cancel') { cancel(b.closest('.yc-box')); return; }
         if (act === 'toggle') {
           const top = b.closest('[data-top]').dataset.top, open = !openReplies.has(top);
@@ -525,12 +589,7 @@
         } catch (err) { console.warn(err); toast(h.message ? h.message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
       });
     }
-    if (dlg) {
-      const stop = () => { dlg.querySelector('.pr-frame').innerHTML = ''; };
-      dlg.querySelector('.pr-x').addEventListener('click', () => dlg.close());
-      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-      dlg.addEventListener('close', stop);
-    }
-    draw();
+    const v0 = new URLSearchParams(location.search).get('v');
+    if (v0 && dlg) showWatch(v0, false); else draw();
   });
 })();

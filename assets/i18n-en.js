@@ -807,4 +807,8 @@ window.HWA_EN = {
 "정렬 기준": "Sort by",
 "인기 댓글순": "Top comments",
 "최신순": "Newest first",
+"영상 목록": "Videos",
+"다른 영상": "More videos",
+"공유": "Share",
+"보러 가기": "Watch",
 };
