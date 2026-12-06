@@ -85,13 +85,14 @@ document.addEventListener('DOMContentLoaded', function () {
   const NOTICE_HASH = { '안내': 'info', 'NEW': 'new', '이벤트': 'event' };
   let noticeTab = Object.keys(NOTICE_HASH).find(k => '#' + NOTICE_HASH[k] === location.hash) || '전체';
   const shownNotices = () => noticeData.filter(n => noticeTab === '전체' || n.badge === noticeTab);
+  let noticeLoaded = false;
   function renderNoticeTabs() {
     const tabs = document.getElementById('notice-tabs'); if (!tabs) return;
     const T = window.hwaT || (x => x);
-    tabs.hidden = !noticeData.length;
+    tabs.hidden = noticeLoaded && !noticeData.length;
     tabs.innerHTML = NOTICE_TABS.map(k => {
       const c = k === '전체' ? noticeData.length : noticeData.filter(n => n.badge === k).length;
-      return `<button type="button" role="tab" class="mz-tab${k === noticeTab ? ' on' : ''}" aria-selected="${k === noticeTab}" data-k="${k}">${T(k)}<span>${c}</span></button>`;
+      return `<button type="button" role="tab" class="mz-tab${k === noticeTab ? ' on' : ''}" aria-selected="${k === noticeTab}" data-k="${k}">${T(k)}${noticeLoaded ? `<span>${c}</span>` : ''}</button>`;
     }).join('');
   }
   function renderNoticeList() {
@@ -121,9 +122,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const b = e.target.closest('.mz-tab'); if (!b || b.dataset.k === noticeTab) return;
     noticeTab = b.dataset.k;
     history.replaceState(null, '', noticeTab === '전체' ? location.pathname + location.search : '#' + NOTICE_HASH[noticeTab]);
+    noticeLoaded = true;
     renderNoticeList();
   });
   if (hasNotice) {
+    renderNoticeTabs();
     window.hwaSkel(document.getElementById('notice-list'), 5, 'sk-row');
     document.getElementById('notice-more-btn').style.display = 'none';
   }

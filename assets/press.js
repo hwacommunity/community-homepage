@@ -18,11 +18,15 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('pr-tabs'), list = document.getElementById('pr-secs'), dlg = document.getElementById('pr-player');
     if (!tabs || !list) return;
+    let cur = ['article', 'video', 'docu'].find(k => location.hash === '#' + k) || 'article';
+    /* 불러오는 동안에도 탭은 먼저 보여요 (개수는 불러온 뒤에 채워요) */
+    const preTabs = () => { tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}</button>`).join(''); };
+    preTabs();
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); };
     window.hwaSkel(list, 3, 'sk-card');
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
     const items = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    let cur = ['article', 'video', 'docu'].find(k => location.hash === '#' + k) || 'article';
 
     function card(x) {
       const yt = ytId(x.url), vid = x.type !== 'article', img = safeUrl(x.image) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
@@ -56,7 +60,7 @@
         return `<li class="mz-sec"><div class="mz-sec-head"><h3 class="mz-sec-title">${name}<span>${mine.length}</span></h3><p>${desc}</p></div><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
     }
-    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); });
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); };
 
     // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
     list.addEventListener('click', e => {

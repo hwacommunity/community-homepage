@@ -14,10 +14,14 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('mz-tabs'), grid = document.getElementById('mz-grid');
     if (!tabs || !grid) return;
+    let cur = ['magazine', 'news'].find(k => location.hash === '#' + k) || 'magazine';
+    /* 불러오는 동안에도 탭은 먼저 보여요 (개수는 불러온 뒤에 채워요) */
+    const preTabs = () => { tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}</button>`).join(''); };
+    preTabs();
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); } };
     window.hwaSkel(grid, 4, 'sk-card');
     window.HWA_MAGAZINE = (window.hwaContent ? await window.hwaContent('magazine') : null) || [];
     const items = (window.HWA_MAGAZINE || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    let cur = ['magazine', 'news'].find(k => location.hash === '#' + k) || 'magazine';
     const draw = () => {
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
         const n = items.filter(x => x.type === k).length;
@@ -55,7 +59,7 @@
           </span>
         </${tag}></li>`;
     }
-    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); } });
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); } };
     draw();
   });
 })();
