@@ -1902,3 +1902,9 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .ab-brand-link .ab-wide-frame:hover .abl-go { gap: .65rem; }
 @media (max-width: 760px) { .abl-title { font-size: 1.3rem; } .abl-cap { gap: .55rem; } .abl-go { padding: .55rem .95rem; font-size: .88rem; } }
 .sp-list { grid-template-columns: repeat(3, 1fr); } @media (max-width: 900px) { .sp-list { grid-template-columns: 1fr; } }
+
+/* 메인급 제목 크기 통일 (히어로·마무리 큰 문장 제외) */
+:root { --h-main: clamp(1.8rem, 3.8vw, 3rem); }
+:root .ab-h2, :root .cu-title, :root .ms-title, :root .bd-h2,
+:root .sc-h:not(.sc-h-xl), :root .ac-head h2, :root .section-title { font-size: var(--h-main); line-height: 1.28; letter-spacing: -0.04em; font-weight: 800; }
+@media (max-width: 760px) { :root { --h-main: clamp(1.6rem, 7vw, 2rem); } }
