@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* 페이지 안 바로가기 탭(웨비나 & 스터디 등): 지금 보고 있는 구역에 밑줄 */
 (function () {
-  var nav = document.querySelector('.ws-jump'); if (!nav) return;
+  var nav = document.querySelector('.ws-jump:not(.ws-tabs)'); if (!nav) return;
   var links = [].slice.call(nav.querySelectorAll('a[href^="#"]'));
   var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
   function upd() {

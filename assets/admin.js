@@ -16,7 +16,7 @@
       ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'], ['kind', '종류', 'select', ['웨비나', '소모임', '스터디', '기타']], ['title', '일정 이름', 'text', 1],
       ['place', '장소·방식 (예: Zoom, 안산시)', 'text'], ['url', '신청·안내 주소 (예: webinar.html)', 'text']] },
     webinars: { label: '웨비나', page: 'webinar.html', sort: 'date', fields: [
-      ['title', '강의 이름', 'text', 1], ['sub', '한 줄 소개', 'text'], ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'],
+      ['title', '강의 이름', 'text', 1], ['sub', '한 줄 소개', 'text'], ['area', '주제 (웨비나·스터디 필터에 쓰여요)', 'select', () => [['', '정하지 않음'], ...AREAS()]], ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'],
       ['duration', '진행 시간(분)', 'number'], ['place', '진행 방식', 'text', 0, 'Zoom · 무료'], ['speaker', '발표자 (예: 이한빈 대표)', 'text'], ['closed', '신청 마감', 'check']] },
     courses: { label: '스터디', page: 'webinar.html#study', sort: 'title', fields: [
       ['area', '영역', 'select', AREAS], ['title', '과정 이름', 'text', 1], ['summary', '소개', 'textarea'], ['who', '대상', 'text'], ['when', '일정', 'text'], ['where', '방식·장소', 'text'],

@@ -531,7 +531,7 @@ window.HWA_EN = {
 "카메라를 꺼도 괜찮은 온라인 강의실이에요. 집에서 편하게 참여해요.": "An online classroom where it's okay to keep your camera off. Join comfortably from home.",
 "함께 만나는 자리": "Where we meet in person",
 "안산에서 소수로 만나 밥 한 끼 나누는 모임을 열어요. 장소와 날짜는 일정 안내에서 알려 드려요.": "We hold small meetups in Ansan to share a meal together. Places and dates are announced on the schedule.",
-"공간 사진과 자세한 안내는 준비되는 대로 채워 갈게요.": "Photos of the space and more details will be added as they're ready.",
+"공간 사진과 자세한 안내는 준비되는 대로 채워 갈게요.": "We'll add photos and details of our spaces as they're ready.",
 "처음 오셨나요? — 화커뮤니티": "New here? — Hwa Community",
 "화커뮤니티에 처음 오셨다면, 이렇게 시작해 보세요.": "New to Hwa Community? Here's how to get started.",
 "처음 오셨나요?": "New here?",
@@ -735,5 +735,18 @@ window.HWA_EN = {
 "사유를 적어 주세요.": "Please give a reason.",
 "신고가 접수되었어요. 확인 후 처리할게요.": "Report received. We’ll review it.",
 "글을 가렸어요.": "Post hidden.",
-"글을 다시 보이게 했어요.": "Post is visible again."
+"글을 다시 보이게 했어요.": "Post is visible again.",
+"온라인": "Online",
+"오프라인": "Offline",
+"도움": "Support",
+"주제": "Topics",
+"주제로 보기": "Filter by topic",
+"선택 해제": "Clear",
+"적용": "Done",
+"주제로 거르기": "Filter by topic",
+"웨비나와 스터디": "Webinars and study",
+"활동 목차": "Activities",
+"공간 목차": "Spaces",
+"선택한 주제의 웨비나가 아직 없어요. 다른 주제를 골라 보세요.": "No webinars on the selected topics yet. Try another topic.",
+"정하지 않음": "None"
 };

@@ -12,23 +12,19 @@ window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 �
   const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
 
   document.addEventListener('DOMContentLoaded', async () => {
-    const tabs = document.getElementById('ed-tabs'), list = document.getElementById('ed-list');
-    if (!tabs || !list) return;
+    const list = document.getElementById('ed-list');
+    if (!list) return;
     window.hwaSkel(list, 3, 'sk-card');
     window.HWA_COURSES = (window.hwaContent ? await window.hwaContent('courses') : null) || [];
     const items = window.HWA_COURSES || [];
-    const AREAS = ['전체', ...(window.HWA_AREAS || [])];
-    let cur = '전체';
     const draw = () => {
-      tabs.innerHTML = AREAS.map(k => {
-        const n = k === '전체' ? items.length : items.filter(x => x.area === k).length;
-        return `<button type="button" role="tab" class="ed-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${esc(k)}">${esc(k)}<span>${n}</span></button>`;
-      }).join('');
-      const shown = cur === '전체' ? items : items.filter(x => x.area === cur);
+      const T = window.hwaTopics || [];
+      const shown = T.length ? items.filter(x => T.includes(x.area)) : items;
+      const cur = T.length === 1 ? T[0] : '전체';
       if (!shown.length) {
         list.innerHTML = [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
           <span class="ed-thumb ed-thumb-slot"></span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${window.hwaLang === 'en' ? 'Our first study group is in the works' : `${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요`}</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
+          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${T.length > 1 || (T.length && items.length) ? (window.hwaLang === 'en' ? 'No study groups on the selected topics yet' : '선택한 주제의 스터디를 준비하고 있어요') : window.hwaLang === 'en' ? 'Our first study group is in the works' : `${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요`}</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
         </li>`).join('');
         return;
       }
@@ -74,7 +70,7 @@ window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 �
     });
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('.ed-modal-x')) closeV(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeV(); });
-    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; draw(); } });
+    document.addEventListener('hwa:topics', draw);
     draw();
   });
 })();

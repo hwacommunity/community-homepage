@@ -2141,3 +2141,49 @@ a.ad-tile:hover { border-color: var(--accent); }
 .ad-orig-body { padding: .7rem .9rem; border-radius: 10px; background: var(--page); }
 @media (max-width: 560px) { .ad-dl { grid-template-columns: 1fr; } .ad-dl dd { margin-bottom: .4rem; } }
 .ad-note a { color: var(--accent); }
+
+/* 웨비나 & 스터디: 탭 전환 + 오른쪽 끝 주제 필터 */
+.ws-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 2.2rem 0 1.6rem; border-bottom: 1px solid var(--hair); }
+.ws-bar .ws-jump { margin: 0; border-bottom: none; }
+.ws-filter { position: relative; flex-shrink: 0; padding-bottom: .55rem; }
+.ws-filter-btn { display: inline-flex; align-items: center; gap: .4rem; height: 36px; padding: 0 .85rem; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--body); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; transition: border-color .2s, color .2s; }
+.ws-filter-btn svg { width: 18px; height: 18px; }
+.ws-filter-btn:hover, .ws-filter-btn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+.ws-filter-btn.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.ws-filter-n:empty { display: none; }
+.ws-filter-n { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 999px; background: var(--on-ink); color: var(--ink); font-size: .72rem; font-weight: 800; }
+.ws-filter-menu { position: absolute; right: 0; top: calc(100% + .2rem); z-index: 30; width: min(300px, calc(100vw - 2.5rem)); padding: 1.1rem; border-radius: 18px; background: var(--page); border: 1px solid var(--hair); box-shadow: 0 14px 40px rgba(0,0,0,.12); }
+.ws-filter-h { margin: 0 0 .7rem; font-size: .82rem; font-weight: 700; color: var(--mute); }
+.ws-filter-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.ws-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--hair); background: var(--page); color: var(--body); font: inherit; font-size: .88rem; cursor: pointer; }
+.ws-chip:hover { border-color: var(--ink); }
+.ws-chip.on { background: var(--icon-bg); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.ws-chip span { font-size: 1rem; line-height: 1; }
+.ws-filter-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--hair); }
+.ws-filter-reset { background: none; border: none; padding: .3rem 0; font: inherit; font-size: .85rem; color: var(--mute); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ws-filter-done { height: 34px; padding: 0 1rem; border-radius: 999px; border: none; background: var(--ink); color: var(--on-ink); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.ws-active { display: flex; flex-wrap: wrap; gap: .45rem; margin: -0.6rem 0 1.4rem; }
+.ws-active[hidden] { display: none; }
+.ws-panel[hidden] { display: none; }
+.ws-panel > .section-sub, .ws-panel > .mz-lead { margin: 0 0 1.6rem; }
+.webinar-area { margin-left: .6rem; padding: .1rem .5rem; border-radius: 999px; background: var(--icon-bg); color: var(--accent); font-size: .72rem; font-weight: 700; letter-spacing: 0; }
+@media (max-width: 560px) { .ws-filter-l { display: none; } .ws-filter-btn { padding: 0 .7rem; } }
+
+/* 활동 · 공간: 좌측 바로가기 + 섹션별 사진 카드 */
+.tb-lead { margin: 1.1rem 0 0; color: var(--body); font-size: 1rem; line-height: 1.7; max-width: 44rem; }
+.tb-kicker { display: inline-block; margin-bottom: .5rem; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.tb-media { position: relative; display: block; overflow: hidden; border-radius: 20px; aspect-ratio: 16 / 7; background: var(--soft); text-decoration: none; }
+.tb-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.tb-media:hover img { transform: scale(1.03); }
+.tb-media-go { position: absolute; left: 1.1rem; bottom: 1.1rem; display: inline-flex; align-items: center; gap: .4rem; height: 40px; padding: 0 1.1rem; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--ink); font-size: .92rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.tb-media-go svg { width: 16px; height: 16px; transition: transform .2s; }
+.tb-media:hover .tb-media-go svg { transform: translateX(3px); }
+.tb-note { margin: 3rem 0 0; color: var(--mute); font-size: .9rem; }
+@media (max-width: 560px) { .tb-media { aspect-ratio: 4 / 3; } }
+
+/* 영어 히어로 문구: 카페24 앙바나나체 (SIL OFL 1.1, 라이선스는 글꼴 파일 안에 들어 있어요) */
+@font-face { font-family: 'Cafe24Angbanana'; src: url('fonts/Cafe24Angbanana.woff2?v=1') format('woff2'), url('fonts/Cafe24Angbanana.woff?v=1') format('woff'); font-weight: 400; font-display: swap; }
+html[lang="en"] .hero-over h1, html[lang="en"] .ab-title h1, html[lang="en"] :root .tb-h1, html[lang="en"] .tb-h1 {
+  font-family: 'Cafe24Angbanana', 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 400; font-synthesis: none; letter-spacing: 0; line-height: 1.15;
+}

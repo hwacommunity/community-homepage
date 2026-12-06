@@ -1,5 +1,5 @@
 /* 웨비나 — 관리자 페이지에서 등록한 웨비나(Firestore webinars)만 보여요.
- *   title, sub, date('YYYY-MM-DD'), time, duration(분), place, speaker
+ *   title, sub, area(주제, 스터디와 같은 목록), date('YYYY-MM-DD'), time, duration(분), place, speaker
  *   closed: true면 신청을 받지 않아요 (지난 날짜도 자동으로 마감돼요)
  */
 
@@ -12,12 +12,19 @@
   const MIC = '<span class="ico-circle"><svg class="ico"><use href="#i-mic"/></svg></span>';
 
   function draw(grid, items) {
-    const list = items.filter(x => x && x.title).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    if (!list.length) { grid.innerHTML = '<p class="wb-empty">다음 웨비나를 준비하고 있어요. 일정이 정해지면 공지사항으로 알려 드릴게요.</p>'; return; }
+    const all = items.filter(x => x && x.title).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const T = window.hwaTopics || [];
+    const list = T.length ? all.filter(x => T.includes(x.area)) : all;
+    if (!list.length) {
+      grid.innerHTML = all.length
+        ? '<p class="wb-empty">선택한 주제의 웨비나가 아직 없어요. 다른 주제를 골라 보세요.</p>'
+        : '<p class="wb-empty">다음 웨비나를 준비하고 있어요. 일정이 정해지면 공지사항으로 알려 드릴게요.</p>';
+      return;
+    }
     grid.innerHTML = list.map((w, i) => {
       const closed = w.closed === true || (w.date && w.date < today);
       return `<div class="webinar-card${closed ? ' is-closed' : ''}">
-        <div class="webinar-no">WEBINAR ${pad(i + 1)}</div>
+        <div class="webinar-no">WEBINAR ${pad(i + 1)}${w.area ? `<span class="webinar-area">${esc(w.area)}</span>` : ''}</div>
         <div class="webinar-title">${esc(w.title)}${w.sub ? `<span>${esc(w.sub)}</span>` : ''}</div>
         <div class="date-box"><div><div class="lbl">일시</div><div class="val">${md(w.date)}<br><small>${esc(w.time)}</small></div></div><div><div class="lbl">진행</div><div class="val">${w.duration ? esc(w.duration) + (window.hwaLang === 'en' ? ' min' : '분') : '&nbsp;'}<br><small>${esc(w.place || 'Zoom')}</small></div></div></div>
         ${w.speaker ? `<div class="webinar-speaker">${MIC}<span>${window.hwaLang === 'en' ? 'Speaker' : '발표'} <strong>${esc(w.speaker)}</strong></span></div>` : ''}
@@ -31,5 +38,73 @@
     window.hwaSkel(grid, 3, 'sk-card');
     const remote = window.hwaContent ? await window.hwaContent('webinars') : null;
     draw(grid, remote || []);
+    document.addEventListener('hwa:topics', () => draw(grid, remote || []));
+  });
+})();
+
+/* 웨비나 / 스터디 탭 전환 + 주제 필터(오른쪽 끝 아이콘)
+ * - 탭을 누르면 해당 목록만 보여요. 주소 #webinar · #study 로 바로 열 수 있어요.
+ * - 고른 주제는 window.hwaTopics 에 담기고, 'hwa:topics' 이벤트로 두 목록에 알려요.
+ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = s => window.hwaT ? window.hwaT(s) : s;
+  window.hwaTopics = [];
+  document.addEventListener('DOMContentLoaded', () => {
+    const tabs = [...document.querySelectorAll('.ws-tabs [data-panel]')]; if (!tabs.length) return;
+    const show = (name, focus) => {
+      tabs.forEach(t => {
+        const on = t.dataset.panel === name;
+        t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        $(t.dataset.panel).hidden = !on;
+        if (on && focus) t.focus();
+      });
+    };
+    const fromHash = () => (location.hash === '#study' ? 'study' : 'webinar');
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', e => { e.preventDefault(); show(t.dataset.panel); history.replaceState(null, '', '#' + t.dataset.panel); });
+      t.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        show(n.dataset.panel, true); history.replaceState(null, '', '#' + n.dataset.panel);
+      });
+    });
+    show(fromHash());
+    if (location.hash === '#study' || location.hash === '#webinar') {
+      requestAnimationFrame(() => { const bar = document.querySelector('.ws-bar'); if (bar) window.scrollTo(0, bar.getBoundingClientRect().top + scrollY - 96); });
+    }
+    window.addEventListener('hashchange', () => show(fromHash()));
+
+    /* 주제 필터 */
+    const btn = $('ws-filter-btn'), menu = $('ws-filter-menu'), chips = $('ws-filter-chips'), active = $('ws-active');
+    const AREAS = window.HWA_AREAS || [];
+    let pick = [];
+    const drawChips = () => {
+      chips.innerHTML = AREAS.map(a => `<button type="button" class="ws-chip${pick.includes(a) ? ' on' : ''}" aria-pressed="${pick.includes(a)}" data-a="${esc(a)}">${esc(T(a))}</button>`).join('');
+    };
+    const apply = () => {
+      window.hwaTopics = pick.slice();
+      $('ws-filter-n').textContent = pick.length || '';
+      btn.classList.toggle('on', pick.length > 0);
+      active.hidden = !pick.length;
+      active.innerHTML = pick.map(a => `<button type="button" class="ws-chip on" data-rm="${esc(a)}" aria-label="${esc(T(a))} ${esc(T('선택 해제'))}">${esc(T(a))}<span aria-hidden="true">×</span></button>`).join('');
+      document.dispatchEvent(new CustomEvent('hwa:topics', { detail: pick.slice() }));
+    };
+    const open = v => {
+      menu.hidden = !v; btn.setAttribute('aria-expanded', String(v));
+      if (v) { pick = window.hwaTopics.slice(); drawChips(); const f = chips.querySelector('button'); if (f) f.focus(); }
+    };
+    btn.addEventListener('click', e => { e.stopPropagation(); open(menu.hidden); });
+    chips.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a; pick = pick.includes(a) ? pick.filter(x => x !== a) : [...pick, a];
+      drawChips(); apply();
+    });
+    $('ws-filter-reset').addEventListener('click', () => { pick = []; drawChips(); apply(); });
+    $('ws-filter-done').addEventListener('click', () => { open(false); btn.focus(); });
+    active.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pick = window.hwaTopics.filter(x => x !== b.dataset.rm); apply(); });
+    document.addEventListener('click', e => { if (!menu.hidden && e.target.isConnected && !e.target.closest('#ws-filter')) open(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
   });
 })();

@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=e9e7aa24">
+<link rel="stylesheet" href="assets/site.css?v=d91ba252">
 <script>
   // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
@@ -72,22 +72,42 @@
   </div>
 </nav>
 
-<main class="page-main has-art">
+<main class="page-main has-art tb">
 <div class="page-art is-cine" aria-hidden="true"><img src="assets/about/wide.webp?v=2" alt="" style="object-position:50% 50%"></div>
-<section class="hwa-section" id="space">
-  <div class="section-inner">
-    <div class="section-header fade-in">
-      <h2 class="section-title">화커뮤니티 공간</h2>
-      <p class="mz-lead">화커뮤니티는 온라인과 오프라인, 두 곳에서 만나요. 어느 쪽이든 내 속도대로 머물다 가면 돼요.</p>
-    </div>
-    <ul class="hp-list av-list sp-list">
-      <li class="hp-card av-card fade-in"><span class="hp-num">Online</span><b>온라인 커뮤니티</b><p>닉네임으로 편하게 글을 남기고, 서로의 하루에 답해 주는 공간이에요. 언제든 들를 수 있어요.</p><div><a class="hp-call" href="community.html">커뮤니티 가기</a></div></li>
-      <li class="hp-card av-card fade-in"><span class="hp-num">Zoom</span><b>웨비나 &amp; 스터디</b><p>카메라를 꺼도 괜찮은 온라인 강의실이에요. 집에서 편하게 참여해요.</p><div><a class="hp-call" href="webinar.html">강의·스터디 보기</a></div></li>
-      <li class="hp-card av-card fade-in"><span class="hp-num">Offline</span><b>함께 만나는 자리</b><p>안산에서 소수로 만나 밥 한 끼 나누는 모임을 열어요. 장소와 날짜는 일정 안내에서 알려 드려요.</p><div><a class="hp-call" href="schedule.html">일정 확인하기</a></div></li>
-    </ul>
-    <p class="hp-small fade-in">공간 사진과 자세한 안내는 준비되는 대로 채워 갈게요.</p>
+<div class="tb-wrap">
+  <aside class="tb-side" aria-label="공간 목차">
+    <p class="tb-side-h">온라인</p>
+    <ul><li><a href="#online">온라인 커뮤니티</a></li><li><a href="#zoom">웨비나 &amp; 스터디</a></li></ul>
+    <p class="tb-side-h">오프라인</p>
+    <ul><li><a href="#offline">함께 만나는 자리</a></li></ul>
+  </aside>
+  <div class="tb-body">
+    <h1 class="section-title tb-h1">화커뮤니티 공간</h1>
+    <p class="tb-lead">화커뮤니티는 온라인과 오프라인, 두 곳에서 만나요. 어느 쪽이든 내 속도대로 머물다 가면 돼요.</p>
+
+    <section class="tb-sec" id="online">
+      <span class="tb-kicker">Online</span>
+      <h2>온라인 커뮤니티</h2>
+      <p>닉네임으로 편하게 글을 남기고, 서로의 하루에 답해 주는 공간이에요. 언제든 들를 수 있어요.</p>
+      <a class="tb-media" href="community.html"><img src="assets/cine/community.webp" alt="" loading="lazy"><span class="tb-media-go">커뮤니티 가기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </section>
+
+    <section class="tb-sec" id="zoom">
+      <span class="tb-kicker">Zoom</span>
+      <h2>웨비나 &amp; 스터디</h2>
+      <p>카메라를 꺼도 괜찮은 온라인 강의실이에요. 집에서 편하게 참여해요.</p>
+      <a class="tb-media" href="webinar.html"><img src="assets/cine/webinar.webp" alt="" loading="lazy"><span class="tb-media-go">강의·스터디 보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </section>
+
+    <section class="tb-sec" id="offline">
+      <span class="tb-kicker">Offline</span>
+      <h2>함께 만나는 자리</h2>
+      <p>안산에서 소수로 만나 밥 한 끼 나누는 모임을 열어요. 장소와 날짜는 일정 안내에서 알려 드려요.</p>
+      <a class="tb-media" href="schedule.html"><img src="assets/cine/offline.webp" alt="" loading="lazy"><span class="tb-media-go">일정 확인하기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </section>
+    <p class="tb-note">공간 사진과 자세한 안내는 준비되는 대로 채워 갈게요.</p>
   </div>
-</section>
+</div>
 </main>
 
 <!-- PARTNERS -->
@@ -151,11 +171,11 @@
   </div>
 </div>
 
-<script src="assets/i18n-en.js?v=c0f4c255"></script>
+<script src="assets/i18n-en.js?v=f742cb79"></script>
 <script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=99fe6a84"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=56d62572"></script>
+<script src="assets/site.js?v=2acc88ab"></script>
 </body>
 </html>
