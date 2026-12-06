@@ -48,6 +48,51 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 영상·다큐 반응: 좋아요 수와 의견 수는 누구나 읽어요 (누가 눌렀는지는 본인만 알아요)
+    //   talk/{보도 자료 id} { likes, comments }
+    //   talk/{id}/likes/{uid}    — 내가 누른 좋아요 표시 (한 사람에 하나)
+    //   talk/{id}/opinions/{oid} — 의견. 로그인한 회원만 읽고 써요
+    match /talk/{pid} {
+      function likeDoc() { return /databases/$(db)/documents/talk/$(pid)/likes/$(request.auth.uid); }
+      function liked(after) { return after ? existsAfter(likeDoc()) : exists(likeDoc()); }
+      function n(d, k) { return d.get(k, 0); }
+      allow read: if true;
+      allow create: if signedIn() && !suspended()
+        && exists(/databases/$(db)/documents/press/$(pid))
+        && request.resource.data.keys().hasOnly(['likes', 'comments'])
+        && ((n(request.resource.data, 'likes') == 1 && n(request.resource.data, 'comments') == 0 && liked(true) && !liked(false))
+         || (n(request.resource.data, 'likes') == 0 && n(request.resource.data, 'comments') == 1));
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+          && ((n(request.resource.data, 'likes') == n(resource.data, 'likes') + 1 && liked(true) && !liked(false))
+           || (n(request.resource.data, 'likes') == n(resource.data, 'likes') - 1 && !liked(true) && liked(false))))
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+          && (n(request.resource.data, 'comments') == n(resource.data, 'comments') + 1
+           || n(request.resource.data, 'comments') == n(resource.data, 'comments') - 1))
+      );
+      allow delete: if isAdmin();
+
+      match /likes/{uid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && !suspended() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+      match /opinions/{oid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !suspended()
+          && request.resource.data.keys().hasOnly(['uid', 'nickname', 'body', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nickname == myNick()
+          && textOk(request.resource.data.body, 1, 1000)
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+        allow update: if isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+          && request.resource.data.hidden is bool;
+      }
+    }
+
     // 회원 등급·활동 정지: 회원은 읽기만, 관리자만 써요
     match /members/{uid} {
       allow read: if signedIn();
@@ -65,7 +110,7 @@ service cloud.firestore {
     match /reports/{id} {
       allow create: if signedIn() && !suspended()
         && request.resource.data.keys().hasOnly(['type', 'postId', 'commentId', 'targetUid', 'excerpt', 'reason', 'reporter', 'status', 'createdAt'])
-        && request.resource.data.type in ['post', 'comment']
+        && request.resource.data.type in ['post', 'comment', 'opinion']
         && request.resource.data.reporter == request.auth.uid
         && textOk(request.resource.data.postId, 1, 100)
         && textOk(request.resource.data.commentId, 0, 100)
@@ -80,6 +125,9 @@ service cloud.firestore {
     }
     // 관리자 페이지에서 회원별 댓글 모아 보기
     match /{path=**}/comments/{commentId} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/opinions/{oid} {
       allow read: if isAdmin();
     }
 

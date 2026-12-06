@@ -38,8 +38,11 @@
     let topN = 0; try { topN = +localStorage.getItem('hwa-press-top') || 0; } catch (_) {}
     if (topBox && cur === 'article' && topN) { topBox.hidden = false; topBox.classList.add('is-ph'); topBox.innerHTML = `<h2 class="pr-top-h">&nbsp;</h2><ol>${'<li><a><span class="pr-top-n">0</span><span class="pr-top-b"><span class="pr-top-t">&nbsp;</span><span class="pr-top-m">&nbsp;</span></span></a></li>'.repeat(topN)}</ol>`; }
     const viewsP = window.hwaViews ? window.hwaViews('press_') : Promise.resolve({});
+    // 영상·다큐의 좋아요·의견 수 (누구나 볼 수 있어요)
+    const talkP = window.HWA && window.HWA.ready ? window.HWA.ready.then(h => h.talkStats ? h.talkStats() : {}).catch(() => ({})) : Promise.resolve({});
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
     const views = await viewsP;
+    const talk = await talkP;
     /* 테스트용: 주소에 ?sample=1 을 붙이면 가상의 기사를 보여 줘요 (실제 목록에는 저장되지 않아요) */
     if (/[?&]sample=1\b/.test(location.search)) window.HWA_PRESS = [
       { type: 'article', title: '[테스트] 가판대 미리보기용 가상의 기사 제목이에요', source: '예시신문', date: new Date().toISOString().slice(0, 10), url: 'https://example.com/' },
@@ -57,6 +60,20 @@
     if (qEl && window.hwaL) qEl.placeholder = window.hwaL('제목·언론사 검색', 'Search titles, outlets');
     if (qEl) { let t; qEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { q = qEl.value; filter(); start = null; draw(); }, 160); }); }
 
+    const ICON = {
+      eye: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.6-9.2-9.4C1.7 7.6 3.8 4.6 7 4.6c2 0 3.5 1.1 5 2.9 1.5-1.8 3-2.9 5-2.9 3.2 0 5.3 3 4.2 6.3-1.6 4.8-9.2 9.4-9.2 9.4z"/></svg>',
+      chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H9.5L5 19.8V16H4z"/></svg>',
+    };
+    const L = (k, e) => (window.hwaL ? window.hwaL(k, e) : k);
+    // 카드 아래 작은 숫자: 조회 · 좋아요 · 의견
+    function stats(id) {
+      const v = views['press_' + id] || 0, t = talk[id] || {};
+      return `<span title="${L('조회', 'Views')}"><span class="sr-only">${L('조회', 'Views')}</span>${ICON.eye}${v}</span>`
+        + `<span title="${L('좋아요', 'Likes')}"><span class="sr-only">${L('좋아요', 'Likes')}</span>${ICON.heart}${t.likes || 0}</span>`
+        + `<span title="${L('의견', 'Opinions')}"><span class="sr-only">${L('의견', 'Opinions')}</span>${ICON.chat}${t.comments || 0}</span>`;
+    }
+    function restat(id) { document.querySelectorAll(`.pr-stats[data-sid="${CSS.escape(id)}"]`).forEach(el => { el.innerHTML = stats(id); }); }
     function card(x) {
       const yt = ytId(x.url), vid = x.type !== 'article', img = safeUrl(x.image) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
       const date = esc(String(x.date || '').replace(/-/g, '.'));
@@ -69,6 +86,7 @@
           <span class="pr-meta">${esc(TYPES[x.type])}${x.source ? ' · ' + esc(x.source) : ''}${date ? ' · ' + date : ''}</span>
           <h3>${esc(x.title)}</h3>
           ${x.summary ? `<p>${esc(x.summary)}</p>` : ''}
+          ${vid && x.id ? `<span class="pr-stats" data-sid="${esc(x.id)}">${stats(x.id)}</span>` : ''}
           <span class="pr-go">${yt ? '여기서 바로 보기' : '원문 보기'}${yt ? '' : OUT}</span>
         </span></a></li>`;
     }
@@ -215,6 +233,8 @@
       const key = 'press_' + a.dataset.id;
       try { if (sessionStorage.getItem('hwa-v-' + key)) return; sessionStorage.setItem('hwa-v-' + key, '1'); } catch (_) {}
       window.hwaBumpView && window.hwaBumpView(key);
+      views[key] = (views[key] || 0) + 1;
+      if (a.dataset.yt) restat(a.dataset.id);
     }
     list.addEventListener('click', count, true);
     if (topBox) topBox.addEventListener('click', count, true);
@@ -224,8 +244,136 @@
       e.preventDefault();
       dlg.querySelector('.pr-frame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0" title="${esc(a.querySelector('h3').textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       dlg.querySelector('.pr-orig').href = a.href;
+      openTalk(a.dataset.id);
       dlg.showModal();
+      dlg.scrollTop = 0;
     });
+
+    /* ── 영상 아래: 좋아요와 의견 나누기 ──
+       좋아요·의견 수는 누구나 보고, 의견 내용은 회원만 보고 남길 수 있어요 (당사자 이야기라 회원 사이에서만 나눠요) */
+    const T = dlg && {
+      title: dlg.querySelector('.pt-title'), meta: dlg.querySelector('.pt-meta'), like: dlg.querySelector('.pt-like'),
+      n: dlg.querySelector('.pt-n'), write: dlg.querySelector('.pt-write'), list: dlg.querySelector('.pt-list'),
+    };
+    let tid = '', me = null, my = { grade: 'sprout', suspended: false }, admin = false, ops = [];
+    const ago = ms => {
+      const s = Math.max(0, (Date.now() - ms) / 1000);
+      if (s < 60) return L('방금', 'just now');
+      if (s < 3600) return L(`${Math.floor(s / 60)}분 전`, `${Math.floor(s / 60)} min ago`);
+      if (s < 86400) return L(`${Math.floor(s / 3600)}시간 전`, `${Math.floor(s / 3600)} h ago`);
+      if (s < 86400 * 30) return L(`${Math.floor(s / 86400)}일 전`, `${Math.floor(s / 86400)} d ago`);
+      const d = new Date(ms); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const toast = msg => { if (window.hwaToast) return window.hwaToast(msg); let t = document.querySelector('.pt-toast'); if (!t) { t = document.createElement('div'); t.className = 'pt-toast'; t.setAttribute('role', 'status'); dlg.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400); };
+    const H = () => window.HWA;
+    const staff = () => admin || my.grade === 'staff';
+    function head() {
+      const x = all.find(y => y.id === tid) || {}, t = talk[tid] || {};
+      T.title.textContent = x.title || '';
+      T.meta.textContent = [TYPES[x.type], x.source, String(x.date || '').replace(/-/g, '.'), L(`조회 ${views['press_' + tid] || 0}`, `${views['press_' + tid] || 0} views`)].filter(Boolean).join(' · ');
+      T.like.querySelector('b').textContent = t.likes || 0;
+      T.n.textContent = t.comments || '';
+    }
+    function setLiked(on) { T.like.classList.toggle('on', on); T.like.setAttribute('aria-pressed', String(on)); }
+    function drawOps() {
+      if (!me) {
+        T.write.innerHTML = `<p class="pt-login">${L('의견은 회원끼리만 보고 나눠요.', 'Opinions are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 의견 보기', 'Log in to see opinions')}</button></p>`;
+        T.list.innerHTML = '';
+        return;
+      }
+      T.write.innerHTML = my.suspended
+        ? `<p class="pt-login">${L('활동이 정지된 계정이라 의견을 남길 수 없어요.', 'This account is suspended.')}</p>`
+        : `<form class="pt-form"><label class="sr-only" for="pt-body">${L('의견', 'Opinion')}</label>
+            <textarea id="pt-body" maxlength="1000" rows="3" placeholder="${L('영상을 보며 든 생각이나 내 경험을 편하게 적어 주세요', 'Share what you thought or felt')}"></textarea>
+            <div class="pt-form-bar"><span class="pt-len">0 / 1000</span><button type="submit" disabled>${L('남기기', 'Post')}</button></div></form>`;
+      T.list.innerHTML = ops.length ? ops.map(o => {
+        const mine = o.uid === me.uid, hid = o.hidden && !staff();
+        return `<li data-oid="${esc(o.id)}" data-uid="${esc(o.uid)}"${o.hidden ? ' class="is-hidden"' : ''}>
+          <div class="pt-who"><strong>${esc(o.nickname)}</strong>${mine ? `<em>${L('나', 'me')}</em>` : ''}<span>${ago(o.createdAt)}</span>
+            <span class="pt-tools">${staff() ? `<button type="button" data-act="hide">${o.hidden ? L('다시 보이기', 'Unhide') : L('가리기', 'Hide')}</button>` : ''}${!mine && !my.suspended ? `<button type="button" data-act="report">${L('신고', 'Report')}</button>` : ''}${mine || admin ? `<button type="button" data-act="del">${L('삭제', 'Delete')}</button>` : ''}</span></div>
+          ${hid ? `<p class="pt-hidden">${L('운영진이 가린 의견이에요.', 'Hidden by moderators.')}</p>` : `${o.hidden ? `<p class="pt-hidden">${L('가려진 의견 · 운영진에게만 보여요', 'Hidden · visible to moderators only')}</p>` : ''}<p>${esc(o.body)}</p>`}
+        </li>`;
+      }).join('') : `<li class="pt-empty">${L('아직 남겨진 의견이 없어요. 첫 생각을 들려주세요.', 'No opinions yet. Be the first to share.')}</li>`;
+    }
+    async function loadOps() {
+      const id = tid;
+      if (!me) { drawOps(); return; }
+      T.list.innerHTML = `<li class="pt-empty">${L('불러오는 중…', 'Loading…')}</li>`;
+      try {
+        const [list, liked] = await Promise.all([H().listOpinions(id), H().myLike(id)]);
+        if (id !== tid) return;
+        ops = list; setLiked(liked);
+        // 실제 의견 수로 숫자를 맞춰요
+        talk[id] = { ...(talk[id] || {}), comments: list.length }; head(); restat(id);
+      } catch (e) { console.warn(e); ops = []; }
+      drawOps();
+    }
+    async function openTalk(id) {
+      if (!T) return;
+      tid = id || ''; ops = []; setLiked(false);
+      dlg.querySelector('.pt').hidden = !tid;
+      if (!tid) return;
+      head(); drawOps();
+      const h = window.HWA && await window.HWA.ready.catch(() => null);
+      if (!h || id !== tid) return;
+      me = h.user;
+      if (me) {
+        try { [my, admin] = await Promise.all([h.myMember ? h.myMember() : my, h.isAdmin ? h.isAdmin().catch(() => false) : false]); } catch (_) {}
+      }
+      loadOps();
+    }
+    if (T) {
+      document.addEventListener('hwa:auth', () => { if (dlg.open && tid) { me = window.HWA.user; loadOps(); } });
+      T.like.addEventListener('click', async () => {
+        const h = H(); if (!tid) return;
+        if (!h || !h.user) { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); return; }
+        if (my.suspended) { toast(L('활동이 정지된 계정이에요.', 'This account is suspended.')); return; }
+        const on = T.like.classList.contains('on'), t = talk[tid] = { ...(talk[tid] || {}) };
+        t.likes = Math.max(0, (t.likes || 0) + (on ? -1 : 1)); setLiked(!on); head(); restat(tid);
+        T.like.disabled = true;
+        try { await h.toggleTalkLike(tid, on); }
+        catch (e) { console.warn(e); t.likes = Math.max(0, t.likes + (on ? 1 : -1)); setLiked(on); head(); restat(tid); toast(h.message ? h.message(e)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
+        finally { T.like.disabled = false; }
+      });
+      T.write.addEventListener('input', e => {
+        if (e.target.id !== 'pt-body') return;
+        T.write.querySelector('.pt-len').textContent = `${e.target.value.length} / 1000`;
+        T.write.querySelector('button[type=submit]').disabled = !e.target.value.trim();
+      });
+      T.write.addEventListener('click', e => {
+        if (e.target.closest('[data-act="login"]')) { dlg.close(); window.hwaOpenAuth && window.hwaOpenAuth('login'); }
+      });
+      T.write.addEventListener('submit', async e => {
+        e.preventDefault();
+        const ta = T.write.querySelector('textarea'), btn = T.write.querySelector('button[type=submit]'), body = ta.value.trim();
+        if (!body) return;
+        btn.disabled = true; btn.textContent = L('남기는 중…', 'Posting…');
+        try {
+          await H().addOpinion(tid, body.slice(0, 1000));
+          ta.value = '';
+          await loadOps();
+          T.list.lastElementChild && T.list.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (err) { console.warn(err); toast(H().message ? H().message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); btn.disabled = false; btn.textContent = L('남기기', 'Post'); }
+      });
+      T.list.addEventListener('click', async e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const li = b.closest('[data-oid]'), oid = li.dataset.oid, o = ops.find(x => x.id === oid), act = b.dataset.act, h = H();
+        try {
+          if (act === 'del') {
+            if (!confirm(L('이 의견을 삭제할까요?', 'Delete this opinion?'))) return;
+            await h.deleteOpinion(tid, oid); toast(L('의견을 삭제했어요.', 'Deleted.')); await loadOps();
+          } else if (act === 'hide' && o) {
+            await h.hideOpinion(tid, oid, !o.hidden); o.hidden = !o.hidden; drawOps();
+          } else if (act === 'report' && o) {
+            const reason = prompt(L('신고 사유를 적어 주세요. 관리자가 확인 후 처리해요.', 'Tell us why you are reporting this. An admin will review it.'));
+            if (reason == null) return;
+            if (!reason.trim()) { toast(L('사유를 적어 주세요.', 'Please enter a reason.')); return; }
+            await h.report({ type: 'opinion', postId: tid, commentId: oid, targetUid: o.uid, excerpt: o.body, reason: reason.trim().slice(0, 300) });
+            toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received.'));
+          }
+        } catch (err) { console.warn(err); toast(h.message ? h.message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
+      });
+    }
     if (dlg) {
       const stop = () => { dlg.querySelector('.pr-frame').innerHTML = ''; };
       dlg.querySelector('.pr-x').addEventListener('click', () => dlg.close());

@@ -456,34 +456,36 @@
     rbadge(list);
     let st = 'new';
     const who = uid => esc(N[uid] || '(알 수 없음)');
+    const KIND = { post: '글', comment: '댓글', opinion: '영상 의견' };
     const draw = () => {
       const show = list.filter(x => st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done'));
       const chip = (v, t) => `<button type="button" class="ad-chip${st === v ? ' on' : ''}" data-s="${v}">${t}</button>`;
       panel().innerHTML = `${head('신고함', 'community.html', '커뮤니티 보기')}
-        <p class="ad-note">회원이 신고한 글·댓글이에요. 원문을 확인한 뒤 가리기·지우기·활동 정지 중에 골라 처리하고 '처리 완료'를 눌러 주세요.</p>
+        <p class="ad-note">회원이 신고한 글·댓글·영상 의견이에요. 원문을 확인한 뒤 가리기·지우기·활동 정지 중에 골라 처리하고 '처리 완료'를 눌러 주세요.</p>
         <div class="ad-chips">${chip('new', '새 신고')}${chip('done', '처리 완료')}${chip('all', '모두')}</div>
         ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}" data-rid="${esc(x.id)}">
-          <div class="ad-inq-top"><span class="ad-tag">${x.type === 'comment' ? '댓글' : '글'}</span><b>${who(x.targetUid)} 님의 ${x.type === 'comment' ? '댓글' : '글'}</b><small>${fmt(x.createdAt)} · 신고한 회원 ${who(x.reporter)}</small></div>
+          <div class="ad-inq-top"><span class="ad-tag">${KIND[x.type] || '글'}</span><b>${who(x.targetUid)} 님의 ${KIND[x.type] || '글'}</b><small>${fmt(x.createdAt)} · 신고한 회원 ${who(x.reporter)}</small></div>
           <blockquote>${esc(x.excerpt)}</blockquote>
           <dl><dt>신고 사유</dt><dd>${esc(x.reason)}</dd></dl>
           <div class="ad-orig"></div>
-          <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-a="view">원문 확인</button><button type="button" class="ad-btn ghost sm" data-a="hide">가리기</button><button type="button" class="ad-btn ghost sm danger" data-a="del">${x.type === 'comment' ? '댓글' : '글'} 지우기</button>${x.targetUid ? '<button type="button" class="ad-btn ghost sm danger" data-a="susp">작성자 활동 정지</button>' : ''}
+          <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-a="view">원문 확인</button><button type="button" class="ad-btn ghost sm" data-a="hide">가리기</button><button type="button" class="ad-btn ghost sm danger" data-a="del">${KIND[x.type] || '글'} 지우기</button>${x.targetUid ? '<button type="button" class="ad-btn ghost sm danger" data-a="susp">작성자 활동 정지</button>' : ''}
             <button type="button" class="ad-btn ghost sm" data-a="done">${x.status === 'done' ? '새 신고로 되돌리기' : '처리 완료'}</button><button type="button" class="ad-btn ghost sm" data-a="rm" aria-label="신고 기록 지우기">기록 지우기</button></div></li>`).join('')}</ul>`
           : '<p class="ad-empty">해당하는 신고가 없어요.</p>'}`;
       panel().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; draw(); });
     };
     panel().onclick = async e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
-      const li = b.closest('[data-rid]'), x = list.find(r => r.id === li.dataset.rid), a = b.dataset.a, isC = x.type === 'comment';
+      const li = b.closest('[data-rid]'), x = list.find(r => r.id === li.dataset.rid), a = b.dataset.a, isC = x.type === 'comment', isO = x.type === 'opinion';
       try {
         if (a === 'view') {
-          const o = isC ? await H.admin.getComment(x.postId, x.commentId) : await H.admin.getPost(x.postId);
+          const o = isO ? await H.admin.getOpinion(x.postId, x.commentId) : isC ? await H.admin.getComment(x.postId, x.commentId) : await H.admin.getPost(x.postId);
           li.querySelector('.ad-orig').innerHTML = o ? `<p class="ad-orig-body">${o.hidden ? '<span class="ad-tag mute">가림</span> ' : ''}${o.title ? `<b>${esc(o.title)}</b><br>` : ''}${esc(o.body).replace(/\n/g, '<br>')}</p>` : '<p class="ad-empty">이미 지워진 글·댓글이에요.</p>';
         } else if (a === 'hide') {
-          await H.setHidden(x.postId, isC ? x.commentId : '', true); toast('가렸어요');
+          if (isO) await H.hideOpinion(x.postId, x.commentId, true); else await H.setHidden(x.postId, isC ? x.commentId : '', true);
+          toast('가렸어요');
         } else if (a === 'del') {
-          if (!confirm(`이 ${isC ? '댓글' : '글'}을 지울까요? 되돌릴 수 없어요.`)) return;
-          if (isC) await H.admin.deleteComment(x.postId, x.commentId); else await H.admin.deletePost(x.postId);
+          if (!confirm(`이 ${KIND[x.type] || '글'}을 지울까요? 되돌릴 수 없어요.`)) return;
+          if (isO) await H.admin.deleteOpinion(x.postId, x.commentId); else if (isC) await H.admin.deleteComment(x.postId, x.commentId); else await H.admin.deletePost(x.postId);
           toast('지웠어요');
         } else if (a === 'susp') {
           if (!confirm(`${N[x.targetUid] || '이 회원'} 님의 활동을 정지할까요?`)) return;

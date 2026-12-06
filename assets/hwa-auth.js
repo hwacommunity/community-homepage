@@ -83,6 +83,20 @@ function demoBackend() {
     /* 조회수: 보도 자료를 누른 횟수 (데모는 이 브라우저에만 저장) */
     async loadViews(prefix) { const v = read('hwa-demo-views', {}); return Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith(prefix))); },
     async bumpView(key) { const v = read('hwa-demo-views', {}); v[key] = (v[key] || 0) + 1; write('hwa-demo-views', v); },
+    /* 영상·다큐 반응 (좋아요·의견) */
+    async talkStats() { const t = read('hwa-demo-talk', {}); return Object.fromEntries(Object.entries(t).map(([k, x]) => [k, { likes: (x.likes || []).length, comments: (x.ops || []).length }])); },
+    async myLike(pid) { const me = HWA.user; if (!me) return false; return ((read('hwa-demo-talk', {})[pid] || {}).likes || []).includes(me.uid); },
+    async toggleTalkLike(pid, liked) {
+      const me = need(); const t = read('hwa-demo-talk', {}); const x = t[pid] = t[pid] || { likes: [], ops: [] };
+      x.likes = liked ? x.likes.filter(u => u !== me.uid) : [...new Set([...x.likes, me.uid])]; write('hwa-demo-talk', t);
+    },
+    async listOpinions(pid) { need(); return ((read('hwa-demo-talk', {})[pid] || {}).ops || []).slice(); },
+    async addOpinion(pid, body) {
+      const me = need(); const t = read('hwa-demo-talk', {}); const x = t[pid] = t[pid] || { likes: [], ops: [] };
+      x.ops.push({ id: uidGen(), uid: me.uid, nickname: me.nickname, body, createdAt: Date.now() }); write('hwa-demo-talk', t);
+    },
+    async deleteOpinion(pid, oid) { need(); const t = read('hwa-demo-talk', {}); const x = t[pid]; if (!x) return; x.ops = x.ops.filter(o => o.id !== oid); write('hwa-demo-talk', t); },
+    async hideOpinion(pid, oid, hidden) { const t = read('hwa-demo-talk', {}); const o = ((t[pid] || {}).ops || []).find(o => o.id === oid); if (o) o.hidden = !!hidden; write('hwa-demo-talk', t); },
     async submitInquiry(data) { const a = read('hwa-demo-inq', []); a.unshift({ id: uidGen(), ...data, status: 'new', createdAt: Date.now() }); write('hwa-demo-inq', a); },
     async isAdmin() { return !!HWA.user; },
     admin: {
@@ -109,6 +123,8 @@ function demoBackend() {
       async deleteReport(id) { write('hwa-demo-reports', read('hwa-demo-reports', []).filter(x => x.id !== id)); },
       async getPost(id) { return posts().find(p => p.id === id) || null; },
       async getComment(id, cid) { const p = posts().find(p => p.id === id); return p ? p.comments.find(c => c.id === cid) || null : null; },
+      async getOpinion(pid, oid) { return ((read('hwa-demo-talk', {})[pid] || {}).ops || []).find(o => o.id === oid) || null; },
+      async deleteOpinion(pid, oid) { const t = read('hwa-demo-talk', {}); const x = t[pid]; if (x) { x.ops = x.ops.filter(o => o.id !== oid); write('hwa-demo-talk', t); } },
       async setPinned(id, pinned) { const p = posts(); const x = p.find(x => x.id === id); if (x) x.pinned = !!pinned; savePosts(p); },
       async overview() { return { members: Object.keys(read(K.users, {})).length, posts: posts().length, posts7: null, comments7: null, inqNew: read('hwa-demo-inq', []).filter(x => x.status !== 'done').length, repNew: read('hwa-demo-reports', []).filter(x => x.status !== 'done').length, staff: null, suspended: null }; },
       async inquiries() { return read('hwa-demo-inq', []); },
@@ -256,6 +272,39 @@ async function firebaseBackend(config) {
       const o = {}; snap.docs.forEach(d => { if (d.id.startsWith(prefix)) o[d.id] = d.data().n || 0; }); return o;
     },
     async bumpView(key) { await F.setDoc(F.doc(db, 'views', key), { n: F.increment(1) }, { merge: true }); },
+    /* 영상·다큐 반응: talk/{id} 에 좋아요·의견 수, likes/{uid} 에 내 좋아요, opinions 에 의견 */
+    async talkStats() {
+      const s = await F.getDocs(F.collection(db, 'talk'));
+      return Object.fromEntries(s.docs.map(d => [d.id, { likes: d.data().likes || 0, comments: d.data().comments || 0 }]));
+    },
+    async myLike(pid) {
+      const me = HWA.user; if (!me) return false;
+      try { return (await F.getDoc(F.doc(db, 'talk', pid, 'likes', me.uid))).exists(); } catch (e) { return false; }
+    },
+    async toggleTalkLike(pid, liked) {
+      const me = need(); const b = F.writeBatch(db); const mine = F.doc(db, 'talk', pid, 'likes', me.uid);
+      if (liked) b.delete(mine); else b.set(mine, { at: F.serverTimestamp() });
+      b.set(F.doc(db, 'talk', pid), { likes: F.increment(liked ? -1 : 1) }, { merge: true });
+      await b.commit();
+    },
+    async listOpinions(pid) {
+      need();
+      const s = await F.getDocs(F.query(F.collection(db, 'talk', pid, 'opinions'), F.orderBy('createdAt', 'asc'), F.limit(300)));
+      return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+    },
+    async addOpinion(pid, body) {
+      const me = need(); const b = F.writeBatch(db);
+      b.set(F.doc(F.collection(db, 'talk', pid, 'opinions')), { uid: me.uid, nickname: me.nickname, body, createdAt: F.serverTimestamp() });
+      b.set(F.doc(db, 'talk', pid), { comments: F.increment(1) }, { merge: true });
+      await b.commit();
+    },
+    async deleteOpinion(pid, oid) {
+      need(); const b = F.writeBatch(db);
+      b.delete(F.doc(db, 'talk', pid, 'opinions', oid));
+      b.set(F.doc(db, 'talk', pid), { comments: F.increment(-1) }, { merge: true });
+      await b.commit();
+    },
+    async hideOpinion(pid, oid, hidden) { await F.updateDoc(F.doc(db, 'talk', pid, 'opinions', oid), { hidden: !!hidden }); },
     async submitInquiry(data) {
       await F.addDoc(F.collection(db, 'inquiries'), { ...data, status: 'new', createdAt: F.serverTimestamp() });
     },
@@ -301,6 +350,12 @@ async function firebaseBackend(config) {
       async deleteReport(id) { await F.deleteDoc(F.doc(db, 'reports', id)); },
       async getPost(id) { const d = await F.getDoc(postRef(id)); return d.exists() ? { id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) } : null; },
       async getComment(id, cid) { const d = await F.getDoc(F.doc(db, 'posts', id, 'comments', cid)); return d.exists() ? { id: d.id, ...d.data() } : null; },
+      async getOpinion(pid, oid) { const d = await F.getDoc(F.doc(db, 'talk', pid, 'opinions', oid)); return d.exists() ? { id: d.id, ...d.data() } : null; },
+      async deleteOpinion(pid, oid) {
+        const b = F.writeBatch(db);
+        b.delete(F.doc(db, 'talk', pid, 'opinions', oid)); b.set(F.doc(db, 'talk', pid), { comments: F.increment(-1) }, { merge: true });
+        await b.commit();
+      },
       async setPinned(id, pinned) { await F.updateDoc(postRef(id), { pinned: !!pinned }); },
       async overview() {
         const week = F.Timestamp.fromMillis(Date.now() - 7 * 864e5);
