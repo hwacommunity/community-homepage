@@ -92,6 +92,7 @@
           </li>`).join('');
         return `<li class="mz-sec"><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
+      watch();
     }
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); };
 
@@ -104,6 +105,20 @@
       st.style.setProperty('--mx', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
     });
     list.addEventListener('pointerleave', () => { const st = list.querySelector('.ns-stand'); if (st) st.style.setProperty('--mx', 0); }, true);
+    // 뽑아 든 신문은 마우스 위치에 따라 입체적으로 기울고, 빛이 따라와요
+    list.addEventListener('pointermove', e => {
+      const a = e.target.closest('a.ns-paper'); if (!a) return;
+      const sh = a.querySelector('.ns-sheet'), b = sh.getBoundingClientRect();
+      sh.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+      sh.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
+    });
+    list.addEventListener('pointerout', e => {
+      const a = e.target.closest('a.ns-paper'); if (!a || a.contains(e.relatedTarget)) return;
+      const sh = a.querySelector('.ns-sheet'); sh.style.setProperty('--px', 0); sh.style.setProperty('--py', 0);
+    });
+    // 선반이 화면에 들어올 때 신문이 꽂혀요
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }), { threshold: .2 }) : null;
+    function watch() { list.querySelectorAll('.ns-stand:not(.is-in)').forEach(st => io ? io.observe(st) : st.classList.add('is-in')); }
 
     // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
     list.addEventListener('click', e => {
