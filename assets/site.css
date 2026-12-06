@@ -2421,3 +2421,48 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-9%) rotateX(0) rotateY(0) rotateZ(0) scale(1.04); transition: transform .6s cubic-bezier(.34,1.22,.5,1), z-index 0s; }
 @media (max-width: 720px) { .ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-8%) scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -7%; } }
+
+/* 가판대 한 줄 넘기기: 새 기사는 오른쪽에 쌓이고, 넘친 왼쪽 기사는 흐려져 사라져요 */
+.ns-view { overflow-x: clip; overflow-y: visible; overflow-clip-margin: 2rem; }
+.ns-row { transform: translateX(calc(var(--s, 0) * -11.79%)); transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.ns-sheet { transition: transform .25s ease-out, box-shadow .5s, opacity .55s ease; }
+.ns-paper.is-off { pointer-events: none; }
+.ns-paper.is-off .ns-sheet { opacity: 0; }
+.ns-stand { position: relative; }
+.ns-nav { position: absolute; top: calc(2.6rem + 38%); z-index: 6; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--hair); border-radius: 50%; background: #FFFFFF; color: var(--ink); cursor: pointer; transition: border-color .2s, opacity .2s, transform .2s; }
+.ns-nav svg { width: 18px; height: 18px; }
+.ns-nav:hover:not(:disabled) { border-color: var(--ink); }
+.ns-nav:active:not(:disabled) { transform: scale(.94); }
+.ns-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ns-nav:disabled { opacity: .3; cursor: default; }
+.ns-prev { left: -3.6rem; }
+.ns-next { right: -3.6rem; }
+@media (max-width: 1240px) {
+  .ns-prev { left: -.6rem; } .ns-next { right: -.6rem; }
+  .ns-nav { box-shadow: 0 4px 14px -6px rgba(30,35,40,.3); }
+}
+@media (max-width: 720px) { .ns-row { transform: translateX(calc(var(--s, 0) * -22%)); } .ns-nav { width: 36px; height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .ns-row { transition: none; } }
+.ns-none { margin: 2.4rem 0; font-size: .95rem; color: var(--mute); }
+
+/* 탭 줄 오른쪽 끝 검색 */
+.pr-bar { display: flex; align-items: stretch; gap: 1.2rem; margin: 2.2rem 0 2rem; border-bottom: 1px solid var(--hair); }
+.pr-bar .mz-tabs { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: none; }
+.pr-search { flex: 0 0 auto; display: flex; align-items: center; gap: .45rem; width: 15rem; padding: 0 .1rem .2rem; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
+.pr-search svg { width: 18px; height: 18px; flex: none; }
+.pr-search input { flex: 1; min-width: 0; font: inherit; font-size: .95rem; color: var(--ink); background: none; border: 0; outline: 0; padding: .4rem 0; }
+.pr-search input::placeholder { color: var(--mute); }
+.pr-search:focus-within { color: var(--ink); border-bottom-color: var(--ink); }
+@media (max-width: 720px) {
+  .pr-bar { flex-wrap: wrap; gap: 0; }
+  .pr-bar .mz-tabs { flex-basis: 100%; }
+  .pr-search { width: 100%; order: -1; margin: 0 0 .6rem; border: 1px solid var(--hair); border-radius: 10px; padding: 0 .75rem; }
+  .pr-search:focus-within { border-color: var(--ink); }
+}
+.ns-row { border-bottom: none; padding: 0; margin: 0; }
+.ns-view { border-bottom: 1px solid var(--hair); padding-bottom: 1.4rem; margin-bottom: 2.6rem; }
+/* 기울어진 가장자리 신문이 잘리지 않게 잘라내는 범위를 양옆으로 조금 넓혀요 (기준선은 원래 폭 그대로) */
+.ns-view { --gut: 1.5rem; position: relative; margin-left: calc(var(--gut) * -1); margin-right: calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut); border-bottom: none; }
+.ns-view::after { content: ''; position: absolute; left: var(--gut); right: var(--gut); bottom: 0; height: 1px; background: var(--hair); }
+@media (max-width: 720px) { .ns-view { --gut: 1rem; } }
+.pr-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; cursor: pointer; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat; color: var(--mute); }

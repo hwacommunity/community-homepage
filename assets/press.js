@@ -29,8 +29,18 @@
     if (/[?&]sample=1\b/.test(location.search)) window.HWA_PRESS = [
       { type: 'article', title: '[테스트] 가판대 미리보기용 가상의 기사 제목이에요', source: '예시신문', date: new Date().toISOString().slice(0, 10), url: 'https://example.com/' },
     ].concat(window.HWA_PRESS || []);
-    const items = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
+    const all = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    /* 검색: 제목·언론사·요약에서 찾아요 (띄어쓰기로 여러 낱말을 모두 포함) */
+    const qEl = document.getElementById('pr-q');
+    let q = '', items = all;
+    const norm = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    function filter() {
+      const words = norm(q).split(' ').filter(Boolean);
+      items = words.length ? all.filter(x => { const h = norm([x.title, x.source, x.summary].join(' ')); return words.every(w => h.includes(w)); }) : all;
+    }
+    if (qEl && window.hwaL) qEl.placeholder = window.hwaL('제목·언론사 검색', 'Search titles, outlets');
+    if (qEl) { let t; qEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { q = qEl.value; filter(); start = null; draw(); }, 160); }); }
 
     function card(x) {
       const yt = ytId(x.url), vid = x.type !== 'article', img = safeUrl(x.image) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
@@ -71,14 +81,45 @@
         </span>
       </div>`;
     }
+    /* 가판대 한 줄: 새 기사가 오른쪽에 쌓이고, 칸이 넘치면 가장 왼쪽(오래된) 기사부터 흐려져 사라져요.
+       양옆 화살표로 옮겨 가며 지난 기사를 볼 수 있어요. */
+    const mobile = () => matchMedia('(max-width: 720px)').matches;
+    let start = null;          // 보이는 첫 신문의 순서 (null = 가장 최근 쪽 끝)
+    const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     function stand(mine, soon) {
-      const papers = mine.length ? mine.map(paper) : [0, 1, 2, 3, 4, 5, 6, 7].slice(0, matchMedia('(max-width: 720px)').matches ? 4 : 8).map(i => blank(i, soon));
-      const rows = []; const per = matchMedia('(max-width: 720px)').matches ? 4 : 8;
-      for (let i = 0; i < papers.length; i += per) rows.push(papers.slice(i, i + per));
-      return `<div class="ns-stand">${rows.map(r => `<div class="ns-row">${r.join('')}<span class="ns-lip" aria-hidden="true"></span></div>`).join('')}</div>
-        ${mine.length ? '' : '<p class="ns-note" data-en="If you know of a good article, let us know via &lt;a href=&quot;contact.html&quot;&gt;Contact&lt;/a&gt;.">좋은 기사를 알고 계시면 <a href="contact.html">문의하기</a>로 알려 주세요.</p>'}`;
+      if (!mine.length && q) return `<p class="ns-none">‘${esc(q)}’에 맞는 기사가 없어요.</p>`;
+      const per = mobile() ? 4 : 8;
+      const old = mine.slice().reverse();           // 왼쪽이 오래된 기사, 오른쪽이 새 기사
+      const papers = old.length ? old.map(paper) : [0, 1, 2, 3, 4, 5, 6, 7].slice(0, per).map(i => blank(i, soon));
+      const max = Math.max(0, papers.length - per);
+      const s0 = start == null ? max : Math.min(Math.max(0, start), max);
+      const nav = max ? `<button type="button" class="ns-nav ns-prev" aria-label="이전 기사"${s0 ? '' : ' disabled'}>${CHEV('M15 5l-7 7 7 7')}</button>
+        <button type="button" class="ns-nav ns-next" aria-label="최근 기사"${s0 < max ? '' : ' disabled'}>${CHEV('M9 5l7 7-7 7')}</button>` : '';
+      return `<div class="ns-stand${max ? ' has-nav' : ''}" data-max="${max}" data-per="${per}">
+          <div class="ns-view"><div class="ns-row" style="--s:${s0}">${papers.join('')}</div></div>${nav}
+        </div>
+        ${old.length ? '' : '<p class="ns-note" data-en="If you know of a good article, let us know via &lt;a href=&quot;contact.html&quot;&gt;Contact&lt;/a&gt;.">좋은 기사를 알고 계시면 <a href="contact.html">문의하기</a>로 알려 주세요.</p>'}`;
     }
-
+    // 창 밖으로 밀려난 신문은 흐려지고 누를 수 없어요
+    function frame(st) {
+      const row = st.querySelector('.ns-row'), max = +st.dataset.max, per = +st.dataset.per;
+      const s0 = Math.min(Math.max(0, start == null ? max : start), max);
+      row.style.setProperty('--s', s0);
+      [...row.children].forEach((el, i) => {
+        const off = i < s0 || i >= s0 + per;
+        el.classList.toggle('is-off', off);
+        if (el.tagName === 'A') { el.tabIndex = off ? -1 : 0; off ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden'); }
+      });
+      const pv = st.querySelector('.ns-prev'), nx = st.querySelector('.ns-next');
+      if (pv) pv.disabled = s0 <= 0; if (nx) nx.disabled = s0 >= max;
+    }
+    function move(st, d) {
+      const max = +st.dataset.max, per = +st.dataset.per, step = Math.max(1, per - 2);
+      const s0 = start == null ? max : start;
+      start = Math.min(Math.max(0, s0 + d * step), max);
+      if (start === max) start = null;
+      frame(st);
+    }
     function draw() {
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
         const n = items.filter(x => x.type === k).length;
@@ -89,18 +130,26 @@
         const [name, desc, soon] = SECTIONS[k];
         const mine = items.filter(x => x.type === k);
         if (k === 'article') return `<li class="mz-sec">${stand(mine, soon)}</li>`;
+        if (!mine.length && q) return `<li class="mz-sec"><p class="ns-none">‘${esc(q)}’에 맞는 자료가 없어요.</p></li>`;
         const body = mine.length ? mine.map(card).join('') : [0, 1, 2].map(i => `<li class="pr-slot${i ? ' pr-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
             <span class="pr-thumb pr-thumb-slot">${i ? '' : `<span class="pr-type">${name}</span><span class="pr-ttl">${soon}</span>`}</span>
             ${i ? '' : `<span class="pr-body"><span class="pr-meta">${name}</span><h3>${soon}</h3><p>좋은 자료를 알고 계시면 문의하기로 알려 주세요.</p></span>`}
           </li>`).join('');
         return `<li class="mz-sec"><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
+      list.querySelectorAll('.ns-stand').forEach(frame);
       watch();
     }
-    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); };
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; start = null; history.replaceState(null, '', '#' + cur); draw(); };
+    // 화살표와 밀기(스와이프)로 앞뒤 기사를 넘겨요
+    list.addEventListener('click', e => { const b = e.target.closest('.ns-nav'); if (!b) return; move(b.closest('.ns-stand'), b.classList.contains('ns-prev') ? -1 : 1); });
+    list.addEventListener('keydown', e => { const st = e.target.closest('.ns-stand.has-nav'); if (!st || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); move(st, e.key === 'ArrowLeft' ? -1 : 1); });
+    let tx = null;
+    list.addEventListener('touchstart', e => { tx = e.target.closest('.ns-stand.has-nav') ? e.touches[0].clientX : null; }, { passive: true });
+    list.addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 40) move(e.target.closest('.ns-stand'), dx > 0 ? -1 : 1); });
 
     // 화면 폭이 바뀌면 선반 한 줄의 신문 수(4 ↔ 2)를 다시 맞춰요
-    matchMedia('(max-width: 720px)').addEventListener('change', () => { if (cur === 'article') draw(); });
+    matchMedia('(max-width: 720px)').addEventListener('change', () => { start = null; if (cur === 'article') draw(); });
     // 뽑아 든 신문은 마우스 위치에 따라 입체적으로 기울고, 빛이 따라와요
     list.addEventListener('pointermove', e => {
       const a = e.target.closest('.ns-paper'); if (!a) return;
