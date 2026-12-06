@@ -2393,3 +2393,7 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .ns-sheet::after { display: none; }
   a.ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -12%; }
 }
+
+/* 탭 줄: 가로로만 넘기게 하고(세로로 밀리지 않게), 선택 밑줄은 줄 안쪽에 */
+.ed-tabs, .mz-tabs, .cm-filter, .ws-jump { overflow-y: hidden; overscroll-behavior-x: contain; }
+.ed-tab::after, .mz-tab::after, .cm-tab::after, .ws-jump a::after { bottom: 0; }
