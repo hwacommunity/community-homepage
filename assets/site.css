@@ -2355,7 +2355,6 @@ a.btn-primary:hover::after { transform: translateX(3px); }
   animation: ns-in .9s cubic-bezier(.2,.8,.2,1) both, ns-sway 5.5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * -1.3s); }
 .ns-stand:not(.is-in) .ns-paper { animation-play-state: paused; }
 .ns-sheet { --px: 0; --py: 0; position: absolute; inset: 0; display: flex; flex-direction: column; gap: .45rem; padding: 9% 9% 0; background: #FBFBF9; border-radius: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 18px -8px rgba(30,35,40,.28); overflow: hidden; transform: rotateX(calc(var(--py) * -8deg)) rotateY(calc(var(--px) * 10deg)); transition: transform .25s ease-out, box-shadow .5s; }
-.ns-sheet::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle at calc(50% + var(--px) * 45%) calc(35% + var(--py) * 45%), rgba(255,255,255,.75), rgba(255,255,255,0) 55%); }
 .ns-sheet::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.05); }
 .ns-mast { font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif; font-weight: 800; font-size: clamp(.8rem, 1.3vw, 1.05rem); letter-spacing: -.02em; padding-bottom: .35rem; border-bottom: 2px solid var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-date { font-size: .66rem; color: var(--mute); border-bottom: 1px solid var(--hair); padding-bottom: .3rem; min-height: 1.2em; }
@@ -2370,7 +2369,6 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 a.ns-paper:hover, a.ns-paper:focus-visible { z-index: 3; transition: transform .7s cubic-bezier(.34,1.45,.5,1), z-index 0s; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.05); animation: none; }
 a.ns-paper:active { transform: translateY(-17%) scale(1.01); transition-duration: .15s; }
 a.ns-paper:hover .ns-sheet, a.ns-paper:focus-visible .ns-sheet { box-shadow: 0 28px 44px -14px rgba(30,35,40,.38); }
-a.ns-paper:hover .ns-sheet::after { opacity: 1; }
 a.ns-paper:hover .ns-cap, a.ns-paper:focus-visible .ns-cap { opacity: 1; transform: none; transition-delay: .12s; }
 a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ns-paper.is-blank .ns-sheet { background: #FAFAFA; }
@@ -2386,7 +2384,6 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 }
 @media (prefers-reduced-motion: reduce) {
   .ns-paper, .ns-sheet { animation: none !important; transition: none; transform: none !important; }
-  .ns-sheet::after { display: none; }
   a.ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -12%; }
 }
 
