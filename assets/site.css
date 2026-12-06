@@ -2663,3 +2663,5 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .hc-row.is-key .hc-dot { color: #FFFFFF; box-shadow: 0 10px 24px -8px rgba(169,194,90,.55); }
 .hc-row.is-key .hc-dot::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hc-track, .hc-row { transition: none !important; } }
+/* 가운데 줄이 커질 때 양옆이 마스크에 잘리지 않게 */
+.hc-list { padding: 0 2.4rem; }
