@@ -1,7 +1,7 @@
 /* 소셜 채널 주소: 주소를 넣으면 푸터에 그 버튼이 나타나요 (비워 두면 숨겨요) */
 var HWA_SNS = {
   youtube: 'https://www.youtube.com/@화커뮤니티',
-  discord: ''    // 예: https://discord.gg/초대코드
+  discord: 'https://discord.gg/PDA45PzjB4'
 };
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.ft-social [data-sns]').forEach(function (li) {
