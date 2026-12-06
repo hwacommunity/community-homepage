@@ -77,32 +77,3 @@
     btn.addEventListener('click', e => e.preventDefault());
   });
 })();
-
-/* 和 장면: 禾(왼쪽)·口(오른쪽)에 마우스를 올리거나 누르면 그 부분에서 선이 뻗어 나가 뜻이 나타나요 */
-(function () {
-  const st = document.querySelector('.bd-hs'); if (!st) return;
-  const hits = [...st.querySelectorAll('.bd-hs-hit')];
-  const touch = matchMedia('(hover: none), (pointer: coarse)');
-  let on = '', wait = 0, bye = 0;
-
-  function set(k) {
-    if (k === on) return; on = k;
-    st.dataset.on = k;
-    hits.forEach(h => h.setAttribute('aria-expanded', String(h.dataset.k === k)));
-  }
-  hits.forEach(h => {
-    // 이미 열린 설명이 있으면, 다른 쪽 글자 위를 잠깐 스쳐 지나가는 건 무시해요 (설명 속 링크로 가는 길을 지켜요)
-    h.addEventListener('mouseenter', () => {
-      if (touch.matches) return; clearTimeout(wait); clearTimeout(bye);
-      if (!on || on === h.dataset.k) set(h.dataset.k); else wait = setTimeout(() => set(h.dataset.k), 260);
-    });
-    h.addEventListener('mouseleave', () => clearTimeout(wait));
-    h.addEventListener('focus', () => { if (h.matches(':focus-visible')) set(h.dataset.k); });
-    h.addEventListener('click', () => set(on === h.dataset.k && touch.matches ? '' : h.dataset.k));
-  });
-  // 글자와 설명 상자 밖으로 마우스가 나가면 닫혀요 (설명 상자 안의 링크는 누를 수 있게 열어 둬요)
-  st.addEventListener('mouseleave', () => { if (!touch.matches) { clearTimeout(wait); bye = setTimeout(() => set(''), 450); } });
-  st.addEventListener('mouseenter', () => clearTimeout(bye));
-  document.addEventListener('click', e => { if (touch.matches && !st.contains(e.target)) set(''); });
-  st.addEventListener('keydown', e => { if (e.key === 'Escape') { set(''); } });
-})();
