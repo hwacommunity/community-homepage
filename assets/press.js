@@ -25,6 +25,10 @@
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); };
     window.hwaSkel(list, 3, 'sk-card');
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
+    /* 테스트용: 주소에 ?sample=1 을 붙이면 가상의 기사를 보여 줘요 (실제 목록에는 저장되지 않아요) */
+    if (/[?&]sample=1\b/.test(location.search)) window.HWA_PRESS = [
+      { type: 'article', title: '[테스트] 가판대 미리보기용 가상의 기사 제목이에요', source: '예시신문', date: new Date().toISOString().slice(0, 10), url: 'https://example.com/' },
+    ].concat(window.HWA_PRESS || []);
     const items = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
