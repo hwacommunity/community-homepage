@@ -102,13 +102,6 @@
 
     // 화면 폭이 바뀌면 선반 한 줄의 신문 수(4 ↔ 2)를 다시 맞춰요
     matchMedia('(max-width: 720px)').addEventListener('change', () => { if (cur === 'article') draw(); });
-    // 가판대: 마우스 위치에 따라 신문들이 살짝 따라 기울어요
-    list.addEventListener('pointermove', e => {
-      const st = e.target.closest('.ns-stand'); if (!st) return;
-      const b = st.getBoundingClientRect();
-      st.style.setProperty('--mx', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
-    });
-    list.addEventListener('pointerleave', () => { const st = list.querySelector('.ns-stand'); if (st) st.style.setProperty('--mx', 0); }, true);
     // 뽑아 든 신문은 마우스 위치에 따라 입체적으로 기울고, 빛이 따라와요
     list.addEventListener('pointermove', e => {
       const a = e.target.closest('a.ns-paper'); if (!a) return;
