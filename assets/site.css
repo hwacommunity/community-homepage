@@ -2291,3 +2291,4 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 .tb-sec .tb-note { margin-top: 1.4rem; }
 .tb-links { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
 @media (max-width: 560px) { .tb-roles > div { grid-template-columns: 1fr; gap: .25rem; } }
+.tb-sec > p + .tb-go { margin-top: -.6rem; }

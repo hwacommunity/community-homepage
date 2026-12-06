@@ -779,5 +779,11 @@ window.HWA_EN = {
 "이 공간을 함께 세워 갈 후원과 협력을 기다리고 있어요. 진행 소식은 공지사항에 차곡차곡 올릴게요.": "We're looking for support and partners to build this space together. We'll post progress updates in Notices.",
 "후원·협력 안내": "Support & partnership",
 "공간 소식 보기": "Space news",
-"맨 위 이미지는 꿈꾸는 공간을 그려 본 AI 생성 이미지예요. 실제 장소가 아니에요.": "The image at the top is an AI-generated picture of the space we imagine. It isn't a real place."
+"맨 위 이미지는 꿈꾸는 공간을 그려 본 AI 생성 이미지예요. 실제 장소가 아니에요.": "The image at the top is an AI-generated picture of the space we imagine. It isn't a real place.",
+"문화생활": "Culture outings",
+"MT": "Retreats",
+"번개 모임": "Pop-up meetups",
+"전시, 공연, 영화처럼 혼자서는 선뜻 나서기 어려운 문화생활을 함께 즐겨요.": "We enjoy exhibitions, performances and films together, the kind of outings that are hard to take on alone.",
+"가끔은 함께 조금 멀리 떠나요. 하루를 넘겨 머물며 천천히 가까워지는 시간이에요.": "Now and then we travel a little farther together, staying overnight and slowly getting closer.",
+"시간 되는 사람들끼리 당일에 약속을 잡아 가볍게 모여요. 미리 계획하지 않아도 괜찮아요.": "Whoever is free makes plans on the day and meets up casually. No planning ahead needed."
 };
