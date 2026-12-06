@@ -1,7 +1,6 @@
 /* 소셜 채널 주소: 주소를 넣으면 푸터에 그 버튼이 나타나요 (비워 두면 숨겨요) */
 var HWA_SNS = {
   youtube: 'https://www.youtube.com/@화커뮤니티',
-  band: '',      // 예: https://band.us/band/밴드번호
   discord: ''    // 예: https://discord.gg/초대코드
 };
 document.addEventListener('DOMContentLoaded', function () {
