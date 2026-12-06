@@ -730,40 +730,37 @@ document.addEventListener('click', e => {
   });
 })();
 
-/* 페이지 맨 아래 콜아웃: 왼쪽에 흐린 아이콘 타일이 깔리고, 가운데 하나만 브랜드 색으로 빛나요 */
+/* 페이지 맨 아래 콜아웃: 왼쪽 그림이 내용에 맞게 그려져요 (흐린 것들 사이에서 하나만 브랜드 초록으로) */
 (function () {
-  const P = {
-    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
-    calendar: 'M5 6h14v13H5zM5 10h14M9 4v4M15 4v4M9 14h2M13 14h2',
-    question: 'M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.1-1.5 2.1v.4M12 17.5v.01M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z',
-    books: 'M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13.5',
+  const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const I = {
     phone: 'M6 4h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z',
-    chat: 'M5 5h14v10H10l-4 3.5V15H5z',
-    home: 'M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5',
-    leaf: 'M5 19c0-8 5-13 14-13 0 9-5 14-13 14M5 19l7-7',
-    sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
-    bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4',
-    smile: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM8.5 14a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01',
-    pen: 'M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3',
-    music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
-    star: 'M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z',
-    mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
-    coffee: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3.5v2.5M12.5 3.5v2.5',
+    book: 'M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13.5',
   };
-  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const T = (ko, en) => window.hwaL ? window.hwaL(ko, en) : ko;
+  // 세로로 늘어선 항목 중 가운데 하나가 또렷해요
+  const list = (rows, key, icon) => `<div class="hc-list">${rows.map((r, i) => `<div class="hc-row${i === key ? ' is-key' : ''}" style="--d:${i - key}"><span class="hc-dot">${i === key ? ico(I[icon]) : ''}</span><span>${r}</span></div>`).join('')}</div>`;
+  const S = {
+    heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2, 'phone'),
+    books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2, 'book'),
+    // 달력: 흐린 날짜들 사이에 새 일정 하루만 초록
+    calendar: () => {
+      const wd = T('일 월 화 수 목 금 토', 'S M T W T F S').split(' ');
+      let cells = wd.map(w => `<span class="hc-wd">${w}</span>`).join('');
+      for (let i = 0; i < 35; i++) { const d = i - 2; cells += d < 1 || d > 31 ? '<span></span>' : `<span class="hc-day${d === 18 ? ' is-key' : ''}">${d}${d === 18 ? `<em>${T('새 일정', 'New')}</em>` : ''}</span>`; }
+      return `<div class="hc-cal">${cells}</div>`;
+    },
+    // 말풍선: 흐린 질문들 사이에 내 질문 하나가 또렷해요
+    question: () => {
+      const q = [[T('가입은 어떻게 하나요?', 'How do I join?'), 0], [T('모임은 어디서 해요?', 'Where do we meet?'), 1], [T('처음인데 괜찮을까요?', "I'm new — is that okay?"), 2], [T('비용이 있나요?', 'Is there a fee?'), 1], [T('혼자 가도 되나요?', 'Can I come alone?'), 0]];
+      return `<div class="hc-chat">${q.map(([t, s], i) => `<div class="hc-bub${i === 2 ? ' is-key' : ''}" style="--x:${s};--d:${i - 2}">${t}</div>`).join('')}</div>`;
+    },
+  };
   const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '소식 받기': 'Stay updated', '문의': 'Contact' };
   function build() {
     document.querySelectorAll('.hw-call-art[data-icon]:not(.is-built)').forEach(art => {
-      const key = P[art.dataset.icon] ? art.dataset.icon : 'heart';
-      const rest = Object.keys(P).filter(k => k !== key);
-      let cells = '';
-      for (let i = 0; i < 25; i++) {
-        if (i === 12) { cells += `<span class="hw-tile is-key">${svg(P[key])}</span>`; continue; }
-        cells += `<span class="hw-tile">${svg(P[rest[(i * 7) % rest.length]])}</span>`;
-      }
-      const lab = (art.closest('.hw-call') || {}).getAttribute ? art.closest('.hw-call').getAttribute('aria-label') : '';
-      const t = lab && window.hwaL ? window.hwaL(lab, L[lab] || lab) : lab;
-      art.innerHTML = `${t ? `<span class="hw-call-lab">${t}</span>` : ''}<span class="hw-glow"></span><span class="hw-tiles">${cells}</span>`;
+      const make = S[art.dataset.icon] || S.heart, call = art.closest('.hw-call'), lab = call && call.getAttribute('aria-label');
+      art.innerHTML = `${lab ? `<span class="hw-call-lab">${T(lab, L[lab] || lab)}</span>` : ''}<span class="hw-glow"></span>${make()}`;
       art.classList.add('is-built');
     });
   }
