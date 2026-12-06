@@ -95,13 +95,11 @@
       const tag = st.querySelector('.bd-hs-' + k + ' .bd-hs-tag').getBoundingClientRect();
       const path = svg.querySelector(`.bd-hs-line[data-k="${k}"]`), dot = svg.querySelector(`.bd-hs-dot[data-k="${k}"]`);
       const gx = G.left - S.left, gy = G.top - S.top, gw = G.width, gh = G.height;
-      // 시작점: 禾는 왼쪽 삐침 끝 근처, 口는 아래 가로획 가운데
-      const sx = k === 'l' ? gx + gw * 0.16 : gx + gw * 0.8, sy = k === 'l' ? gy + gh * 0.7 : gy + gh * 0.88;
+      // 앵커는 글자 부분 바로 아래(글자와 떨어지게), 선은 글자 아래를 지나 글자 왼쪽 바깥에서 올라가 설명 제목으로 가요
+      const gap = 18, sx = gx + gw * (k === 'l' ? 0.3 : 0.8), sy = gy + gh + gap;
       const ex = tag.right - S.left + 16, ey = tag.top - S.top + tag.height / 2;
-      // 세로로 올라가다 한 번 꺾여 가로로 가는 직각 지시선 (모서리만 살짝 둥글게)
-      const r = Math.min(6, Math.abs(sy - ey), Math.abs(sx - ex)), vy = Math.sign(sy - ey) || 1, hx = Math.sign(sx - ex) || 1;
-      const f = n => n.toFixed(1);
-      path.setAttribute('d', `M${f(sx)} ${f(sy)} L${f(sx)} ${f(ey + vy * r)} Q${f(sx)} ${f(ey)} ${f(sx - hx * r)} ${f(ey)} L${f(ex)} ${f(ey)}`);
+      const cx = Math.max(ex + 12, gx - 28), r = 6, f = n => n.toFixed(1);
+      path.setAttribute('d', `M${f(sx)} ${f(sy)} L${f(cx + r)} ${f(sy)} Q${f(cx)} ${f(sy)} ${f(cx)} ${f(sy - r)} L${f(cx)} ${f(ey + r)} Q${f(cx)} ${f(ey)} ${f(cx - r)} ${f(ey)} L${f(ex)} ${f(ey)}`);
       dot.setAttribute('cx', sx.toFixed(1)); dot.setAttribute('cy', sy.toFixed(1));
     });
   }
