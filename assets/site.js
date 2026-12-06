@@ -3,6 +3,14 @@
 window.hwaContent = function (name) {
   return hwaLoad(function (h) { return h.loadContent ? h.loadContent(name) : null; }, function (r) { return Array.isArray(r) ? r : []; });
 };
+/* 조회수 읽기·올리기 (보도 자료) */
+window.hwaViews = function (prefix) {
+  return hwaLoad(function (h) { return h.loadViews ? h.loadViews(prefix) : {}; }, function (r) { return r || {}; });
+};
+window.hwaBumpView = function (key) {
+  var H = window.HWA; if (!H || !H.ready) return;
+  H.ready.then(function (h) { return h.bumpView && h.bumpView(key); }).catch(function (e) { console.warn(e); });
+};
 /* 숫자로 보는 화커뮤니티 (Firestore meta/stats) */
 window.hwaStats = function () {
   return hwaLoad(function (h) { return h.loadStats ? h.loadStats() : null; }, function (r) { return r || null; });

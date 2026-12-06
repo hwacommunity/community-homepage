@@ -39,6 +39,15 @@ service cloud.firestore {
       allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press'];
     }
 
+    // 조회수: 누구나 읽고, 한 번에 1씩만 올릴 수 있어요 (보도 자료에 있는 문서만, 누가 눌렀는지는 저장하지 않아요)
+    match /views/{vid} {
+      allow read: if true;
+      allow create: if vid.matches('press_.+') && exists(/databases/$(db)/documents/press/$(vid.split('_')[1]))
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1;
+      allow update: if request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
+      allow delete: if isAdmin();
+    }
+
     // 회원 등급·활동 정지: 회원은 읽기만, 관리자만 써요
     match /members/{uid} {
       allow read: if signedIn();

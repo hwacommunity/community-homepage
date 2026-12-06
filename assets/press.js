@@ -32,7 +32,13 @@
       list.innerHTML = `<li class="mz-sec ns-loading"><div class="ns-stand${nav ? ' has-nav' : ''}" aria-hidden="true">${nav ? `<div class="ns-ctl">${btn}${btn}</div>` : ''}<div class="ns-view"><div class="ns-row">${'<div class="ns-paper is-blank"><span class="ns-sheet"></span></div>'.repeat(per)}</div></div></div><div class="ns-loader"></div></li>`;
       window.hwaSkel(list.querySelector('.ns-loader'), 1, 'sk-card');
     } else window.hwaSkel(list, 3, 'sk-card');
+    const topBox = document.getElementById('pr-top');
+    // 많이 본 기사 자리도 지난번 줄 수만큼 미리 잡아 둬요 (콜아웃이 움직이지 않게)
+    let topN = 0; try { topN = +localStorage.getItem('hwa-press-top') || 0; } catch (_) {}
+    if (topBox && cur === 'article' && topN) { topBox.hidden = false; topBox.classList.add('is-ph'); topBox.innerHTML = `<h2 class="pr-top-h">&nbsp;</h2><ol>${'<li><a><span class="pr-top-n">0</span><span class="pr-top-b"><span class="pr-top-t">&nbsp;</span><span class="pr-top-m">&nbsp;</span></span></a></li>'.repeat(topN)}</ol>`; }
+    const viewsP = window.hwaViews ? window.hwaViews('press_') : Promise.resolve({});
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
+    const views = await viewsP;
     /* 테스트용: 주소에 ?sample=1 을 붙이면 가상의 기사를 보여 줘요 (실제 목록에는 저장되지 않아요) */
     if (/[?&]sample=1\b/.test(location.search)) window.HWA_PRESS = [
       { type: 'article', title: '[테스트] 가판대 미리보기용 가상의 기사 제목이에요', source: '예시신문', date: new Date().toISOString().slice(0, 10), url: 'https://example.com/' },
@@ -55,7 +61,7 @@
       const date = esc(String(x.date || '').replace(/-/g, '.'));
       const thumb = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<span class="pr-type">${esc(x.source || TYPES[x.type])}</span><span class="pr-ttl">${esc(x.title)}</span>`;
       const badge = vid ? `<span class="pr-play">${PLAY}</span>` : '';
-      const attrs = yt ? `href="${esc(x.url)}" data-yt="${yt}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`;
+      const attrs = (yt ? `href="${esc(x.url)}" data-yt="${yt}"` : `href="${esc(x.url)}" target="_blank" rel="noopener"`) + ` data-id="${esc(x.id || '')}"`;
       return `<li><a class="pr-card pr-${x.type}" ${attrs}>
         <span class="pr-thumb${img ? ' has-img' : ''}">${thumb}${badge}</span>
         <span class="pr-body">
@@ -69,7 +75,7 @@
     /* 뉴스 기사: 가판대 선반에 신문이 꽂혀 있어요. 마우스를 올리면 한 부가 쑥 올라와요 */
     function paper(x, i) {
       const date = esc(String(x.date || '').replace(/-/g, '.')), img = safeUrl(x.image);
-      return `<a class="ns-paper" data-y="${esc(String(x.date || '').slice(0, 4))}" href="${esc(x.url)}" target="_blank" rel="noopener" style="--i:${i};--r:${((i * 37) % 5 - 2) * .6}deg">
+      return `<a class="ns-paper" data-id="${esc(x.id || '')}" data-y="${esc(String(x.date || '').slice(0, 4))}" href="${esc(x.url)}" target="_blank" rel="noopener" style="--i:${i};--r:${((i * 37) % 5 - 2) * .6}deg">
         <span class="ns-sheet">
           <span class="ns-mast">${esc(x.source || '뉴스')}</span>
           <span class="ns-date">${date}</span>
@@ -131,7 +137,22 @@
       if (start === max) start = null;
       frame(st);
     }
+    /* 많이 본 기사: 이 페이지에서 원문으로 넘어간 횟수가 많은 뉴스 기사 3개 (한 번이라도 열린 것만) */
+    function drawTop() {
+      if (!topBox) return;
+      const top = all.filter(x => x.type === 'article' && x.id && views['press_' + x.id] > 0)
+        .sort((a, b) => views['press_' + b.id] - views['press_' + a.id] || String(b.date).localeCompare(String(a.date))).slice(0, 3);
+      try { localStorage.setItem('hwa-press-top', String(top.length)); } catch (_) {}
+      topBox.classList.remove('is-ph');
+      if (cur !== 'article' || q || !top.length) { topBox.hidden = true; topBox.innerHTML = ''; return; }
+      topBox.hidden = false;
+      topBox.innerHTML = `<h2 class="pr-top-h">${window.hwaL ? window.hwaL('많이 본 기사', 'Most read') : '많이 본 기사'}</h2><ol>${top.map((x, i) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener" data-id="${esc(x.id)}">
+        <span class="pr-top-n">${i + 1}</span>
+        <span class="pr-top-b"><span class="pr-top-t">${esc(x.title)}</span><span class="pr-top-m">${esc(x.source || '')}${x.date ? ' · ' + esc(String(x.date).replace(/-/g, '.')) : ''}</span></span>
+        ${OUT}</a></li>`).join('')}</ol>`;
+    }
     function draw() {
+      drawTop();
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
         const n = items.filter(x => x.type === k).length;
         return `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}<span>${n}</span></button>`;
@@ -177,6 +198,15 @@
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('is-in'); io.unobserve(x.target); } }), { threshold: .2 }) : null;
     function watch() { list.querySelectorAll('.ns-stand:not(.is-in)').forEach(st => io ? io.observe(st) : st.classList.add('is-in')); }
 
+    // 원문(또는 영상)을 열면 조회수를 1 올려요. 같은 자료는 이 창을 닫기 전까지 한 번만 세요
+    function count(e) {
+      const a = e.target.closest('a[data-id]'); if (!a || !a.dataset.id) return;
+      const key = 'press_' + a.dataset.id;
+      try { if (sessionStorage.getItem('hwa-v-' + key)) return; sessionStorage.setItem('hwa-v-' + key, '1'); } catch (_) {}
+      window.hwaBumpView && window.hwaBumpView(key);
+    }
+    list.addEventListener('click', count, true);
+    if (topBox) topBox.addEventListener('click', count, true);
     // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
     list.addEventListener('click', e => {
       const a = e.target.closest('a[data-yt]'); if (!a || !dlg || !dlg.showModal) return;

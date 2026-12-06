@@ -2738,3 +2738,23 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .notice-bar + .notice-list { border-top: none; }
 /* 공지 분류 '모임' */
 .notice-badge.badge-meet, .notice-modal-badge.badge-meet { background: none; border: none; color: var(--ink); font-weight: 700; }
+
+/* 보도·영상: 많이 본 기사 (탭 아래 안내 바로 밑) */
+.pr-top { margin: 0 0 1.6rem; }
+.pr-top-h { margin: 0 0 .3rem; font-size: .95rem; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+.pr-top ol { list-style: none; margin: 0; padding: 0; }
+.pr-top li + li { border-top: 1px solid var(--hair); }
+.pr-top a { display: flex; align-items: center; gap: 1rem; padding: .8rem .2rem; color: var(--ink); text-decoration: none; }
+.pr-top-n { flex: none; width: 1.4rem; font-size: 1.05rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pr-top-b { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .9rem; }
+.pr-top-t { min-width: 0; font-size: 1rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-top-m { flex: none; font-size: .84rem; color: var(--mute); }
+.pr-top a > svg { flex: none; width: 16px; height: 16px; color: var(--mute); transition: transform .2s, color .2s; }
+.pr-top a:hover .pr-top-t { text-decoration: underline; text-underline-offset: 3px; }
+.pr-top a:hover > svg { color: var(--accent); transform: translate(2px, -2px); }
+.pr-top a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.pr-top.is-ph { visibility: hidden; }
+@media (max-width: 720px) {
+  .pr-top-b { flex-direction: column; gap: .15rem; }
+  .pr-top-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}

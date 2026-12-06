@@ -80,6 +80,9 @@ function demoBackend() {
     async report(r) { const me = need(); const a = read('hwa-demo-reports', []); a.unshift({ id: uidGen(), ...r, reporter: me.uid, status: 'new', createdAt: Date.now() }); write('hwa-demo-reports', a); },
     async setHidden(postId, commentId, hidden) { const p = posts(); const x = p.find(x => x.id === postId); if (!x) return; const t = commentId ? x.comments.find(c => c.id === commentId) : x; if (t) t.hidden = !!hidden; savePosts(p); },
     async loadStats() { return read('hwa-demo-stats', null); },
+    /* 조회수: 보도 자료를 누른 횟수 (데모는 이 브라우저에만 저장) */
+    async loadViews(prefix) { const v = read('hwa-demo-views', {}); return Object.fromEntries(Object.entries(v).filter(([k]) => k.startsWith(prefix))); },
+    async bumpView(key) { const v = read('hwa-demo-views', {}); v[key] = (v[key] || 0) + 1; write('hwa-demo-views', v); },
     async submitInquiry(data) { const a = read('hwa-demo-inq', []); a.unshift({ id: uidGen(), ...data, status: 'new', createdAt: Date.now() }); write('hwa-demo-inq', a); },
     async isAdmin() { return !!HWA.user; },
     admin: {
@@ -247,6 +250,12 @@ async function firebaseBackend(config) {
     },
     /* 숫자로 보는 화커뮤니티: meta/stats 문서 하나에 모아 둬요 */
     async loadStats() { const d = await F.getDoc(F.doc(db, 'meta', 'stats')); return d.exists() ? d.data() : null; },
+    /* 조회수: views/{종류_문서id} 의 n 을 1씩만 올릴 수 있어요 (누가 눌렀는지는 저장하지 않아요) */
+    async loadViews(prefix) {
+      const snap = await F.getDocs(F.collection(db, 'views'));
+      const o = {}; snap.docs.forEach(d => { if (d.id.startsWith(prefix)) o[d.id] = d.data().n || 0; }); return o;
+    },
+    async bumpView(key) { await F.setDoc(F.doc(db, 'views', key), { n: F.increment(1) }, { merge: true }); },
     async submitInquiry(data) {
       await F.addDoc(F.collection(db, 'inquiries'), { ...data, status: 'new', createdAt: F.serverTimestamp() });
     },
