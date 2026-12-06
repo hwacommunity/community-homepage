@@ -2490,3 +2490,8 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .ns-year:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .has-nav .ns-view { padding-top: 2.8rem; }
 @media (prefers-reduced-motion: reduce) { .ns-bar { transition: none; } }
+/* 넘기기: 연도·진행선 없이 화살표만 오른쪽에 */
+.ns-ctl { display: flex; justify-content: flex-end; gap: 1.6rem; margin-top: -.6rem; }
+/* 신문 아래 가로선 없이 */
+.ns-view::after { display: none; }
+.ns-view { padding-bottom: .6rem; margin-bottom: 1.6rem; }
