@@ -744,7 +744,8 @@ document.addEventListener('click', e => {
   const list = (rows, key, icon) => {
     const start = (key - K + rows.length * 3) % rows.length;
     const html = Array.from({ length: N }, (_, i) => `<div class="hc-row${i === K ? ' is-key' : ''}" style="opacity:${OP[Math.abs(i - K)]}"><span class="hc-dot">${ico(I[icon])}</span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
-    return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><div class="hc-track">${html}</div></div>`;
+    // 가운데 자리(렌즈)와 아이콘은 고정되어 있고, 글자 줄만 그 뒤로 지나가요
+    return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><span class="hc-lens"></span><div class="hc-track">${html}</div><span class="hc-lens-ico">${ico(I[icon])}</span></div>`;
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   function roll(box) {
@@ -757,7 +758,8 @@ document.addEventListener('click', e => {
       const rs = track.children, dy = rs[1].offsetTop - rs[0].offsetTop;
       track.style.transition = 'transform 1.1s cubic-bezier(.65,0,.35,1)';
       track.style.transform = `translateY(${-dy}px)`;
-      paint(1);
+      // 줄이 가운데를 지나는 순간에 한 번에 바꿔요 (아이콘이 겹쳐 깜빡이지 않게)
+      setTimeout(() => paint(1), 450);
       setTimeout(() => {
         const first = track.firstElementChild;
         first.querySelector('.hc-txt').textContent = items[(start + N) % items.length];
