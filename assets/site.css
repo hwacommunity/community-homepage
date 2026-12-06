@@ -1,5 +1,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
+    /* 활짝체 대표 문구(히어로) 크기 기준: 모든 페이지 공통 */
+    --fs-hero: clamp(2.1rem, 1.2rem + 3.6vw, 3.6rem); --fs-hero-m: min(2.2rem, calc((100vw - 64px) / 10.4)); --lh-hero: 1.22;
     --ink: #222222; --body: #3F3F3F; --mute: #6A6A6A; --hair: #DDDDDD; --soft: #F7F7F7;
     --accent: #5C792A; --accent-dark: #44591F; --accent-fill: #5C792A;
     --place: #F5F8EC; --place-line: #DCE5C2; --icon-bg: #EBF1D9;
@@ -374,11 +376,11 @@
   .account-hi strong { color: var(--ink); }
   .account-go { display: block; text-align: center; text-decoration: none; }
   .account-admin { margin-top: 8px; background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .nav-admin { display: inline-flex; align-items: center; }
+  .nav-cta, .nav-admin { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 1.1rem; line-height: 1; box-sizing: border-box; }
   .account-logout { display: block; width: 100%; margin-top: 0.6rem; background: none; border: 1px solid var(--line-strong); color: var(--body); border-radius: 12px; padding: 0.85rem; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
   .account-logout:hover { background: var(--soft); }
   .form-submit:disabled { opacity: 0.6; cursor: wait; }
-  .nav-cta.signed-in { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-cta.signed-in { display: inline-block; line-height: 40px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .btn-text { background: none; border: none; color: var(--body); font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0.6rem 0.4rem; }
 
   /* COMMUNITY */
@@ -648,7 +650,7 @@
   .hero-home .section-inner { max-width: none; position: relative; }
   .hero-home .hero-art { height: calc(100svh - var(--nav-h)); min-height: 460px; aspect-ratio: auto; border-radius: 0; }
   .hero-over { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: clamp(2.2rem, 10svh, 7rem) max(5%, 24px) 0; text-align: center; pointer-events: none; }
-  .hero-over h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.22; color: #191F28; font-size: clamp(2.3rem, 5.6vw, 4.4rem); text-shadow: 0 1px 24px rgba(255,255,255,.55); }
+  .hero-over h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.22; color: #191F28; font-size: var(--fs-hero); text-shadow: 0 1px 24px rgba(255,255,255,.55); }
   .hero-over h1 em { color: var(--accent); font-weight: 500; }
   /* 굵기: 우리는·함께 하는(Medium, 포인트 색) / 화커뮤니티(Bold) */
   .hero-over .hl-soft { font-weight: 500; }
@@ -659,7 +661,7 @@
     .hero-home .hero-art { height: calc(82svh - var(--nav-h)); }
     .hero-over { padding-top: 2rem; }
     /* 가장 긴 '우리는 함께 이야기하는'(약 10em)도 한 줄에 들어가게 */
-    .hero-over h1 { font-size: min(2.3rem, calc((100vw - 72px) / 10.4)); }
+    .hero-over h1 { font-size: var(--fs-hero-m); }
   }
   @media (prefers-reduced-motion: reduce) { .sc .rv { opacity: 1; transform: none; transition: none; } .sc-cue svg { animation: none; } .sc .ig-nest .n-in, .sc .ig-trend-bar i, .sc .ig-bt i, .sc .ig-dots .d.on { transform: none; transition: none; } .sc .ig-people svg.on { fill: var(--accent); } }
 
@@ -739,7 +741,8 @@
     .hero-btns .btn-lg { width: 100%; }
     .nav-right { gap: 6px; }
     .lang-btn { height: 36px; padding: 0 6px; font-size: 0.82rem; }
-    .nav-cta { padding: 0.5rem 0.9rem; font-size: 0.82rem; white-space: nowrap; }
+    .nav-cta { height: 36px; padding: 0 0.9rem; font-size: 0.82rem; white-space: nowrap; }
+    .nav-cta.signed-in { line-height: 36px; }
     .nav-admin { display: none; }
     .hero-copy, .about-grid, .offline-grid, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
     .hwa-section { padding: 4.5rem 20px; }
@@ -1196,7 +1199,7 @@
   .ab-art { height: clamp(220px, 28vw, 380px); aspect-ratio: auto; width: 100%; border-radius: 28px; }
   .ab-art img { object-position: 50% 66%; }
   .ab-title { text-align: center; padding: clamp(2.6rem, 7vh, 4.5rem) 0 clamp(2rem, 5vh, 3rem); }
-  .ab-title h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; color: var(--ink); font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
+  .ab-title h1 { font-family: 'ChaiHwaljjak', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; color: var(--ink); font-size: var(--fs-hero); }
   .ab-title .hl-soft { font-weight: 500; } .ab-title .hl-name { font-weight: 700; }
   .ab-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; }
 
@@ -1207,7 +1210,7 @@
     .pg-about .ab-hero2 .ab-in { padding: 0 12px; }
     .ab-art { height: 210px; min-height: 0; border-radius: 20px; }
     .ab-art img { object-position: 42% 100%; }
-    .ab-title h1 { font-size: min(2.2rem, calc((100vw - 48px) / 10)); }
+    .ab-title h1 { font-size: var(--fs-hero-m); }
   }
 
   /* 페이지별 삽화 띠 */
@@ -1990,7 +1993,7 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .has-toc { grid-template-columns: 1fr; gap: 1.6rem; }
   .has-toc .tb-side { display: none; }
 }
-:root .tb-h1 { font-family: 'ChaiHwaljjak', 'Pretendard', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.22; }
+:root .tb-h1 { font-family: 'ChaiHwaljjak', 'Pretendard', sans-serif; font-weight: 700; letter-spacing: -0.01em; line-height: var(--lh-hero); font-size: var(--fs-hero); }
 .webinar-apply:disabled { background: var(--soft); color: var(--mute); cursor: default; }
 .wb-empty { grid-column: 1 / -1; padding: 2.4rem 1.5rem; border-radius: 18px; background: var(--soft); color: var(--body); text-align: center; }
 
@@ -2078,3 +2081,4 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .cm-filter { margin: 0 0 1.2rem; }
 .cm-tab { font-size: 0.98rem; }
 .ed-tabs, .mz-tabs, .cm-filter, .ws-jump { flex-wrap: nowrap; }
+@media (max-width: 760px) { :root .tb-h1 { font-size: var(--fs-hero-m); } }
