@@ -100,8 +100,8 @@ service cloud.firestore {
     match /posts/{postId} {
       allow read: if signedIn();
 
-      // 글쓰기: 멤버·운영진만, 활동 정지가 아닐 때
-      allow create: if signedIn() && myGrade() in ['member', 'staff'] && !suspended()
+      // 글쓰기: 멤버·운영진·관리자만, 활동 정지가 아닐 때
+      allow create: if signedIn() && (isAdmin() || myGrade() in ['member', 'staff']) && !suspended()
         && request.resource.data.keys().hasOnly(['uid', 'nickname', 'category', 'title', 'body', 'createdAt', 'likes', 'commentCount'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.nickname == myNick()
