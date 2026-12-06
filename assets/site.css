@@ -655,8 +655,8 @@
   }
   @media (max-width: 1100px) { .sc-nav { display: none; } }
   /* 첫 화면 제목 전용 글꼴: 차이 활짝체 Heavy (제목 글자만 담은 작은 파일) */
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=6') format('woff2'); font-weight: 500; font-display: swap; }
-  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=6') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Medium-hero.woff2?v=7') format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'ChaiHwaljjak'; src: url('fonts/ChaiHwaljjak-Bold-hero.woff2?v=7') format('woff2'); font-weight: 700; font-display: swap; }
   /* 첫 화면: 삽화를 화면 가득, 제목은 삽화 위에 */
   .hero.hero-home { padding: 0; min-height: 0; display: block; }
   .hero-home .section-inner { max-width: none; position: relative; }
@@ -2200,14 +2200,83 @@ html[lang="en"] .hero-over h1, html[lang="en"] .ab-title h1, html[lang="en"] :ro
 .tb-go:hover svg { transform: translateX(3px); }
 .tb-go:hover { color: var(--accent); }
 
-/* 웨비나 '준비 중' 자리: 스터디 빈 카드와 같은 톤 */
-.webinar-card.wb-slot { background: linear-gradient(160deg, var(--place) 0%, color-mix(in srgb, var(--place) 86%, var(--accent)) 100%); border-color: color-mix(in srgb, var(--place-line) 60%, transparent); min-height: 260px; }
-.wb-slot .webinar-title { color: var(--ink); }
-.wb-slot-box { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: auto; }
-.wb-slot-box span { height: 64px; border-radius: 12px; background: rgba(255,255,255,.55); }
-.wb-slot-line { display: block; height: 14px; width: 40%; border-radius: 4px; background: rgba(255,255,255,.6); }
-.wb-slot-line.short { width: 70%; height: 20px; }
-.wb-ghost { border-color: transparent; }
-.wb-ghost:nth-child(2) { opacity: .55; }
-.wb-ghost:nth-child(3) { opacity: .28; }
-@media (max-width: 640px) { .wb-ghost { display: none; } }
+
+/* ── 캡슐 없애기: 버튼은 글자 버튼, 표시는 글자색으로 ──────────────── */
+/* 글자 버튼(링크·행동): 굵은 글자 + 초록 화살표 */
+.hp-call, .st-btn, .pt-doc-go, .ed-go, .sc-link, .pt-ghost, .st-links a, .notice-more-btn, .webinar-apply, .tb-go {
+  display: inline-flex; align-items: center; gap: .35rem; width: auto; min-height: 0; height: auto;
+  padding: .3rem 0; border: none; border-radius: 0; background: none; box-shadow: none;
+  color: var(--ink); font: inherit; font-size: .98rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: color .2s;
+}
+.hp-call::after, .st-btn::after, .pt-doc-go::after, .ed-go::after, .st-links a::after, .webinar-apply:not(:disabled)::after, .pt-ghost:not([download])::after {
+  content: '→'; color: var(--accent); transition: transform .2s; display: inline-block;
+}
+.hp-call:hover, .st-btn:hover, .pt-doc-go:hover, .ed-go:hover, .sc-link:hover, .pt-ghost:hover, .st-links a:hover, .notice-more-btn:hover, .webinar-apply:not(:disabled):hover {
+  background: none; border-color: transparent; color: var(--accent);
+}
+.hp-call:hover::after, .st-btn:hover::after, .pt-doc-go:hover::after, .ed-go:hover::after, .st-links a:hover::after, .webinar-apply:hover::after, .pt-ghost:hover::after { transform: translateX(3px); }
+.sc-link:hover svg { transform: translateX(3px); }
+.st-links { gap: .4rem 1.4rem; }
+.webinar-apply { align-self: flex-start; margin-top: auto; }
+.webinar-apply:disabled { background: none; color: var(--mute); font-weight: 600; cursor: default; }
+.notice-more-btn { margin-left: auto; margin-right: auto; color: var(--body); text-decoration: underline; text-underline-offset: 4px; }
+/* 사진 위 글자 버튼 */
+.abl-go { padding: .3rem 0; border-radius: 0; background: none; color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); font-weight: 700; }
+.abl-go:hover { background: none; color: #fff; }
+/* 닫기 같은 작은 글자 버튼 */
+.pr-x { border-radius: 0; background: none; color: #fff; padding: .4rem 0; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 표시(분류·상태): 배경 없이 글자색만 */
+.notice-badge, .notice-modal-badge, .cm-badge, .cs-badge, .ad-tag, .cm-who em {
+  padding: 0; border: none; border-radius: 0; background: none; min-width: 0; text-align: left;
+}
+.notice-badge.badge-new, .notice-modal-badge.badge-new { background: none; color: var(--red); }
+.notice-badge.badge-event, .notice-modal-badge.badge-event { background: none; border: none; color: var(--accent); }
+.notice-badge.badge-info, .notice-modal-badge.badge-info { background: none; border: none; color: var(--mute); }
+.cm-badge { color: var(--accent); font-size: .82rem; }
+.ad-tag { font-size: .8rem; }
+.ad-tag.warn { background: none; color: #B3261E; }
+.ad-tag.pin { background: none; color: var(--accent); }
+.ad-tag.mute { background: none; color: var(--mute); }
+
+/* 글쓰기 주제 고르기: 글자 + 밑줄 */
+.cm-chip { padding: .3rem 0 .45rem; border: none; border-radius: 0; background: none; color: var(--mute); font-size: .95rem; font-weight: 700; box-shadow: inset 0 -2px 0 transparent; }
+.cm-chip:hover { color: var(--ink); }
+.cm-chip.on { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+#cm-compose-cats { gap: 1.2rem; }
+
+/* 푸터 SNS: 아이콘 + 글자 */
+.ft-social { gap: 1.4rem; }
+.ft-social a { padding: .3rem 0; border-radius: 0; background: none; }
+.ft-social a:hover, .ft-social a:focus-visible { background: none; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 둥근 상자·알림: 캡슐 대신 살짝 둥근 사각형 */
+.cm-me { border-radius: 16px; }
+.sc-help { border-radius: 14px; }
+.cm-toast, .ad-toast { border-radius: 12px; }
+.cmx-pill, .wb-live { border-radius: 6px; }
+
+/* 관리자: 글자 버튼 + 글자 필터 */
+.ad-btn { padding: .35rem 0; border: none; border-radius: 0; background: none; color: var(--accent); font-weight: 700; }
+.ad-btn:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
+.ad-btn.ghost { background: none; color: var(--ink); }
+.ad-btn.ghost:hover { border-color: transparent; }
+.ad-btn.sm { padding: .25rem 0; font-size: .85rem; }
+.ad-btn.danger { color: #D93B40; }
+.ad-acts { gap: .3rem 1.1rem; }
+.ad-bar { gap: 1.2rem; }
+.ad-chips { gap: .3rem 1.3rem; }
+.ad-chip { padding: .3rem 0 .45rem; border: none; border-radius: 0; background: none; color: var(--mute); font-weight: 700; box-shadow: inset 0 -2px 0 transparent; }
+.ad-chip:hover { color: var(--ink); }
+.ad-chip.on { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.ad-sep { width: 1px; height: 1rem; background: var(--hair); }
+
+/* 웨비나 '준비 중'은 스터디와 같은 카드(.ed-list)를 써요 */
+.webinar-grid.is-empty { display: block; }
+.ws-panel > .mz-lead { max-width: none; }
+/* 링크로 쓴 주 버튼도 글자 버튼으로 (폼 제출 버튼은 그대로) */
+a.btn-primary { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem 0; border-radius: 0; background: none; color: var(--ink); font-weight: 700; text-decoration: none; }
+a.btn-primary::after { content: '→'; color: var(--accent); transition: transform .2s; }
+a.btn-primary:hover { background: none; color: var(--accent); }
+a.btn-primary:hover::after { transform: translateX(3px); }
