@@ -2282,3 +2282,12 @@ a.btn-primary { display: inline-flex; align-items: center; gap: .35rem; padding:
 a.btn-primary::after { content: '→'; color: var(--accent); transition: transform .2s; }
 a.btn-primary:hover { background: none; color: var(--accent); }
 a.btn-primary:hover::after { transform: translateX(3px); }
+
+/* 공간 페이지: 역할 목록 (카드·캡슐 없이 가는 선으로만) */
+.tb-roles { margin: 0; max-width: 46rem; border-top: 1px solid var(--hair); }
+.tb-roles > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hair); }
+.tb-roles dt { font-weight: 700; color: var(--ink); }
+.tb-roles dd { margin: 0; color: var(--body); line-height: 1.6; }
+.tb-sec .tb-note { margin-top: 1.4rem; }
+.tb-links { display: flex; flex-wrap: wrap; gap: .4rem 2rem; }
+@media (max-width: 560px) { .tb-roles > div { grid-template-columns: 1fr; gap: .25rem; } }
