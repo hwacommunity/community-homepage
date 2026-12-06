@@ -1993,3 +1993,16 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .tb-sig b { font-size: 1.5rem; } .tb-sig img { width: 48px; }
 }
 @media (max-width: 560px) { .tb-rules { grid-template-columns: 1fr 1fr; gap: .6rem; } .tb-rules li { min-height: 160px; padding: .8rem .8rem 0; } .tb-rules li > p { font-size: .78rem; } .tb-no-art img { width: 56px; } }
+
+/* 다른 페이지의 왼쪽 바로가기 목차 */
+.has-toc { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); max-width: 1160px; }
+.has-toc .tb-side { margin-top: .4rem; }
+.has-toc .tb-side ul { gap: .7rem; }
+.has-toc .tb-side a { display: block; line-height: 1.45; }
+.has-toc .toc-body { min-width: 0; }
+.lg-in.has-toc .toc-body { max-width: 760px; }
+.toc-target { scroll-margin-top: 90px; }
+@media (max-width: 900px) {
+  .has-toc { grid-template-columns: 1fr; gap: 1.6rem; }
+  .has-toc .tb-side { display: none; }
+}

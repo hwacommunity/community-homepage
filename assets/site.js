@@ -635,3 +635,35 @@ document.addEventListener('click', e => {
   dlg.addEventListener('click', e => { if (e.target === dlg) shut(); });
   dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
 })();
+
+/* 왼쪽 바로가기 목차
+   - 브랜드 페이지: .tb-side가 이미 있어요.
+   - 다른 페이지: data-toc="제목 선택자"를 붙인 상자에서 제목을 모아 목차를 만들어요. */
+(function () {
+  document.querySelectorAll('[data-toc]').forEach(box => {
+    const hs = [...box.querySelectorAll(box.dataset.toc)]; if (hs.length < 2) return;
+    const aside = document.createElement('aside');
+    aside.className = 'tb-side' + (box.dataset.tocMobile === 'hide' ? ' tb-side-mhide' : '');
+    aside.setAttribute('aria-label', '바로가기');
+    const ul = document.createElement('ul');
+    hs.forEach((h, i) => {
+      if (!h.id) h.id = 'sec-' + (i + 1);
+      h.classList.add('toc-target');
+      const a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim();
+      const li = document.createElement('li'); li.appendChild(a); ul.appendChild(li);
+    });
+    if (box.dataset.tocTitle) { const t = document.createElement('p'); t.className = 'tb-side-h'; t.textContent = box.dataset.tocTitle; aside.appendChild(t); }
+    aside.appendChild(ul);
+    const body = document.createElement('div'); body.className = 'toc-body';
+    while (box.firstChild) body.appendChild(box.firstChild);
+    box.classList.add('has-toc'); box.append(aside, body);
+  });
+  const links = [...document.querySelectorAll('.tb-side a[href^="#"]')]; if (!links.length) return;
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const onScroll = () => {
+    let cur = secs[0];
+    for (const s of secs) if (s.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s;
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+})();
