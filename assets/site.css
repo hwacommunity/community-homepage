@@ -1805,7 +1805,7 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .partner-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 
 /* 일정: 토스 월간 캘린더처럼 */
-.cal { margin-top: 2.4rem; --k-web: var(--accent); --k-off: #E0812F; --k-study: #3D7BD9; --k-etc: var(--mute); --sun: #E5484D; --sat: #3D7BD9; }
+.cal { margin-top: 2.4rem; --k-web: #5C792A; --k-off: #A9C25A; --k-study: #222222; --k-etc: #C4C4C4; --sun: #E5484D; --sat: #3D7BD9; }
 
 .cal .k-web { --k: var(--k-web); } .cal .k-off { --k: var(--k-off); } .cal .k-study { --k: var(--k-study); } .cal .k-etc { --k: var(--k-etc); }
 .cal-sum { margin-bottom: 2rem; }
@@ -1861,8 +1861,8 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .cal-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
 .cal-what strong { color: var(--ink); font-size: 1.02rem; }
 .cal-what small { color: var(--mute); font-size: .88rem; }
-.cal-kind { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 700; color: var(--k); }
-.cal-kind::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.cal-kind { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 700; color: var(--ink); }
+.cal-kind::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
 .cal-go { color: var(--mute); font-size: 1.4rem; padding-right: .4rem; }
 .cal-none { padding: 1.4rem 0; color: var(--mute); }
 /* 좁은 화면: 토스 앱 달력처럼 날짜만, 일정 있는 날은 색 동그라미 */
