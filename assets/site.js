@@ -547,7 +547,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   const render = key => {
     grid.innerHTML = SUBS[key].map(([cap, items], i) =>
-      `<div class="mega-col" style="--i:${i}"><p class="mega-cap">${cap}</p><ul>` +
+      `<div class="mega-col" style="--i:${i}"><ul>` +
       items.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join('') + '</ul></div>').join('');
   };
   const hide = () => {
