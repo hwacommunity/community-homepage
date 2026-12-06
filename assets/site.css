@@ -2295,4 +2295,5 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 
 /* AI 생성 이미지 표시: 캡슐 없이 작은 글자만 */
 .ai-mark { position: absolute; right: 1.5rem; bottom: 1.1rem; z-index: 3; font-size: .7rem; font-weight: 500; letter-spacing: 0; color: rgba(255,255,255,.92); text-shadow: 0 0 2px rgba(0,0,0,.6), 0 1px 4px rgba(0,0,0,.5); pointer-events: none; line-height: 1; }
-#notice-tabs { margin: 1.6rem 0 1.2rem; }
+#notice-tabs { margin: 1.6rem 0 .4rem; }
+#notice-tabs + .notice-list { border-top: none; }
