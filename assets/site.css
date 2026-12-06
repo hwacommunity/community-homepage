@@ -2712,3 +2712,14 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .ns-loading .ns-paper { animation: none; }
 .ns-loader { position: absolute; inset: 0; display: grid; place-items: center; }
 .ns-loader > * { width: 100%; }
+
+/* 번호 목록 v4: 카드가 직접 올라오고, 가운데에 가까울수록(--k) 밝고 크게, 초록 원이 차올라요 */
+.hc-lens, .hc-lens-ico { display: none; }
+.hc-row, .hc-row:not(.is-key), .hc-row.is-key { --k: 0; transition: none; font-weight: 600;
+  color: rgba(255,255,255, calc(.55 + .45 * var(--k)));
+  background: rgba(255,255,255, calc(.045 + .06 * var(--k)));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255, calc(.12 * var(--k)));
+  transform: scale(calc(.94 + .14 * var(--k))); will-change: transform, opacity; }
+.hc-row .hc-dot, .hc-row.is-key .hc-dot { position: relative; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: none; }
+.hc-row .hc-dot::before { content: ''; display: block; position: absolute; inset: 0; border-radius: 50%; opacity: var(--k);
+  background: radial-gradient(120% 120% at 30% 18%, #5C792A 0%, #7E9B3E 38%, #A9C25A 68%, #E6EECB 100%); }

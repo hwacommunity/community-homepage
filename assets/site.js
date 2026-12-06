@@ -739,43 +739,45 @@ document.addEventListener('click', e => {
   };
   const T = (ko, en) => window.hwaL ? window.hwaL(ko, en) : ko;
   // 세로로 늘어선 항목 중 가운데 하나가 또렷해요
-  // 7줄을 그려 두고, 가운데(4번째) 줄이 또렷해요. 천천히 한 줄씩 위로 올라가요
-  const N = 7, K = 3, OP = [1, .5, .16, 0];
-  const list = (rows, key, icon) => {
+  // 7줄을 그려 두고 천천히 한 줄씩 위로 올라가요. 줄마다 가운데에서 떨어진 거리(--k)에 따라
+  // 카드 밝기·크기·초록 원이 매 프레임 이어서 바뀌어서, 바꿔치기나 깜빡임 없이 카드 자체가 올라와요.
+  const N = 7, K = 3;
+  const list = (rows, key) => {
     const start = (key - K + rows.length * 3) % rows.length;
-    const html = Array.from({ length: N }, (_, i) => `<div class="hc-row${i === K ? ' is-key' : ''}" style="opacity:${OP[Math.abs(i - K)]}"><span class="hc-dot">${ico(I[icon])}</span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
-    // 가운데 자리(렌즈)와 아이콘은 고정되어 있고, 글자 줄만 그 뒤로 지나가요
-    return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><span class="hc-lens"></span><div class="hc-track">${html}</div><span class="hc-lens-ico">${ico(I[icon])}</span></div>`;
+    const html = Array.from({ length: N }, (_, i) => `<div class="hc-row"><span class="hc-dot"></span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
+    return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><div class="hc-track">${html}</div></div>`;
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function roll(box) {
     const track = box.querySelector('.hc-track'), items = JSON.parse(decodeURIComponent(box.dataset.items));
     let start = +box.dataset.start, seen = false, busy = false;
-    const paint = off => [...track.children].forEach((r, i) => { const d = i - K - off; r.classList.toggle('is-key', d === 0); r.style.opacity = OP[Math.min(3, Math.abs(d))]; });
+    const paint = off => [...track.children].forEach((r, i) => {
+      const d = Math.abs(i - K - off);
+      r.style.setProperty('--k', Math.max(0, 1 - d).toFixed(3));
+      r.style.opacity = Math.max(0, d <= 1 ? 1 - .5 * d : d <= 2 ? .5 - .34 * (d - 1) : .16 - .16 * (d - 2)).toFixed(3);
+    });
+    paint(0);
     function step() {
       if (busy || !seen || document.hidden || still.matches) return;
       busy = true;
-      const rs = track.children, dy = rs[1].offsetTop - rs[0].offsetTop;
-      track.style.transition = 'transform 1.1s cubic-bezier(.65,0,.35,1)';
-      track.style.transform = `translateY(${-dy}px)`;
-      // 줄이 가운데를 지나는 순간에 한 번에 바꿔요 (아이콘이 겹쳐 깜빡이지 않게)
-      setTimeout(() => paint(1), 450);
-      setTimeout(() => {
+      const rs = track.children, dy = rs[1].offsetTop - rs[0].offsetTop, t0 = performance.now(), dur = 1200;
+      (function frame(now) {
+        const t = Math.min(1, (now - t0) / dur), o = ease(t);
+        track.style.transform = `translateY(${(-dy * o).toFixed(2)}px)`; paint(o);
+        if (t < 1) return requestAnimationFrame(frame);
         const first = track.firstElementChild;
         first.querySelector('.hc-txt').textContent = items[(start + N) % items.length];
-        track.style.transition = 'none'; [...track.children].forEach(r => r.style.transition = 'none');
-        track.appendChild(first); track.style.transform = 'none'; start++;
-        paint(0); void track.offsetHeight;
-        track.style.transition = ''; [...track.children].forEach(r => r.style.transition = '');
+        track.appendChild(first); track.style.transform = 'none'; start++; paint(0);
         busy = false;
-      }, 1150);
+      })(t0);
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
-    setInterval(step, 2800);
+    setInterval(step, 3000);
   }
   const S = {
-    heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2, 'phone'),
-    books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2, 'book'),
+    heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2),
+    books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2),
     // 달력: 흐린 날짜들 사이에 새 일정 하루만 초록
     calendar: () => {
       const wd = T('일 월 화 수 목 금 토', 'S M T W T F S').split(' ');
