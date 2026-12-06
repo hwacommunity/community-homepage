@@ -2199,3 +2199,15 @@ html[lang="en"] .hero-over h1, html[lang="en"] .ab-title h1, html[lang="en"] :ro
 .tb-go svg { width: 17px; height: 17px; color: var(--accent); transition: transform .2s; }
 .tb-go:hover svg { transform: translateX(3px); }
 .tb-go:hover { color: var(--accent); }
+
+/* 웨비나 '준비 중' 자리: 스터디 빈 카드와 같은 톤 */
+.webinar-card.wb-slot { background: linear-gradient(160deg, var(--place) 0%, color-mix(in srgb, var(--place) 86%, var(--accent)) 100%); border-color: color-mix(in srgb, var(--place-line) 60%, transparent); min-height: 260px; }
+.wb-slot .webinar-title { color: var(--ink); }
+.wb-slot-box { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: auto; }
+.wb-slot-box span { height: 64px; border-radius: 12px; background: rgba(255,255,255,.55); }
+.wb-slot-line { display: block; height: 14px; width: 40%; border-radius: 4px; background: rgba(255,255,255,.6); }
+.wb-slot-line.short { width: 70%; height: 20px; }
+.wb-ghost { border-color: transparent; }
+.wb-ghost:nth-child(2) { opacity: .55; }
+.wb-ghost:nth-child(3) { opacity: .28; }
+@media (max-width: 640px) { .wb-ghost { display: none; } }

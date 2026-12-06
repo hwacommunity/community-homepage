@@ -16,9 +16,18 @@
     const T = window.hwaTopics || [];
     const list = T.length ? all.filter(x => T.includes(x.area)) : all;
     if (!list.length) {
-      grid.innerHTML = all.length
-        ? '<p class="wb-empty">선택한 주제의 웨비나가 아직 없어요. 다른 주제를 골라 보세요.</p>'
-        : '<p class="wb-empty">다음 웨비나를 준비하고 있어요. 일정이 정해지면 공지사항으로 알려 드릴게요.</p>';
+      // 스터디와 같은 '준비 중' 자리: 첫 칸에만 안내, 나머지는 흐린 빈 카드
+      const EN = window.hwaLang === 'en';
+      const tag = T.length === 1 ? esc(T[0]) : (EN ? 'Webinar' : '웨비나');
+      const head = all.length
+        ? (EN ? 'No webinars on the selected topics yet' : '선택한 주제의 웨비나를 준비하고 있어요')
+        : (EN ? 'Our next webinar is in the works' : '다음 웨비나를 준비하고 있어요');
+      const bars = '<div class="wb-slot-box"><span></span><span></span></div>';
+      grid.innerHTML = [0, 1, 2].map(i => `<div class="webinar-card wb-slot${i ? ' wb-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
+        ${i ? `<span class="wb-slot-line"></span><span class="wb-slot-line short"></span>` : `<div class="webinar-no">${tag}<span class="webinar-area">· ${EN ? 'Coming soon' : '준비 중'}</span></div>
+        <div class="webinar-title">${head}<span>일정이 정해지면 이곳과 공지사항으로 알려 드릴게요.</span></div>`}
+        ${bars}
+      </div>`).join('');
       return;
     }
     grid.innerHTML = list.map((w, i) => {

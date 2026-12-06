@@ -749,5 +749,6 @@ window.HWA_EN = {
 "공간 목차": "Spaces",
 "선택한 주제의 웨비나가 아직 없어요. 다른 주제를 골라 보세요.": "No webinars on the selected topics yet. Try another topic.",
 "정하지 않음": "None",
-"전체 보기": "Show all"
+"전체 보기": "Show all",
+"일정이 정해지면 이곳과 공지사항으로 알려 드릴게요.": "We'll post it here and in Notices once the date is set."
 };
