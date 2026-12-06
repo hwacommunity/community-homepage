@@ -2342,4 +2342,43 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 @keyframes mole-crumb-r { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(7px, -9px); } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mole-body, .mole-eyes, .mole-crumbs circle { animation: none; }
+}
 .cal-loading .mole-load { min-height: 120px; }
+
+/* 보도·영상 > 뉴스 기사: 신문 가판대 */
+.ns-stand { --mx: 0; position: relative; padding: clamp(2.2rem, 4vw, 3rem) clamp(1rem, 3vw, 2.2rem) .6rem; border-radius: 24px; background: linear-gradient(180deg, #F4F5F6, #ECEEF0); }
+.ns-row { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.6rem, 1.6vw, 1.2rem); padding: 0 .4rem; margin-bottom: clamp(2.4rem, 4vw, 3rem); perspective: 1000px; height: clamp(170px, 20vw, 240px); align-items: end; }
+.ns-lip { position: absolute; left: -.6rem; right: -.6rem; bottom: -8px; height: 24%; z-index: 2; border-radius: 6px 6px 10px 10px; background: linear-gradient(180deg, #F9FAFA 0, #E2E4E7 14%, #D5D8DC 100%); box-shadow: 0 1px 0 #fff inset, 0 10px 18px -10px rgba(30,35,40,.35); pointer-events: none; }
+.ns-paper { position: relative; z-index: 1; display: block; height: 100%; color: var(--ink); text-decoration: none; transform-origin: 50% 100%;
+  transform: translateY(0) rotateX(14deg) rotateY(calc(var(--mx) * 7deg)) rotateZ(var(--r, 0deg));
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), z-index 0s .25s; animation: ns-in .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
+.ns-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .45rem; padding: 9% 9% 0; background: #FBFBF9; border-radius: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 8px 18px -8px rgba(30,35,40,.28); overflow: hidden; }
+.ns-sheet::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.05); }
+.ns-mast { font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif; font-weight: 800; font-size: clamp(.8rem, 1.3vw, 1.05rem); letter-spacing: -.02em; padding-bottom: .35rem; border-bottom: 2px solid var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-date { font-size: .66rem; color: var(--mute); border-bottom: 1px solid var(--hair); padding-bottom: .3rem; min-height: 1.2em; }
+.ns-head { font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif; font-weight: 700; font-size: clamp(.78rem, 1.15vw, .98rem); line-height: 1.38; letter-spacing: -.03em; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ns-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--soft); }
+.ns-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35); }
+.ns-lines { display: flex; flex-direction: column; gap: 5px; margin-top: .2rem; }
+.ns-lines i { display: block; height: 4px; border-radius: 2px; background: #E6E6E3; }
+.ns-lines i:nth-child(3n) { width: 72%; }
+.ns-cap { position: absolute; left: 0; right: 0; top: -1.9rem; display: flex; justify-content: center; align-items: center; gap: .25rem; font-size: .8rem; font-weight: 700; color: var(--accent); opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.ns-cap svg { width: 13px; height: 13px; }
+a.ns-paper:hover, a.ns-paper:focus-visible { z-index: 3; transition: transform .5s cubic-bezier(.2,.8,.2,1), z-index 0s; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.04); }
+a.ns-paper:hover .ns-sheet, a.ns-paper:focus-visible .ns-sheet { box-shadow: 0 24px 40px -12px rgba(30,35,40,.35); }
+a.ns-paper:hover .ns-cap, a.ns-paper:focus-visible .ns-cap { opacity: 1; transform: none; }
+a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ns-paper.is-blank .ns-sheet { background: #FAFAFA; }
+.ns-paper.is-blank:not(:first-child) .ns-sheet { opacity: .7; }
+.ns-paper.is-blank .ns-head { color: var(--mute); }
+.ns-note { margin: 1.4rem 0 0; font-size: .92rem; color: var(--body); }
+.ns-note a { color: var(--accent); font-weight: 700; }
+@keyframes ns-in { from { opacity: 0; transform: translateY(-40px) rotateX(14deg); } }
+@media (max-width: 720px) {
+  .ns-row { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 190px; }
+  .ns-lip { height: 24%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-paper { animation: none; transition: none; transform: none; }
+  a.ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-20%); }
+}

@@ -44,6 +44,38 @@
         </span></a></li>`;
     }
 
+    /* 뉴스 기사: 가판대 선반에 신문이 꽂혀 있어요. 마우스를 올리면 한 부가 쑥 올라와요 */
+    function paper(x, i) {
+      const date = esc(String(x.date || '').replace(/-/g, '.')), img = safeUrl(x.image);
+      return `<a class="ns-paper" href="${esc(x.url)}" target="_blank" rel="noopener" style="--i:${i};--r:${((i * 37) % 5 - 2) * .6}deg">
+        <span class="ns-sheet">
+          <span class="ns-mast">${esc(x.source || '뉴스')}</span>
+          <span class="ns-date">${date}</span>
+          <span class="ns-head">${esc(x.title)}</span>
+          ${img ? `<span class="ns-img"><img src="${esc(img)}" alt="" loading="lazy"></span>` : ''}
+          <span class="ns-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </span>
+        <span class="ns-cap">원문 보기${OUT}</span>
+      </a>`;
+    }
+    function blank(i, soon) {
+      return `<div class="ns-paper is-blank" style="--i:${i};--r:${((i * 37) % 5 - 2) * .6}deg"${i ? ' aria-hidden="true"' : ''}>
+        <span class="ns-sheet">
+          <span class="ns-mast">${i ? '' : '화커뮤니티'}</span>
+          <span class="ns-date"></span>
+          <span class="ns-head">${i ? '' : soon}</span>
+          <span class="ns-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </span>
+      </div>`;
+    }
+    function stand(mine, soon) {
+      const papers = mine.length ? mine.map(paper) : [0, 1, 2, 3].map(i => blank(i, soon));
+      const rows = []; const per = matchMedia('(max-width: 720px)').matches ? 2 : 4;
+      for (let i = 0; i < papers.length; i += per) rows.push(papers.slice(i, i + per));
+      return `<div class="ns-stand">${rows.map(r => `<div class="ns-row">${r.join('')}<span class="ns-lip" aria-hidden="true"></span></div>`).join('')}</div>
+        ${mine.length ? '' : '<p class="ns-note" data-en="If you know of a good article, let us know via &lt;a href=&quot;contact.html&quot;&gt;Contact&lt;/a&gt;.">좋은 기사를 알고 계시면 <a href="contact.html">문의하기</a>로 알려 주세요.</p>'}`;
+    }
+
     function draw() {
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
         const n = items.filter(x => x.type === k).length;
@@ -53,6 +85,7 @@
       list.innerHTML = keys.map(k => {
         const [name, desc, soon] = SECTIONS[k];
         const mine = items.filter(x => x.type === k);
+        if (k === 'article') return `<li class="mz-sec">${stand(mine, soon)}</li>`;
         const body = mine.length ? mine.map(card).join('') : [0, 1, 2].map(i => `<li class="pr-slot${i ? ' pr-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
             <span class="pr-thumb pr-thumb-slot">${i ? '' : `<span class="pr-type">${name}</span><span class="pr-ttl">${soon}</span>`}</span>
             ${i ? '' : `<span class="pr-body"><span class="pr-meta">${name}</span><h3>${soon}</h3><p>좋은 자료를 알고 계시면 문의하기로 알려 주세요.</p></span>`}
@@ -61,6 +94,16 @@
       }).join('');
     }
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); };
+
+    // 화면 폭이 바뀌면 선반 한 줄의 신문 수(4 ↔ 2)를 다시 맞춰요
+    matchMedia('(max-width: 720px)').addEventListener('change', () => { if (cur === 'article') draw(); });
+    // 가판대: 마우스 위치에 따라 신문들이 살짝 따라 기울어요
+    list.addEventListener('pointermove', e => {
+      const st = e.target.closest('.ns-stand'); if (!st) return;
+      const b = st.getBoundingClientRect();
+      st.style.setProperty('--mx', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
+    });
+    list.addEventListener('pointerleave', () => { const st = list.querySelector('.ns-stand'); if (st) st.style.setProperty('--mx', 0); }, true);
 
     // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
     list.addEventListener('click', e => {
