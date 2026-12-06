@@ -1829,3 +1829,8 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .ft-org { flex-direction: column; }
   .ft-org > span + span::before { display: none; }
 }
+/* 함께하는 곳 로고 링크 */
+.partner-link { display: block; border-radius: 8px; }
+.partner-link .partner-mark { transition: opacity .2s ease; }
+.partner-link:hover .partner-mark, .partner-link:focus-visible .partner-mark { opacity: .9; }
+.partner-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
