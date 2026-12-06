@@ -3,11 +3,46 @@ rules_version = '2';
 // - 글과 댓글은 로그인한 회원만 읽고 쓸 수 있어요.
 // - 작성자는 프로필 닉네임으로만 기록되고, 이메일은 저장하지 않아요.
 // - 자기 글·댓글만 지울 수 있어요. (글쓴이는 자기 글에 달린 댓글도 지울 수 있어요.)
+// - 관리자: admins/{uid} 문서가 있는 회원이에요. 이 문서는 Firebase 콘솔에서만 만들 수 있어요.
+//   관리자는 공지·일정·웨비나·스터디·매거진·보도를 쓰고, 접수함을 보고, 커뮤니티 글·댓글을 지울 수 있어요.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
     function myNick() { return get(/databases/$(db)/documents/profiles/$(request.auth.uid)).data.nickname; }
     function textOk(s, min, max) { return s is string && s.size() >= min && s.size() <= max; }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+
+    // 관리자 표시: 본인 것만 읽을 수 있고, 쓰기는 콘솔에서만
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // 사이트 콘텐츠: 누구나 읽고, 관리자만 써요
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /{col}/{docId} {
+      allow read: if col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press'];
+      allow write: if isAdmin() && col in ['notices', 'events', 'webinars', 'courses', 'magazine', 'press'];
+    }
+
+    // 문의·신청: 누구나 보낼 수 있고, 관리자만 읽고 처리해요
+    match /inquiries/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['type', 'target', 'name', 'contact', 'email', 'message', 'status', 'createdAt'])
+        && request.resource.data.type in ['문의', '소모임', '웨비나']
+        && textOk(request.resource.data.name, 1, 40)
+        && textOk(request.resource.data.contact, 0, 100)
+        && textOk(request.resource.data.email, 0, 100)
+        && textOk(request.resource.data.target, 0, 120)
+        && textOk(request.resource.data.message, 0, 3000)
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'done'];
+    }
 
     match /profiles/{uid} {
       allow read: if signedIn();
@@ -42,7 +77,7 @@ service cloud.firestore {
            || request.resource.data.commentCount == resource.data.commentCount - 1))
       );
 
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
 
       match /comments/{commentId} {
         allow read: if signedIn();
@@ -53,7 +88,8 @@ service cloud.firestore {
           && textOk(request.resource.data.body, 1, 1000)
           && request.resource.data.createdAt == request.time;
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid
-          || get(/databases/$(db)/documents/posts/$(postId)).data.uid == request.auth.uid);
+          || get(/databases/$(db)/documents/posts/$(postId)).data.uid == request.auth.uid
+          || isAdmin());
       }
     }
   }

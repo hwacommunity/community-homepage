@@ -24,9 +24,10 @@ window.HWA_COURSES = [
   const safeUrl = u => /^https?:\/\//.test(u || '') ? u : '';
   const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('ed-tabs'), list = document.getElementById('ed-list');
     if (!tabs || !list) return;
+    const remote = window.hwaContent ? await window.hwaContent('courses') : null; if (remote) window.HWA_COURSES = remote;
     const items = window.HWA_COURSES || [];
     const AREAS = ['전체', ...(window.HWA_AREAS || [])];
     let cur = '전체';

@@ -1,3 +1,20 @@
+/* 관리자 페이지에서 관리하는 콘텐츠 불러오기
+   관리자가 '관리 시작'한 항목만 Firebase에서 읽고, 아니면 null (각 파일에 적힌 기본 내용을 써요) */
+window.hwaContent = function (name) {
+  return new Promise(function (res) {
+    var H = window.HWA; if (!H || !H.ready) return res(null);
+    var t = setTimeout(function () { res(null); }, 3000);
+    H.ready.then(function (h) { return h.loadContent ? h.loadContent(name) : null; })
+      .then(function (r) { clearTimeout(t); res(Array.isArray(r) ? r : null); })
+      .catch(function () { clearTimeout(t); res(null); });
+  });
+};
+/* 문의·신청 보내기 (관리자 페이지 접수함으로 가요) */
+window.hwaSubmit = function (data) {
+  var H = window.HWA; if (!H || !H.ready) return Promise.reject(new Error('not-ready'));
+  return H.ready.then(function (h) { return h.submitInquiry(data); });
+};
+
 /* 소셜 채널 주소: 주소를 넣으면 푸터에 그 버튼이 나타나요 (비워 두면 숨겨요) */
 var HWA_SNS = {
   youtube: 'https://www.youtube.com/@화커뮤니티',
@@ -27,10 +44,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* 화커뮤니티 — shared page script */
 document.addEventListener('DOMContentLoaded', function () {
-  const ADMIN_CODE = 'hwa2026';
 
   /* ── 공지 데이터 ── */
-  const noticeData = [
+  let noticeData = [
     { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (일) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
     { badge:'이벤트', bc:'badge-event', title:'봄맞이 오프라인 소모임 참가자 모집 (~4/10)', date:'2026.03.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n따뜻한 봄을 맞아 소규모 오프라인 모임을 진행합니다!\n\n📅 일시: 2026년 4월 12일 (일) 오후 2시\n📍 장소: 안산시 (신청 후 상세 안내)\n👥 인원: 최대 10명 (선착순)\n💰 비용: 무료 (음료 및 다과 제공)\n\n신청 마감은 4월 10일까지입니다.` },
     { badge:'안내', bc:'badge-info', title:"3월 웨비나 '나를 이해하는 시간' 다시보기 공개", date:'2026.03.15', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 3월 8일 진행된 웨비나 다시보기 영상이 공개되었습니다.\n\n인스타그램(@withyou_hwa)을 통해 링크를 공유드릴 예정입니다.` },
@@ -40,7 +56,8 @@ document.addEventListener('DOMContentLoaded', function () {
     { badge:'이벤트', bc:'badge-event', title:'설 연휴 특별 온라인 채팅방 운영 안내', date:'2026.01.25', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n설 연휴 기간 특별 온라인 채팅방을 운영합니다.\n\n📅 운영 기간: 2026년 1월 28일 ~ 1월 30일\n💬 방식: 오픈 카카오톡 채팅방\n\n링크는 인스타그램을 통해 공유드립니다.` },
     { badge:'안내', bc:'badge-info', title:'화커뮤니티 2025 연간 활동 결과 보고', date:'2025.12.31', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n📊 2025년 주요 활동 결과\n- 웨비나 총 12회 / 참여자 누적 340명\n- 오프라인 모임 6회 / 참여자 누적 89명\n- 신규 멤버 가입 총 52명\n\n2026년에도 함께해 주세요!` }
   ];
-  const noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
+  window.HWA_NOTICES_DEFAULT = noticeData; // 관리자 페이지의 '관리 시작'에서 가져가요
+  let noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
 
   const $ = id => document.getElementById(id);
   const hasNotice = !!$('notice-list');
@@ -66,6 +83,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   if (hasNotice) renderNoticeList();
+  if (hasNotice) window.hwaContent('notices').then(r => {
+    if (!r) return;
+    const BC = { 'NEW': 'badge-new', '이벤트': 'badge-event' };
+    noticeData = r.filter(n => n.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+      .map(n => ({ badge: n.badge || '안내', bc: BC[n.badge] || 'badge-info', title: n.title, date: String(n.date || '').replace(/-/g, '.'), body: n.body || '' }));
+    noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
+    renderNoticeList();
+    const more = document.getElementById('notice-more-btn'); if (more) more.style.display = noticeData.length > 5 ? '' : 'none';
+  });
 
   /* ── 공지 더보기 ── */
   let noticeExpanded = false;
@@ -76,20 +102,14 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ── 공지 모달 ── */
-  let curIdx = null, isAdmin = false;
+  let curIdx = null;
 
   function openNoticeModal(idx) {
-    curIdx = idx; isAdmin = false;
+    curIdx = idx;
     noticeState[idx].views++;
     renderNoticeList();
     renderNoticeModal();
     document.getElementById('notice-modal').classList.add('active');
-    document.getElementById('admin-code-row').style.display = 'none';
-    document.getElementById('admin-code-err').style.display = 'none';
-    document.getElementById('admin-code-input').value = '';
-    document.getElementById('edit-mode-btn').style.display = 'none';
-    document.getElementById('admin-toggle-btn').style.display = '';
-    document.getElementById('edit-area').style.display = 'none';
     document.getElementById('nm-body').style.display = 'block';
   }
 
@@ -143,38 +163,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const s = noticeState[curIdx];
     s.liked = !s.liked; s.likes += s.liked ? 1 : -1;
     renderNoticeModal(); renderNoticeList();
-  });
-  document.getElementById('admin-toggle-btn').addEventListener('click', () => {
-    if (isAdmin) return;
-    const row = document.getElementById('admin-code-row');
-    row.style.display = row.style.display === 'flex' ? 'none' : 'flex';
-    document.getElementById('admin-code-err').style.display = 'none';
-  });
-  document.getElementById('admin-code-confirm').addEventListener('click', () => {
-    if (document.getElementById('admin-code-input').value === ADMIN_CODE) {
-      isAdmin = true;
-      document.getElementById('admin-code-row').style.display = 'none';
-      document.getElementById('admin-toggle-btn').style.display = 'none';
-      document.getElementById('edit-mode-btn').style.display = 'flex';
-      document.getElementById('admin-code-err').style.display = 'none';
-    } else {
-      document.getElementById('admin-code-err').style.display = 'block';
-    }
-  });
-  document.getElementById('edit-mode-btn').addEventListener('click', () => {
-    document.getElementById('edit-textarea').value = noticeData[curIdx].body;
-    document.getElementById('edit-area').style.display = 'block';
-    document.getElementById('nm-body').style.display = 'none';
-  });
-  document.getElementById('edit-save').addEventListener('click', () => {
-    noticeData[curIdx].body = document.getElementById('edit-textarea').value;
-    document.getElementById('edit-area').style.display = 'none';
-    document.getElementById('nm-body').style.display = 'block';
-    document.getElementById('nm-body').textContent = noticeData[curIdx].body;
-  });
-  document.getElementById('edit-cancel').addEventListener('click', () => {
-    document.getElementById('edit-area').style.display = 'none';
-    document.getElementById('nm-body').style.display = 'block';
   });
   document.getElementById('notice-modal-close').addEventListener('click', () => document.getElementById('notice-modal').classList.remove('active'));
   document.getElementById('notice-modal').addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('notice-modal').classList.remove('active'); });
@@ -269,30 +257,49 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ── 웨비나 모달 ── */
   if ($('webinar-modal')) {
-  document.querySelectorAll('.webinar-apply').forEach(btn => {
-    btn.addEventListener('click', function () {
-      document.getElementById('modal-title').textContent = this.dataset.webinar+' 웨비나 신청';
-      document.getElementById('webinar-modal-content').style.display='block';
-      document.getElementById('modal-success').style.display='none';
-      document.getElementById('webinar-modal').classList.add('active');
-    });
+  let curWebinar = '';
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.webinar-apply'); if (!btn) return;
+    curWebinar = btn.dataset.webinar || '';
+    document.getElementById('modal-title').textContent = curWebinar + ' 웨비나 신청';
+    document.getElementById('webinar-modal-content').style.display='block';
+    document.getElementById('modal-success').style.display='none';
+    document.getElementById('webinar-modal').classList.add('active');
   });
   document.getElementById('webinar-close').addEventListener('click', () => document.getElementById('webinar-modal').classList.remove('active'));
   document.getElementById('webinar-modal').addEventListener('click', e => { if(e.target===e.currentTarget) document.getElementById('webinar-modal').classList.remove('active'); });
-  document.getElementById('webinar-submit').addEventListener('click', () => {
-    document.getElementById('webinar-modal-content').style.display='none';
-    document.getElementById('modal-success').style.display='block';
+  document.getElementById('webinar-submit').addEventListener('click', async function () {
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('m-name') || (!v('m-email') && !v('m-phone'))) { alert('이름과 이메일 또는 연락처를 입력해 주세요.'); return; }
+    this.disabled = true;
+    try {
+      await window.hwaSubmit({ type: '웨비나', target: curWebinar, name: v('m-name'), contact: v('m-phone'), email: v('m-email'), message: '' });
+      ['m-name','m-email','m-phone'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('webinar-modal-content').style.display='none';
+      document.getElementById('modal-success').style.display='block';
+    } catch (err) { console.error(err); alert('신청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    finally { this.disabled = false; }
   });
   }
 
   /* ── 오프라인 / 문의 ── */
-  if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', () => {
-    if (!document.getElementById('off-name').value||!document.getElementById('off-phone').value) { alert('이름과 연락처를 입력해 주세요.'); return; }
-    alert('✅ 참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
+  const sendForm = async (btn, data, ids, ok) => {
+    btn.disabled = true;
+    try { await window.hwaSubmit(data); ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); alert(ok); }
+    catch (err) { console.error(err); alert('보내지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    finally { btn.disabled = false; }
+  };
+  const val = id => (document.getElementById(id) || {}).value?.trim() || '';
+  if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', function () {
+    if (!val('off-name') || !val('off-phone')) { alert('이름과 연락처를 입력해 주세요.'); return; }
+    const title = (document.querySelector('.offline-info h3') || {}).textContent || '오프라인 소모임';
+    sendForm(this, { type: '소모임', target: title.trim(), name: val('off-name'), contact: val('off-phone'), email: '', message: [val('off-age') && '나이대: ' + val('off-age'), val('off-intro')].filter(Boolean).join('\n') },
+      ['off-name','off-phone','off-age','off-intro'], '참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
   });
-  if ($('contact-submit')) document.getElementById('contact-submit').addEventListener('click', () => {
-    if (!document.getElementById('c-name').value||!document.getElementById('c-contact').value||!document.getElementById('c-msg').value) { alert('모든 항목을 입력해 주세요.'); return; }
-    alert('✅ 문의가 접수되었어요!\n빠르게 답변드릴게요 :)');
+  if ($('contact-submit')) document.getElementById('contact-submit').addEventListener('click', function () {
+    if (!val('c-name') || !val('c-contact') || !val('c-msg')) { alert('모든 항목을 입력해 주세요.'); return; }
+    sendForm(this, { type: '문의', target: '', name: val('c-name'), contact: val('c-contact'), email: '', message: val('c-msg') },
+      ['c-name','c-contact','c-msg'], '문의가 접수되었어요!\n빠르게 답변드릴게요 :)');
   });
 
   /* ── 모바일 메뉴 ── */

@@ -22,9 +22,10 @@ window.HWA_EVENTS = [
   const ampm = t => { if (!/^\d\d?:\d\d$/.test(t || '')) return t || ''; let [h, mi] = t.split(':').map(Number); const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12; return `${ap} ${h}:${pad(mi)}`; };
   const kcls = x => KIND[x.kind] || 'k-etc';
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const box = document.getElementById('cal');
     if (!box) return;
+    const remote = window.hwaContent ? await window.hwaContent('events') : null; if (remote) window.HWA_EVENTS = remote;
     const ev = (window.HWA_EVENTS || []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.date)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
     const today = key(new Date());
     const next = ev.find(x => x.date >= today);

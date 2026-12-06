@@ -22,9 +22,10 @@ window.HWA_MAGAZINE = [
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = u => /^(https?:\/\/|assets\/)/.test(u || '') ? u : '';
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('mz-tabs'), grid = document.getElementById('mz-grid');
     if (!tabs || !grid) return;
+    const remote = window.hwaContent ? await window.hwaContent('magazine') : null; if (remote) window.HWA_MAGAZINE = remote;
     const items = (window.HWA_MAGAZINE || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     let cur = 'all';
     const draw = () => {
