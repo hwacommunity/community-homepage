@@ -84,7 +84,7 @@
       const cs = getComputedStyle(document.documentElement);
       PAL = {
         light: { lit: hex(cs.getPropertyValue('--accent')), off: hex(cs.getPropertyValue('--hair')), ink: hex(cs.getPropertyValue('--ink')), mute: hex(cs.getPropertyValue('--mute')) },
-        dark: { lit: [143, 136, 234], off: [58, 60, 86], ink: [255, 255, 255], mute: [150, 152, 175] },
+        dark: { lit: [171, 198, 83], off: [56, 62, 48], ink: [255, 255, 255], mute: [158, 164, 148] },
       };
     }
     const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));

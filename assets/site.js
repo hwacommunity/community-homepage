@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var meta = document.querySelector('meta[name="theme-color"]');
     function label() {
       var dark = root.getAttribute('data-theme') === 'dark';
-      if (meta) meta.setAttribute('content', dark ? '#121726' : '#ffffff');
+      if (meta) meta.setAttribute('content', dark ? '#13160F' : '#ffffff');
       var t = dark ? '아침 풍경으로 보기' : '밤 풍경으로 보기';
       btn.setAttribute('aria-label', t); btn.title = t;
     }
