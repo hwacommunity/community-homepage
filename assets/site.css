@@ -2616,3 +2616,24 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .pr-info { display: flex; align-items: flex-start; gap: .55rem; margin: -.6rem 0 1.4rem; padding: .85rem 1.05rem; border-radius: 14px; background: var(--soft); color: var(--body); font-size: .9rem; line-height: 1.6; word-break: keep-all; }
 .pr-info svg { width: 18px; height: 18px; flex: none; margin-top: .14rem; color: var(--mute); }
 .ns-ctl { margin-top: 0; }
+
+/* 하단 콜아웃 높이 약 70%로 */
+.hw-call, .hw-call-art { min-height: 240px; }
+.hw-call-txt { padding-top: clamp(1.4rem, 3vw, 2.4rem); padding-bottom: clamp(1.4rem, 3vw, 2.3rem); gap: 1.6rem; }
+.hw-call-t { font-size: clamp(1.35rem, 2.2vw, 1.8rem); }
+.hw-call-lab { top: clamp(1.4rem, 3vw, 2.4rem); }
+.hw-call-art > .hc-list, .hw-call-art > .hc-chat { transform: translate(-50%, -50%) scale(.78); }
+.hw-call-art > .hc-cal { top: 52%; transform: translate(-50%, -50%) scale(.7); }
+.hw-glow { width: 280px; height: 280px; }
+@media (max-width: 860px) {
+  .hw-call-art { min-height: 210px; }
+  .hw-call-art > .hc-list, .hw-call-art > .hc-chat { top: 58%; transform: translate(-50%, -50%) scale(.66); }
+  .hw-call-art > .hc-cal { top: 58%; transform: translate(-50%, -50%) scale(.58); }
+  .hw-call-txt { padding-top: .2rem; }
+}
+@media (min-width: 861px) {
+  .hw-call-txt { padding-top: 1.8rem; padding-bottom: 1.7rem; gap: 1rem; }
+  .hw-call-lab { top: 1.8rem; }
+  .hw-call-foot p { line-height: 1.65; }
+  .hw-call-go .tb-go { margin-top: .7rem; }
+}
