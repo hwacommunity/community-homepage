@@ -2723,3 +2723,8 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .hc-row .hc-dot, .hc-row.is-key .hc-dot { position: relative; width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: none; }
 .hc-row .hc-dot::before { content: ''; display: block; position: absolute; inset: 0; border-radius: 50%; opacity: var(--k);
   background: radial-gradient(120% 120% at 30% 18%, #5C792A 0%, #7E9B3E 38%, #A9C25A 68%, #E6EECB 100%); }
+/* 초록 원: 흰색 비율을 늘리고 그레인(입자) 질감 */
+.hc-row .hc-dot::before { background: radial-gradient(130% 130% at 28% 12%, #5C792A 0%, #84A23F 26%, #B8CF72 46%, #E4EDC6 64%, #FFFFFF 86%); }
+.hc-row .hc-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: calc(.55 * var(--k)); mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 80px 80px; }
+.hc-row .hc-dot::before { background: linear-gradient(168deg, #5C792A 0%, #8DAA45 28%, #C2D684 50%, #EEF3DD 70%, #FFFFFF 88%); }
