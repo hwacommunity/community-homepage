@@ -1,16 +1,7 @@
-/* 웨비나
- * 관리자 페이지에서 '관리 시작'을 하면 그곳에 등록한 웨비나가 대신 나와요.
- *   title:    강의 이름        sub: 한 줄 소개
- *   date:     'YYYY-MM-DD'     time: '14:00'
- *   duration: 진행 시간(분)    place: 진행 방식 (예: 'Zoom · 무료')
- *   speaker:  발표자 (예: '이한빈 대표')
- *   closed:   true면 신청을 받지 않아요 (지난 날짜도 자동으로 마감돼요)
+/* 웨비나 — 관리자 페이지에서 등록한 웨비나(Firestore webinars)만 보여요.
+ *   title, sub, date('YYYY-MM-DD'), time, duration(분), place, speaker
+ *   closed: true면 신청을 받지 않아요 (지난 날짜도 자동으로 마감돼요)
  */
-window.HWA_WEBINARS = [
-  { title: '혼자여도 괜찮아', sub: '고립을 있는 그대로 받아들이기', date: '2026-04-05', time: '14:00', duration: 90, place: 'Zoom · 무료', speaker: '홍창교 부대표' },
-  { title: '작은 연결', sub: '관계 맺기가 두려운 청년들을 위해', date: '2026-04-19', time: '14:00', duration: 60, place: 'Zoom · 무료', speaker: '이한빈 대표' },
-  { title: '나의 속도로', sub: '회복은 빠르지 않아도 됩니다', date: '2026-05-03', time: '15:00', duration: 90, place: 'Zoom · 무료', speaker: '이한빈 대표' },
-];
 
 (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,8 +28,8 @@ window.HWA_WEBINARS = [
 
   document.addEventListener('DOMContentLoaded', async () => {
     const grid = document.querySelector('#webinar .webinar-grid'); if (!grid) return;
-    draw(grid, window.HWA_WEBINARS);
+    window.hwaSkel(grid, 3, 'sk-card');
     const remote = window.hwaContent ? await window.hwaContent('webinars') : null;
-    if (remote) { window.HWA_WEBINARS = remote; draw(grid, remote); }
+    draw(grid, remote || []);
   });
 })();

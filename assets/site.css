@@ -2071,3 +2071,24 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .ad-toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 560px) { .ad-list > li { flex-direction: column; align-items: flex-start; } }
 .ad-dlg[open] { position: fixed; inset: 0; margin: auto; height: fit-content; overflow: auto; }
+
+/* ── 불러오는 동안 보이는 뼈대(스켈레톤) ── */
+.sk-wrap { list-style: none; grid-column: 1 / -1; width: 100%; }
+.sk-grid { display: grid; gap: 16px; }
+.sk-grid.g-sk-card { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.sk-grid.g-sk-tile { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.sk { position: relative; overflow: hidden; border-radius: 16px; background: var(--soft); }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hair) 70%, transparent), transparent);
+  animation: sk-shine 1.4s ease-in-out infinite; }
+@keyframes sk-shine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .sk::after { animation: none; } }
+.sk-row { height: 58px; border-radius: 12px; }
+.sk-card { height: 300px; }
+.sk-tile { height: 128px; }
+.sk-cal { height: 520px; border-radius: 20px; }
+.notice-empty { padding: 2.5rem 1rem; text-align: center; color: var(--mute); }
+.ad-err { color: var(--red); font-size: 0.9rem; }
+.ad-stats textarea { font-family: ui-monospace, Menlo, monospace; font-size: 0.88rem; }
+.sk-off { height: 150px; margin-bottom: 1.5rem; }
+#ad-del-all { margin-left: auto; margin-right: 8px; }

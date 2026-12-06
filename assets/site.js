@@ -1,13 +1,28 @@
 /* 관리자 페이지에서 관리하는 콘텐츠 불러오기
-   관리자가 '관리 시작'한 항목만 Firebase에서 읽고, 아니면 null (각 파일에 적힌 기본 내용을 써요) */
+   관리자 페이지에서 등록한 것만 Firebase에서 읽어요. 없으면 빈 배열, 연결하지 못하면 null이에요 */
 window.hwaContent = function (name) {
+  return hwaLoad(function (h) { return h.loadContent ? h.loadContent(name) : null; }, function (r) { return Array.isArray(r) ? r : []; });
+};
+/* 숫자로 보는 화커뮤니티 (Firestore meta/stats) */
+window.hwaStats = function () {
+  return hwaLoad(function (h) { return h.loadStats ? h.loadStats() : null; }, function (r) { return r || null; });
+};
+/* Firestore에서 읽어 와요. 연결하지 못하면 null(→ 빈 화면 안내)이에요 */
+function hwaLoad(get, ok) {
   return new Promise(function (res) {
     var H = window.HWA; if (!H || !H.ready) return res(null);
-    var t = setTimeout(function () { res(null); }, 3000);
-    H.ready.then(function (h) { return h.loadContent ? h.loadContent(name) : null; })
-      .then(function (r) { clearTimeout(t); res(Array.isArray(r) ? r : null); })
-      .catch(function () { clearTimeout(t); res(null); });
+    var t = setTimeout(function () { res(null); }, 10000);
+    H.ready.then(get)
+      .then(function (r) { clearTimeout(t); res(ok(r)); })
+      .catch(function (e) { clearTimeout(t); console.warn(e); res(null); });
   });
+}
+/* 불러오는 동안 보여 줄 회색 뼈대 */
+window.hwaSkel = function (el, n, cls) {
+  if (!el) return;
+  var tag = /^(UL|OL)$/.test(el.tagName) ? 'li' : 'div', h = '';
+  for (var i = 0; i < n; i++) h += '<div class="sk ' + cls + '"></div>';
+  el.innerHTML = '<' + tag + ' class="sk-wrap" role="status" aria-label="불러오는 중"><div class="sk-grid g-' + cls + '">' + h + '</div></' + tag + '>';
 };
 /* 문의·신청 보내기 (관리자 페이지 접수함으로 가요) */
 window.hwaSubmit = function (data) {
@@ -45,19 +60,8 @@ document.addEventListener('DOMContentLoaded', function () {
 /* 화커뮤니티 — shared page script */
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* ── 공지 데이터 ── */
-  let noticeData = [
-    { badge:'NEW', bc:'badge-new', title:"4월 웨비나 '혼자여도 괜찮아' 신청 시작 안내", date:'2026.03.28', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n4월 웨비나 '혼자여도 괜찮아 — 고립을 있는 그대로 받아들이기' 신청이 시작되었습니다.\n\n📅 일시: 2026년 4월 5일 (일) 오후 2시\n💻 방식: Zoom 온라인\n🎤 발표: 홍창교 부대표 (임상심리사 2급)\n👥 대상: 누구나 (무료)\n\n고립감과 외로움을 느끼는 청년이라면 누구든 환영합니다.` },
-    { badge:'이벤트', bc:'badge-event', title:'봄맞이 오프라인 소모임 참가자 모집 (~4/10)', date:'2026.03.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n따뜻한 봄을 맞아 소규모 오프라인 모임을 진행합니다!\n\n📅 일시: 2026년 4월 12일 (일) 오후 2시\n📍 장소: 안산시 (신청 후 상세 안내)\n👥 인원: 최대 10명 (선착순)\n💰 비용: 무료 (음료 및 다과 제공)\n\n신청 마감은 4월 10일까지입니다.` },
-    { badge:'안내', bc:'badge-info', title:"3월 웨비나 '나를 이해하는 시간' 다시보기 공개", date:'2026.03.15', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 3월 8일 진행된 웨비나 다시보기 영상이 공개되었습니다.\n\n인스타그램(@withyou_hwa)을 통해 링크를 공유드릴 예정입니다.` },
-    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2026 상반기 활동 계획 안내', date:'2026.03.01', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2026년 상반기 활동 계획을 안내드립니다.\n\n📌 웨비나: 매월 1~2회 온라인 진행\n📌 오프라인 모임: 격월 1회 안산시 내 진행\n📌 신규 멤버 모집: 상시 진행\n📌 심리지원 콘텐츠: 인스타그램 정기 업로드` },
-    { badge:'이벤트', bc:'badge-event', title:'신규 멤버 환영회 후기 및 사진 공유', date:'2026.02.20', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n지난 2월 15일 신규 멤버 환영회가 성황리에 마무리되었습니다!\n\n총 8명의 새로운 멤버분들이 함께해 주셨습니다. 사진은 인스타그램(@withyou_hwa)에서 확인하세요.` },
-    { badge:'안내', bc:'badge-info', title:'2월 오프라인 모임 장소 변경 안내', date:'2026.02.10', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n2월 오프라인 모임 장소가 변경되었음을 안내드립니다.\n\n신청하신 분들께는 개별적으로 새로운 장소를 안내드릴 예정입니다.\n\n문의: hwacommunity@gmail.com` },
-    { badge:'이벤트', bc:'badge-event', title:'설 연휴 특별 온라인 채팅방 운영 안내', date:'2026.01.25', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n설 연휴 기간 특별 온라인 채팅방을 운영합니다.\n\n📅 운영 기간: 2026년 1월 28일 ~ 1월 30일\n💬 방식: 오픈 카카오톡 채팅방\n\n링크는 인스타그램을 통해 공유드립니다.` },
-    { badge:'안내', bc:'badge-info', title:'화커뮤니티 2025 연간 활동 결과 보고', date:'2025.12.31', body:`안녕하세요, 화커뮤니티입니다. 🌿\n\n📊 2025년 주요 활동 결과\n- 웨비나 총 12회 / 참여자 누적 340명\n- 오프라인 모임 6회 / 참여자 누적 89명\n- 신규 멤버 가입 총 52명\n\n2026년에도 함께해 주세요!` }
-  ];
-  window.HWA_NOTICES_DEFAULT = noticeData; // 관리자 페이지의 '관리 시작'에서 가져가요
-  let noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
+  /* ── 공지 데이터: 관리자 페이지에서 등록한 공지(Firestore notices)만 보여요 ── */
+  let noticeData = [];
 
   const $ = id => document.getElementById(id);
   const hasNotice = !!$('notice-list');
@@ -66,29 +70,29 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderNoticeList() {
     const list = document.getElementById('notice-list');
     list.innerHTML = '';
+    if (!noticeData.length) { list.innerHTML = '<p class="notice-empty">아직 올라온 공지가 없어요.</p>'; return; }
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     noticeData.forEach((n, i) => {
       const el = document.createElement('div');
       el.className = 'notice-item' + (i >= 5 ? ' notice-extra' : '');
       if (i >= 5) el.style.display = 'none';
       el.innerHTML = `
-        <span class="notice-badge ${n.bc}">${n.badge}</span>
-        <span class="notice-title">${n.title}</span>
-        <div class="notice-meta">
-          <span>👁 ${noticeState[i].views}</span>
-          <span>❤️ ${noticeState[i].likes}</span>
-          <span>${n.date}</span>
-        </div>`;
+        <span class="notice-badge ${n.bc}">${esc(n.badge)}</span>
+        <span class="notice-title">${esc(n.title)}</span>
+        <div class="notice-meta"><span>${esc(n.date)}</span></div>`;
       el.addEventListener('click', () => openNoticeModal(i));
       list.appendChild(el);
     });
   }
-  if (hasNotice) renderNoticeList();
+  if (hasNotice) {
+    window.hwaSkel(document.getElementById('notice-list'), 5, 'sk-row');
+    document.getElementById('notice-more-btn').style.display = 'none';
+  }
   if (hasNotice) window.hwaContent('notices').then(r => {
-    if (!r) return;
+    r = r || [];
     const BC = { 'NEW': 'badge-new', '이벤트': 'badge-event' };
     noticeData = r.filter(n => n.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
       .map(n => ({ badge: n.badge || '안내', bc: BC[n.badge] || 'badge-info', title: n.title, date: String(n.date || '').replace(/-/g, '.'), body: n.body || '' }));
-    noticeState = noticeData.map(() => ({ views:0, likes:0, liked:false, comments:[] }));
     renderNoticeList();
     const more = document.getElementById('notice-more-btn'); if (more) more.style.display = noticeData.length > 5 ? '' : 'none';
   });
@@ -102,68 +106,17 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ── 공지 모달 ── */
-  let curIdx = null;
 
   function openNoticeModal(idx) {
-    curIdx = idx;
-    noticeState[idx].views++;
-    renderNoticeList();
-    renderNoticeModal();
-    document.getElementById('notice-modal').classList.add('active');
-    document.getElementById('nm-body').style.display = 'block';
-  }
-
-  function renderNoticeModal() {
-    const n = noticeData[curIdx], s = noticeState[curIdx];
+    const n = noticeData[idx];
     const badge = document.getElementById('nm-badge');
     badge.textContent = n.badge; badge.className = 'notice-modal-badge ' + n.bc;
     document.getElementById('nm-title').textContent = n.title;
     document.getElementById('nm-date').textContent = n.date;
-    document.getElementById('nm-views').textContent = s.views;
-    document.getElementById('nm-likes').textContent = s.likes;
     document.getElementById('nm-body').textContent = n.body;
-    document.getElementById('like-count').textContent = s.likes;
-    document.getElementById('like-btn').className = 'like-btn' + (s.liked ? ' liked' : '');
-    renderComments();
+    document.getElementById('notice-modal').classList.add('active');
   }
-
-  function renderComments() {
-    const s = noticeState[curIdx];
-    document.getElementById('comments-title').textContent = `댓글 ${s.comments.length}개`;
-    const list = document.getElementById('comment-list');
-    list.innerHTML = s.comments.length === 0
-      ? '<div class="no-comment">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</div>'
-      : s.comments.map(c => `
-          <div class="comment-item">
-            <div class="comment-top"><span class="comment-author">${c.author}</span><span class="comment-date">${c.date}</span></div>
-            <div class="comment-text">${c.text}</div>
-          </div>`).join('');
-    const area = document.getElementById('comment-input-area');
-    const currentUser = window.hwaUser;
-    if (currentUser) {
-      area.innerHTML = `<div class="comment-form"><textarea id="comment-text" placeholder="${currentUser.nickname}님, 댓글을 남겨보세요..."></textarea><button class="comment-submit" id="comment-submit">등록</button></div>`;
-      document.getElementById('comment-submit').addEventListener('click', () => {
-        const txt = document.getElementById('comment-text').value.trim();
-        if (!txt) return;
-        const d = new Date();
-        noticeState[curIdx].comments.push({ author: currentUser.nickname, date: `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`, text: txt });
-        renderComments();
-      });
-    } else {
-      area.innerHTML = `<div class="comment-login-notice">댓글은 <a id="comment-login-link">로그인</a> 후 작성할 수 있어요.</div>`;
-      document.getElementById('comment-login-link').addEventListener('click', () => {
-        document.getElementById('notice-modal').classList.remove('active');
-        openAuthModal();
-      });
-    }
-  }
-
   if (hasNotice) {
-  document.getElementById('like-btn').addEventListener('click', () => {
-    const s = noticeState[curIdx];
-    s.liked = !s.liked; s.likes += s.liked ? 1 : -1;
-    renderNoticeModal(); renderNoticeList();
-  });
   document.getElementById('notice-modal-close').addEventListener('click', () => document.getElementById('notice-modal').classList.remove('active'));
   document.getElementById('notice-modal').addEventListener('click', e => { if (e.target === e.currentTarget) document.getElementById('notice-modal').classList.remove('active'); });
   }
@@ -249,7 +202,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const btn = document.getElementById('auth-open-btn');
     btn.textContent = u ? u.nickname : '회원가입 / 로그인';
     btn.classList.toggle('signed-in', !!u);
-    if (hasNotice && curIdx !== null) { try { renderComments(); } catch (e) {} }
     applyAdminLinks(u);
   }
   /* 관리자 계정일 때만 메뉴·계정 창에 관리자 페이지 바로가기를 보여줘요 */
@@ -321,9 +273,31 @@ document.addEventListener('DOMContentLoaded', function () {
     finally { btn.disabled = false; }
   };
   const val = id => (document.getElementById(id) || {}).value?.trim() || '';
+  /* 다음 오프라인 소모임: 관리자 페이지 '일정'에서 종류를 '소모임'으로 등록한 것 중 가장 가까운 날 */
+  if ($('off-next')) {
+    const box = $('off-next'), btn = $('offline-submit');
+    window.hwaSkel(box, 1, 'sk-off');
+    btn.disabled = true;
+    window.hwaContent('events').then(r => {
+      const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pad = n => String(n).padStart(2, '0'), d0 = new Date(), today = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`;
+      const ev = (r || []).filter(x => x.kind === '소모임' && /^\d{4}-\d\d-\d\d$/.test(x.date || '') && x.date >= today)
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))[0];
+      if (!ev) {
+        box.innerHTML = '<h3>다음 소모임을 준비하고 있어요</h3><p>일정이 정해지면 일정 페이지와 공지사항으로 알려 드릴게요.</p>';
+        btn.textContent = '지금은 모집 중인 소모임이 없어요';
+        return;
+      }
+      const d = new Date(ev.date + 'T00:00'), DOW = ['일', '월', '화', '수', '목', '금', '토'];
+      const t = /^\d\d?:\d\d$/.test(ev.time || '') ? (([h, m]) => `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ' ' + m + '분' : ''}`)(ev.time.split(':').map(Number)) : esc(ev.time || '');
+      box.innerHTML = `<h3>${esc(ev.title)}</h3>
+        <div class="date-box" style="background:var(--surface);"><div><div class="lbl">모임</div><div class="val">${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})${t ? `<br><small>${t}</small>` : ''}</div></div>${ev.place ? `<div><div class="lbl">장소</div><div class="val">${esc(ev.place)}</div></div>` : ''}</div>`;
+      btn.disabled = false;
+    });
+  }
   if ($('offline-submit')) document.getElementById('offline-submit').addEventListener('click', function () {
     if (!val('off-name') || !val('off-phone')) { alert('이름과 연락처를 입력해 주세요.'); return; }
-    const title = (document.querySelector('.offline-info h3') || {}).textContent || '오프라인 소모임';
+    const title = (document.querySelector('#off-next h3') || {}).textContent || '오프라인 소모임';
     sendForm(this, { type: '소모임', target: title.trim(), name: val('off-name'), contact: val('off-phone'), email: '', message: [val('off-age') && '나이대: ' + val('off-age'), val('off-intro')].filter(Boolean).join('\n') },
       ['off-name','off-phone','off-age','off-intro'], '참가 신청이 완료되었어요!\n확인 후 연락드릴게요 :)');
   });

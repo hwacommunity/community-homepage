@@ -1,25 +1,8 @@
-/* 숫자로 보는 화커뮤니티 — 구성원 페이지 아래에 나오는 통계예요.
- * 실제 집계한 숫자만 넣어 주세요. 값이 하나도 없으면 이 영역은 화면에 나오지 않아요.
- *   asOf:    기준 날짜 (예: '2026.11.30')
- *   source:  집계 방법 한 줄 (예: '모임 출석부와 참여자 설문 기준')
- *   tiles:   큰 숫자 카드. value는 숫자, unit은 '명' '회' '%' 같은 단위, note는 짧은 설명(선택)
- *   charts:  비율 막대. items의 value는 사람 수나 횟수 같은 실제 숫자 (퍼센트는 자동으로 계산돼요)
+/* 숫자로 보는 화커뮤니티 — 소개 페이지 아래에 나오는 통계예요.
+ * 관리자 페이지의 '숫자로 보는 화커뮤니티'에서 넣은 값(Firestore meta/stats)만 보여요.
+ * 값이 하나도 없으면 이 영역은 화면에 나오지 않아요.
+ *   asOf, source, tiles: [{label, value, unit, note}], charts: [{title, unit, items: [{label, value}]}]
  */
-window.HWA_STATS = {
-  // ※ 지금 숫자는 화면 확인용 예시예요. 실제 집계 숫자로 바꾸면 아래 source 문구도 함께 바꿔 주세요.
-  asOf: '',
-  source: '지금 보이는 숫자는 예시예요. 실제 집계한 숫자로 곧 바꿀게요.',
-  tiles: [
-    { label: '함께한 사람', value: 128, unit: '명', note: '한 번이라도 모임에 참여한 사람' },
-    { label: '열린 모임', value: 46, unit: '회' },
-    { label: '다시 찾아온 비율', value: 62, unit: '%', note: '두 번 이상 참여한 사람' },
-    { label: '함께한 시간', value: 3, unit: '년' },
-  ],
-  charts: [
-    { title: '나이대', unit: '명', items: [ { label: '19~24세', value: 38 }, { label: '25~29세', value: 52 }, { label: '30~34세', value: 27 }, { label: '35~39세', value: 11 } ] },
-    { title: '처음 알게 된 경로', unit: '명', items: [ { label: '인스타그램', value: 47 }, { label: '청년센터 안내', value: 35 }, { label: '지인 소개', value: 29 }, { label: '검색', value: 17 } ] },
-  ],
-};
 
 (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,9 +11,12 @@ window.HWA_STATS = {
   const odo = str => [...str].map((ch, i, all) => /\d/.test(ch)
     ? `<span class="od" aria-hidden="true" style="--d:${ch};--i:${all.length - 1 - i}"><span class="od-col">${'01234567890123456789'.split('').map(x => `<span>${x}</span>`).join('')}</span><span class="od-sz">${ch}</span></span>`
     : `<span class="od-sep" aria-hidden="true">${ch}</span>`).join('');
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     const sec = document.getElementById('mb-stats'); if (!sec) return;
-    const d = window.HWA_STATS || {};
+    const tl = sec.querySelector('.ms-tiles');
+    window.hwaSkel(tl, 4, 'sk-tile'); sec.hidden = false;
+    const d = (window.hwaStats ? await window.hwaStats() : null) || {};
+    tl.innerHTML = ''; sec.hidden = true;
     const tiles = (d.tiles || []).filter(t => t && t.label && isFinite(t.value));
     const charts = (d.charts || []).map(c => ({ ...c, items: (c.items || []).filter(i => i && i.label && isFinite(i.value) && i.value >= 0) }))
       .filter(c => c.title && c.items.length && c.items.some(i => i.value > 0));

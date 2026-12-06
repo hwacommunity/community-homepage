@@ -11,32 +11,26 @@
   const AREAS = () => window.HWA_AREAS || ['마음건강', '관계·소통', '일상 회복', '동료 지원'];
   const SCHEMA = {
     notices: { label: '공지사항', page: 'notice.html', sort: 'date', fields: [
-      ['badge', '분류', 'select', ['안내', 'NEW', '이벤트']], ['title', '제목', 'text', 1], ['date', '날짜', 'date', 1], ['body', '내용', 'textarea', 1]],
-      defaults: () => (window.HWA_NOTICES_DEFAULT || []).map(n => ({ badge: n.badge, title: n.title, date: String(n.date).replace(/\./g, '-'), body: n.body })) },
+      ['badge', '분류', 'select', ['안내', 'NEW', '이벤트']], ['title', '제목', 'text', 1], ['date', '날짜', 'date', 1], ['body', '내용', 'textarea', 1]] },
     events: { label: '일정', page: 'schedule.html', sort: 'date', fields: [
       ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'], ['kind', '종류', 'select', ['웨비나', '소모임', '스터디', '기타']], ['title', '일정 이름', 'text', 1],
-      ['place', '장소·방식 (예: Zoom, 안산시)', 'text'], ['url', '신청·안내 주소 (예: webinar.html)', 'text']],
-      defaults: () => window.HWA_EVENTS || [] },
+      ['place', '장소·방식 (예: Zoom, 안산시)', 'text'], ['url', '신청·안내 주소 (예: webinar.html)', 'text']] },
     webinars: { label: '웨비나', page: 'webinar.html', sort: 'date', fields: [
       ['title', '강의 이름', 'text', 1], ['sub', '한 줄 소개', 'text'], ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'],
-      ['duration', '진행 시간(분)', 'number'], ['place', '진행 방식', 'text', 0, 'Zoom · 무료'], ['speaker', '발표자 (예: 이한빈 대표)', 'text'], ['closed', '신청 마감', 'check']],
-      defaults: () => window.HWA_WEBINARS || [] },
+      ['duration', '진행 시간(분)', 'number'], ['place', '진행 방식', 'text', 0, 'Zoom · 무료'], ['speaker', '발표자 (예: 이한빈 대표)', 'text'], ['closed', '신청 마감', 'check']] },
     courses: { label: '스터디', page: 'webinar.html#study', sort: 'title', fields: [
       ['area', '영역', 'select', AREAS], ['title', '과정 이름', 'text', 1], ['summary', '소개', 'textarea'], ['who', '대상', 'text'], ['when', '일정', 'text'], ['where', '방식·장소', 'text'],
-      ['status', '상태', 'select', [['open', '모집 중'], ['soon', '예정'], ['closed', '마감']]], ['url', '신청 주소 (https://…)', 'text'], ['video', '유튜브 주소 (선택)', 'text'], ['thumb', '썸네일 이미지 주소 (선택)', 'text']],
-      defaults: () => window.HWA_COURSES || [] },
+      ['status', '상태', 'select', [['open', '모집 중'], ['soon', '예정'], ['closed', '마감']]], ['url', '신청 주소 (https://…)', 'text'], ['video', '유튜브 주소 (선택)', 'text'], ['thumb', '썸네일 이미지 주소 (선택)', 'text']] },
     magazine: { label: '매거진', page: 'magazine.html', sort: 'date', fields: [
       ['type', '종류', 'select', [['magazine', '화매거진'], ['news', '정신건강 소식']]], ['title', '제목', 'text', 1], ['summary', '소개', 'textarea'], ['date', '날짜', 'date', 1],
-      ['source', '호수 또는 출처 (예: Vol.1, 보건복지부)', 'text'], ['url', '원문·PDF 주소', 'text'], ['cover', '표지 이미지 주소 (선택)', 'text']],
-      defaults: () => window.HWA_MAGAZINE || [] },
+      ['source', '호수 또는 출처 (예: Vol.1, 보건복지부)', 'text'], ['url', '원문·PDF 주소', 'text'], ['cover', '표지 이미지 주소 (선택)', 'text']] },
     press: { label: '보도·영상', page: 'press.html', sort: 'date', fields: [
       ['type', '종류', 'select', [['article', '뉴스 기사'], ['video', '뉴스 영상'], ['docu', '다큐멘터리']]], ['title', '제목 (원문 그대로)', 'text', 1], ['source', '언론사·방송사', 'text', 1],
-      ['date', '보도 날짜', 'date', 1], ['url', '원문 주소', 'text', 1], ['summary', '함께 보면 좋은 이유 (선택)', 'textarea'], ['image', '대표 이미지 주소 (사용 권한이 있는 것만)', 'text']],
-      defaults: () => window.HWA_PRESS || [] },
+      ['date', '보도 날짜', 'date', 1], ['url', '원문 주소', 'text', 1], ['summary', '함께 보면 좋은 이유 (선택)', 'textarea'], ['image', '대표 이미지 주소 (사용 권한이 있는 것만)', 'text']] },
   };
-  const TABS = [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['inbox', '접수함'], ['posts', '커뮤니티 글']];
+  const TABS = [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['stats', '숫자로 보는 화커뮤니티'], ['inbox', '접수함'], ['posts', '커뮤니티 글']];
 
-  let H, tab = 'notices', meta = {}, cache = {};
+  let H, tab = 'notices', cache = {};
   const app = () => document.getElementById('ad-app');
   const toast = msg => { const t = document.getElementById('ad-toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
   const fail = e => { console.error(e); toast(e && e.code === 'permission-denied' ? '권한이 없어요. 보안 규칙이 게시됐는지 확인해 주세요.' : '저장하지 못했어요. 잠시 후 다시 해 주세요.'); };
@@ -58,7 +52,6 @@
       document.getElementById('ad-uid-copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(H.user.uid).then(() => toast('복사했어요'));
       return;
     }
-    try { meta = await H.admin.meta(); } catch (e) { meta = {}; }
     shell();
   }
 
@@ -67,8 +60,8 @@
     const nav = TABS.map(([k, l]) => `<li><a href="#${k}" data-tab="${k}">${esc(l || SCHEMA[k].label)}${k === 'inbox' ? ' <span class="ad-count" id="ad-new"></span>' : ''}</a></li>`);
     app().innerHTML = `<div class="tb-wrap ad-wrap">
       <aside class="tb-side" aria-label="관리 메뉴">
-        <p class="tb-side-h">콘텐츠</p><ul>${nav.slice(0, 6).join('')}</ul>
-        <p class="tb-side-h">접수 · 커뮤니티</p><ul>${nav.slice(6).join('')}</ul>
+        <p class="tb-side-h">콘텐츠</p><ul>${nav.slice(0, 7).join('')}</ul>
+        <p class="tb-side-h">접수 · 커뮤니티</p><ul>${nav.slice(7).join('')}</ul>
       </aside>
       <div class="tb-body"><div id="ad-panel"></div></div></div>
       ${H.mode !== 'firebase' ? '<p class="ad-demo">체험 모드예요. Firebase에 연결되지 않아 이 브라우저에만 저장돼요.</p>' : ''}`;
@@ -79,7 +72,7 @@
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
-    if (SCHEMA[k]) content(k); else if (k === 'inbox') inbox(); else posts();
+    if (SCHEMA[k]) content(k); else if (k === 'stats') stats(); else if (k === 'inbox') inbox(); else posts();
   }
   const panel = () => document.getElementById('ad-panel');
 
@@ -87,28 +80,23 @@
   async function content(k) {
     const S = SCHEMA[k];
     panel().innerHTML = `<div class="ad-head"><h1 class="section-title">${esc(S.label)}</h1><a class="ad-link" href="${S.page}" target="_blank" rel="noopener">사이트에서 보기 ↗</a></div><p class="ad-loading">불러오는 중…</p>`;
-    if (!meta[k]) {
-      const def = S.defaults();
-      panel().querySelector('.ad-loading').outerHTML = `<div class="ad-start"><b>아직 관리를 시작하지 않았어요</b>
-        <p>지금 사이트에는 파일에 적힌 기본 내용 ${def.length}개가 보여요. 관리를 시작하면 이 내용을 그대로 가져와서, 여기서 쓰고 고치고 지울 수 있어요.</p>
-        <button class="ad-btn" type="button" id="ad-start">관리 시작하기</button></div>`;
-      document.getElementById('ad-start').onclick = async function () {
-        this.disabled = true;
-        try { await H.admin.importMany(k, def); meta[k] = true; toast('관리를 시작했어요'); content(k); } catch (e) { fail(e); this.disabled = false; }
-      };
-      return;
-    }
     let items;
     try { items = await H.admin.list(k); } catch (e) { fail(e); return; }
     cache[k] = items;
     const by = S.sort;
     items.sort((a, b) => by === 'date' ? String(b.date || '').localeCompare(String(a.date || '')) : String(a[by] || '').localeCompare(String(b[by] || '')));
     const sub = x => [x.date, x.badge || x.kind || x.type || x.area || '', x.speaker || x.source || x.place || ''].filter(Boolean).map(esc).join(' · ');
-    panel().querySelector('.ad-loading').outerHTML = `<div class="ad-bar"><span>${items.length}개</span><button class="ad-btn" type="button" id="ad-new-item">새로 만들기</button></div>
+    panel().querySelector('.ad-loading').outerHTML = `<div class="ad-bar"><span>${items.length}개</span>${items.length ? '<button class="ad-btn ghost danger" type="button" id="ad-del-all">모두 지우기</button>' : ''}<button class="ad-btn" type="button" id="ad-new-item">새로 만들기</button></div>
       ${items.length ? `<ul class="ad-list">${items.map(x => `<li><div><b>${esc(x.title)}</b><small>${sub(x)}</small></div>
         <span class="ad-acts"><button type="button" class="ad-btn ghost sm" data-edit="${esc(x.id)}">고치기</button><button type="button" class="ad-btn ghost sm danger" data-del="${esc(x.id)}">지우기</button></span></li>`).join('')}</ul>`
         : '<p class="ad-empty">아직 없어요. 새로 만들어 보세요.</p>'}`;
     document.getElementById('ad-new-item').onclick = () => form(k, null);
+    const da = document.getElementById('ad-del-all');
+    if (da) da.onclick = async () => {
+      if (!confirm(`${S.label} ${items.length}개를 모두 지울까요? 사이트에서도 바로 사라지고 되돌릴 수 없어요.`)) return;
+      da.disabled = true;
+      try { await H.admin.removeAll(k); toast('모두 지웠어요'); content(k); } catch (e) { fail(e); da.disabled = false; }
+    };
     panel().querySelectorAll('[data-edit]').forEach(b => b.onclick = () => form(k, items.find(x => x.id === b.dataset.edit)));
     panel().querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
       const x = items.find(x => x.id === b.dataset.del);
@@ -146,6 +134,45 @@
       catch (err) { fail(err); btn.disabled = false; }
     };
     dlg.showModal();
+  }
+
+  /* ── 숫자로 보는 화커뮤니티 (소개 페이지 아래) ── */
+  const lines = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const cells = l => l.split('|').map(x => x.trim());
+  async function stats() {
+    panel().innerHTML = '<div class="ad-head"><h1 class="section-title">숫자로 보는 화커뮤니티</h1><a class="ad-link" href="about.html#mb-stats" target="_blank" rel="noopener">사이트에서 보기 ↗</a></div><p class="ad-loading">불러오는 중…</p>';
+    let d;
+    try { d = (await H.loadStats()) || {}; } catch (e) { fail(e); return; }
+    const tilesTxt = (d.tiles || []).map(t => [t.label, t.value, t.unit || '', t.note || ''].join(' | ').replace(/( \| )+$/, '')).join('\n');
+    const chartsTxt = (d.charts || []).map(c => [`# ${c.title}${c.unit ? ' | ' + c.unit : ''}`, ...(c.items || []).map(i => `${i.label} | ${i.value}`)].join('\n')).join('\n\n');
+    panel().querySelector('.ad-loading').outerHTML = `<p class="ad-note">실제로 집계한 숫자만 넣어 주세요. 비워 두면 소개 페이지에 이 영역이 나오지 않아요.</p>
+      <form class="ad-form ad-stats" id="ad-stats">
+        <label class="ad-f"><span>기준 날짜 (예: 2026.11.30)</span><input name="asOf" value="${esc(d.asOf)}"></label>
+        <label class="ad-f"><span>집계 방법 한 줄</span><input name="source" value="${esc(d.source)}"></label>
+        <label class="ad-f"><span>숫자 카드 — 한 줄에 하나씩: 이름 | 숫자 | 단위 | 짧은 설명(선택)</span><textarea name="tiles" rows="6">${esc(tilesTxt)}</textarea></label>
+        <label class="ad-f"><span>비율 막대 — '# 그래프 제목 | 단위'로 시작하고, 아래에 한 줄씩: 항목 | 숫자 (퍼센트는 자동 계산)</span><textarea name="charts" rows="10">${esc(chartsTxt)}</textarea></label>
+        <p class="ad-err" id="ad-stats-err" hidden></p>
+        <div class="ad-form-btns"><button class="ad-btn" type="submit">저장</button></div>
+      </form>`;
+    document.getElementById('ad-stats').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target, err = document.getElementById('ad-stats-err'), bad = [];
+      const num = v => (v === undefined || v === '') ? NaN : Number(String(v).replace(/,/g, ''));
+      const tiles = lines(f.tiles.value).map(l => { const [label, v, unit, note] = cells(l), value = num(v);
+        if (!label || !isFinite(value)) { bad.push(l); return null; } return { label, value, unit: unit || '', note: note || '' }; }).filter(Boolean);
+      const charts = [];
+      lines(f.charts.value).forEach(l => {
+        if (l.startsWith('#')) { const [title, unit] = cells(l.slice(1)); charts.push({ title, unit: unit || '', items: [] }); return; }
+        const [label, v] = cells(l), value = num(v);
+        if (!charts.length || !label || !isFinite(value)) { bad.push(l); return; }
+        charts[charts.length - 1].items.push({ label, value });
+      });
+      if (bad.length) { err.hidden = false; err.textContent = '형식을 확인해 주세요: ' + bad.join(' / '); return; }
+      err.hidden = true;
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try { await H.admin.saveStats({ asOf: f.asOf.value.trim(), source: f.source.value.trim(), tiles, charts: charts.filter(c => c.title && c.items.length) }); toast('저장했어요. 사이트에 바로 반영돼요'); }
+      catch (x) { fail(x); } finally { btn.disabled = false; }
+    };
   }
 
   /* ── 접수함 ── */

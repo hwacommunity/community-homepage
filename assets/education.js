@@ -1,22 +1,9 @@
-/* 스터디
- * 새 과정은 아래 COURSES 맨 위에 하나씩 추가하면 돼요.
- *   area:    스터디 영역 (아래 AREAS 중 하나)
- *   title:   과정 이름
- *   summary: 한두 문장 소개
- *   who:     대상 (예: '19~34세 청년', '청년 지원 기관 실무자')
- *   when:    일정 (예: '2026년 3월 · 매주 목요일 4회')
- *   where:   방식·장소 (예: 'Zoom', '안산 상상대로')
- *   status:  'open' 모집 중 | 'soon' 예정 | 'closed' 마감
- *   url:     신청 주소 (없으면 비워 두세요. 문의 페이지로 연결돼요)
- *   video:   유튜브 주소 (선택. 넣으면 16:9 썸네일이 자동으로 붙고, 누르면 이 페이지에서 재생돼요)
- *   thumb:   썸네일 이미지 주소 (선택, 16:9. video의 기본 썸네일 대신 쓰고 싶을 때)
+/* 스터디 — 관리자 페이지에서 등록한 과정(Firestore courses)만 보여요.
+ *   area, title, summary, who, when, where, status('open' | 'soon' | 'closed'), url, video, thumb
  */
 // 스터디 영역: 탭과 카드에 이 순서·이름으로 나와요. 바꾸려면 여기만 고치면 돼요.
 window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 지원'];
 
-window.HWA_COURSES = [
-  // { title: '…', summary: '…', who: '…', when: '…', where: '…', status: 'open', url: '' },
-];
 
 (function () {
   const ST = { open: '모집 중', soon: '예정', closed: '마감' };
@@ -27,7 +14,8 @@ window.HWA_COURSES = [
   document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('ed-tabs'), list = document.getElementById('ed-list');
     if (!tabs || !list) return;
-    const remote = window.hwaContent ? await window.hwaContent('courses') : null; if (remote) window.HWA_COURSES = remote;
+    window.hwaSkel(list, 3, 'sk-card');
+    window.HWA_COURSES = (window.hwaContent ? await window.hwaContent('courses') : null) || [];
     const items = window.HWA_COURSES || [];
     const AREAS = ['전체', ...(window.HWA_AREAS || [])];
     let cur = '전체';

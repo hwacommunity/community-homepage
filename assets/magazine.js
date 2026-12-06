@@ -1,17 +1,6 @@
-/* 매거진
- * 새 글은 아래 ITEMS 맨 위에 하나씩 추가하면 돼요.
- *   type:    'magazine' (화커뮤니티가 펴낸 매거진) | 'news' (함께 읽고 싶은 정신건강 소식)
- *   title:   제목
- *   summary: 한두 문장 소개
- *   date:    'YYYY-MM-DD'
- *   source:  출처 (매거진이면 'Vol.1' 같은 호수, 뉴스면 언론사·기관 이름)
- *   url:     원문 또는 PDF 주소 (없으면 비워 두세요)
- *   cover:   표지 이미지 주소 (선택, 세로 210:297 비율 권장. 없으면 글자로 표지를 만들어 줘요)
+/* 매거진 — 관리자 페이지에서 등록한 글(Firestore magazine)만 보여요.
+ *   type('magazine' | 'news'), title, summary, date, source, url, cover
  */
-window.HWA_MAGAZINE = [
-  // { type: 'magazine', title: '화매거진 Vol.1 — 혼자가 아니에요', summary: '…', date: '2026-01-15', source: 'Vol.1', url: 'assets/magazine/vol1.pdf' },
-  // { type: 'news', title: '…', summary: '…', date: '2026-01-10', source: '보건복지부', url: 'https://…' },
-];
 
 (function () {
   const TYPES = { all: '전체', magazine: '화매거진', news: '정신건강 소식' };
@@ -25,7 +14,8 @@ window.HWA_MAGAZINE = [
   document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('mz-tabs'), grid = document.getElementById('mz-grid');
     if (!tabs || !grid) return;
-    const remote = window.hwaContent ? await window.hwaContent('magazine') : null; if (remote) window.HWA_MAGAZINE = remote;
+    window.hwaSkel(grid, 4, 'sk-card');
+    window.HWA_MAGAZINE = (window.hwaContent ? await window.hwaContent('magazine') : null) || [];
     const items = (window.HWA_MAGAZINE || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     let cur = 'all';
     const draw = () => {

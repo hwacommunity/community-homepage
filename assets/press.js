@@ -1,18 +1,6 @@
-/* 보도·영상 — 우울과 고립·은둔에 관한 뉴스 기사, 뉴스 영상, 다큐멘터리를 모아요.
- * 새 자료는 아래 ITEMS에 한 줄씩 추가하면 돼요. 순서는 날짜가 최근인 것부터 자동으로 정렬돼요.
- *   type:    'article' (뉴스 기사) | 'video' (뉴스 영상) | 'docu' (다큐멘터리)
- *   title:   제목 (원문 제목 그대로)
- *   source:  언론사·방송사 이름 (예: 'KBS', '한겨레')
- *   date:    보도 날짜 'YYYY-MM-DD'
- *   url:     원문 주소. 유튜브 주소면 썸네일이 자동으로 나오고, 누르면 이 페이지에서 바로 재생돼요.
- *   summary: 왜 함께 보면 좋은지 한두 문장 (선택)
- *   image:   기사 대표 이미지 주소 (선택. 사용 권한이 있는 이미지만 넣어 주세요. 없으면 글자 카드로 보여요)
+/* 보도·영상 — 관리자 페이지에서 등록한 자료(Firestore press)만 날짜가 최근인 것부터 보여요.
+ *   type('article' | 'video' | 'docu'), title, source, date, url(유튜브면 이 페이지에서 재생), summary, image
  */
-window.HWA_PRESS = [
-  // { type: 'article', title: '…', source: '언론사', date: '2026-01-10', url: 'https://…', summary: '…' },
-  // { type: 'video', title: '…', source: '방송사', date: '2026-01-05', url: 'https://www.youtube.com/watch?v=…' },
-  // { type: 'docu', title: '…', source: '방송사', date: '2025-11-20', url: 'https://www.youtube.com/watch?v=…', summary: '…' },
-];
 
 (function () {
   const TYPES = { all: '전체', article: '뉴스 기사', video: '뉴스 영상', docu: '다큐멘터리' };
@@ -30,7 +18,8 @@ window.HWA_PRESS = [
   document.addEventListener('DOMContentLoaded', async () => {
     const tabs = document.getElementById('pr-tabs'), list = document.getElementById('pr-secs'), dlg = document.getElementById('pr-player');
     if (!tabs || !list) return;
-    const remote = window.hwaContent ? await window.hwaContent('press') : null; if (remote) window.HWA_PRESS = remote;
+    window.hwaSkel(list, 3, 'sk-card');
+    window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
     const items = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
     let cur = 'all';

@@ -1,15 +1,6 @@
-/* 일정
- * 새 일정은 아래 EVENTS에 하나씩 추가하면 돼요. 달력과 목록에 날짜 순서로 자동 배치돼요.
- *   date:  'YYYY-MM-DD'
- *   time:  시작 시각 (선택, 예: '14:00')
- *   kind:  '웨비나' | '소모임' | '스터디' | '기타'
- *   title: 일정 이름
- *   place: 장소·방식 (선택, 예: 'Zoom', '안산시')
- *   url:   신청·안내 주소 (선택. 예: 'webinar.html', 'offline.html')
+/* 일정 — 관리자 페이지에서 등록한 일정(Firestore events)만 달력과 목록에 날짜 순서로 보여요.
+ *   date('YYYY-MM-DD'), time, kind('웨비나' | '소모임' | '스터디' | '기타'), title, place, url
  */
-window.HWA_EVENTS = [
-  // { date: '2027-01-10', time: '14:00', kind: '웨비나', title: '…', place: 'Zoom', url: 'webinar.html' },
-];
 
 (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +16,8 @@ window.HWA_EVENTS = [
   document.addEventListener('DOMContentLoaded', async () => {
     const box = document.getElementById('cal');
     if (!box) return;
-    const remote = window.hwaContent ? await window.hwaContent('events') : null; if (remote) window.HWA_EVENTS = remote;
+    window.hwaSkel(box, 1, 'sk-cal');
+    window.HWA_EVENTS = (window.hwaContent ? await window.hwaContent('events') : null) || [];
     const ev = (window.HWA_EVENTS || []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.date)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
     const today = key(new Date());
     const next = ev.find(x => x.date >= today);
