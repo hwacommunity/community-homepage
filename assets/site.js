@@ -742,9 +742,11 @@ document.addEventListener('click', e => {
   // 7줄을 그려 두고 천천히 한 줄씩 위로 올라가요. 줄마다 가운데에서 떨어진 거리(--k)에 따라
   // 카드 밝기·크기·초록 원이 매 프레임 이어서 바뀌어서, 바꿔치기나 깜빡임 없이 카드 자체가 올라와요.
   const N = 7, K = 3;
+  // 번호마다 다른 색 (위는 진하고 아래로 갈수록 흰색으로 — 톤은 맞추고 색만 달리)
+  const HUE = ['#E8804F', '#7B6CF0', '#6A9A2C', '#3D7FF2', '#1FA493'];
   const list = (rows, key) => {
     const start = (key - K + rows.length * 3) % rows.length;
-    const html = Array.from({ length: N }, (_, i) => `<div class="hc-row"><span class="hc-dot"></span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
+    const html = Array.from({ length: N }, (_, i) => `<div class="hc-row" style="--c:${HUE[(start + i) % rows.length % HUE.length]}"><span class="hc-dot"></span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
     return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><div class="hc-track">${html}</div></div>`;
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -768,6 +770,7 @@ document.addEventListener('click', e => {
         if (t < 1) return requestAnimationFrame(frame);
         const first = track.firstElementChild;
         first.querySelector('.hc-txt').textContent = items[(start + N) % items.length];
+        first.style.setProperty('--c', HUE[(start + N) % items.length % HUE.length]);
         track.appendChild(first); track.style.transform = 'none'; start++; paint(0);
         busy = false;
       })(t0);
