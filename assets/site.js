@@ -729,3 +729,43 @@ document.addEventListener('click', e => {
     box.appendChild(m);
   });
 })();
+
+/* 페이지 맨 아래 콜아웃: 왼쪽에 흐린 아이콘 타일이 깔리고, 가운데 하나만 브랜드 색으로 빛나요 */
+(function () {
+  const P = {
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    calendar: 'M5 6h14v13H5zM5 10h14M9 4v4M15 4v4M9 14h2M13 14h2',
+    question: 'M9.2 9a3 3 0 1 1 4.3 2.7c-.9.5-1.5 1.1-1.5 2.1v.4M12 17.5v.01M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z',
+    books: 'M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13.5',
+    phone: 'M6 4h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z',
+    chat: 'M5 5h14v10H10l-4 3.5V15H5z',
+    home: 'M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5',
+    leaf: 'M5 19c0-8 5-13 14-13 0 9-5 14-13 14M5 19l7-7',
+    sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
+    bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4',
+    smile: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM8.5 14a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01',
+    pen: 'M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3',
+    music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+    star: 'M12 4l2.5 5.2 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z',
+    mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+    coffee: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3.5v2.5M12.5 3.5v2.5',
+  };
+  const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const L = { '더 궁금하다면': 'Still curious', '도움이 필요할 때': 'When you need help', '소식 받기': 'Stay updated', '문의': 'Contact' };
+  function build() {
+    document.querySelectorAll('.hw-call-art[data-icon]:not(.is-built)').forEach(art => {
+      const key = P[art.dataset.icon] ? art.dataset.icon : 'heart';
+      const rest = Object.keys(P).filter(k => k !== key);
+      let cells = '';
+      for (let i = 0; i < 25; i++) {
+        if (i === 12) { cells += `<span class="hw-tile is-key">${svg(P[key])}</span>`; continue; }
+        cells += `<span class="hw-tile">${svg(P[rest[(i * 7) % rest.length]])}</span>`;
+      }
+      const lab = (art.closest('.hw-call') || {}).getAttribute ? art.closest('.hw-call').getAttribute('aria-label') : '';
+      const t = lab && window.hwaL ? window.hwaL(lab, L[lab] || lab) : lab;
+      art.innerHTML = `${t ? `<span class="hw-call-lab">${t}</span>` : ''}<span class="hw-glow"></span><span class="hw-tiles">${cells}</span>`;
+      art.classList.add('is-built');
+    });
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
+})();
