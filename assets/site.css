@@ -2611,3 +2611,8 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 /* 한 줄에 5부: 겹침을 줄여 여유 있게 */
 @media (min-width: 721px) { .ns-row { --w: 34%; --ov: 17.5%; } }
 @media (min-width: 1100px) { .ns-view { --gut: 4.5rem; } }
+
+/* 탭 아래 안내 콜아웃 (보도·영상 저작권) */
+.pr-info { display: flex; align-items: flex-start; gap: .55rem; margin: -.6rem 0 1.4rem; padding: .85rem 1.05rem; border-radius: 14px; background: var(--soft); color: var(--body); font-size: .9rem; line-height: 1.6; word-break: keep-all; }
+.pr-info svg { width: 18px; height: 18px; flex: none; margin-top: .14rem; color: var(--mute); }
+.ns-ctl { margin-top: 0; }
