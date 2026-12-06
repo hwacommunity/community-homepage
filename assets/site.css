@@ -1783,3 +1783,15 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .bd-hs-glyph { width: min(52vw, 210px); justify-self: center; margin-top: 2rem; }
   .bd-hs-desc { max-width: none; }
 }
+
+/* 구성원·브랜드: 공지처럼 이미지 아래 'Members / 구성원' 머리글로 바로 시작해요 */
+.pg-members .mb-row { grid-template-columns: 1fr; border-top: 0; padding-top: 0; }
+.pg-brand .bd-intro .ab-in { max-width: 1240px; margin: 0 auto; padding: 0 max(5%, 24px); }
+.pg-brand .bd-intro { padding-bottom: clamp(3rem, 8vh, 5rem); }
+.pg-brand .bd-intro .ab-title.bd-hs { grid-template-areas: "d g"; grid-template-columns: minmax(0, 1fr) clamp(170px, 18vw, 240px); grid-template-rows: auto; align-items: center; padding: 0; }
+.pg-brand .bd-intro .bd-hs-desc { margin-top: 0; }
+@media (max-width: 860px) {
+  .pg-brand .bd-intro .ab-title.bd-hs { grid-template-areas: "g" "d"; grid-template-columns: 1fr; }
+  .pg-brand .bd-intro .bd-hs-glyph { margin-top: 0; width: min(44vw, 180px); }
+  .pg-brand .bd-intro .bd-hs-desc { margin-top: 2rem; }
+}
