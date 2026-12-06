@@ -3,7 +3,7 @@
  */
 
 (function () {
-  const TYPES = { all: '전체', magazine: '화매거진', news: '정신건강 소식' };
+  const TYPES = { magazine: '화매거진', news: '정신건강 소식' };
   const SECTIONS = {
     magazine: ['화매거진', '화커뮤니티가 직접 펴내는 매거진이에요. 청년들의 목소리와 활동 이야기를 담아요.', '첫 호를 준비하고 있어요'],
     news: ['정신건강 소식', '믿을 수 있는 기관과 언론의 정신건강 소식을 골라 짧게 소개해요.', '첫 소식을 고르고 있어요'],
@@ -17,13 +17,13 @@
     window.hwaSkel(grid, 4, 'sk-card');
     window.HWA_MAGAZINE = (window.hwaContent ? await window.hwaContent('magazine') : null) || [];
     const items = (window.HWA_MAGAZINE || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    let cur = 'all';
+    let cur = ['magazine', 'news'].find(k => location.hash === '#' + k) || 'magazine';
     const draw = () => {
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
-        const n = k === 'all' ? items.length : items.filter(x => x.type === k).length;
+        const n = items.filter(x => x.type === k).length;
         return `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}<span>${n}</span></button>`;
       }).join('');
-      const keys = cur === 'all' ? ['magazine', 'news'] : [cur];
+      const keys = [cur];
       grid.innerHTML = keys.map(k => {
         const [name, desc, soon] = SECTIONS[k];
         const list = items.filter(x => x.type === k);
@@ -55,7 +55,7 @@
           </span>
         </${tag}></li>`;
     }
-    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; draw(); } });
+    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); } });
     draw();
   });
 })();
