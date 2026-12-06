@@ -785,5 +785,7 @@ window.HWA_EN = {
 "번개 모임": "Pop-up meetups",
 "전시, 공연, 영화처럼 혼자서는 선뜻 나서기 어려운 문화생활을 함께 즐겨요.": "We enjoy exhibitions, performances and films together, the kind of outings that are hard to take on alone.",
 "가끔은 함께 조금 멀리 떠나요. 하루를 넘겨 머물며 천천히 가까워지는 시간이에요.": "Now and then we travel a little farther together, staying overnight and slowly getting closer.",
-"시간 되는 사람들끼리 당일에 약속을 잡아 가볍게 모여요. 미리 계획하지 않아도 괜찮아요.": "Whoever is free makes plans on the day and meets up casually. No planning ahead needed."
+"시간 되는 사람들끼리 당일에 약속을 잡아 가볍게 모여요. 미리 계획하지 않아도 괜찮아요.": "Whoever is free makes plans on the day and meets up casually. No planning ahead needed.",
+"공지 분류": "Notice categories",
+"이 분류에는 아직 공지가 없어요.": "No notices in this category yet."
 };

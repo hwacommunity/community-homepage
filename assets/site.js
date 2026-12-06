@@ -66,13 +66,33 @@ document.addEventListener('DOMContentLoaded', function () {
   const $ = id => document.getElementById(id);
   const hasNotice = !!$('notice-list');
 
-  /* ── 공지 목록 렌더링 ── */
+  /* ── 공지 목록 렌더링: 분류 탭(전체·안내·NEW·이벤트)으로 골라 봐요 ── */
+  let noticeExpanded = false;
+  const NOTICE_TABS = ['전체', '안내', 'NEW', '이벤트'];
+  const NOTICE_HASH = { '안내': 'info', 'NEW': 'new', '이벤트': 'event' };
+  let noticeTab = Object.keys(NOTICE_HASH).find(k => '#' + NOTICE_HASH[k] === location.hash) || '전체';
+  const shownNotices = () => noticeData.filter(n => noticeTab === '전체' || n.badge === noticeTab);
+  function renderNoticeTabs() {
+    const tabs = document.getElementById('notice-tabs'); if (!tabs) return;
+    const T = window.hwaT || (x => x);
+    tabs.hidden = !noticeData.length;
+    tabs.innerHTML = NOTICE_TABS.map(k => {
+      const c = k === '전체' ? noticeData.length : noticeData.filter(n => n.badge === k).length;
+      return `<button type="button" role="tab" class="mz-tab${k === noticeTab ? ' on' : ''}" aria-selected="${k === noticeTab}" data-k="${k}">${T(k)}<span>${c}</span></button>`;
+    }).join('');
+  }
   function renderNoticeList() {
     const list = document.getElementById('notice-list');
     list.innerHTML = '';
+    renderNoticeTabs();
+    const more = document.getElementById('notice-more-btn');
+    const rows = shownNotices();
+    if (more) { more.style.display = rows.length > 5 ? '' : 'none'; more.textContent = '더보기 ↓'; }
+    noticeExpanded = false;
     if (!noticeData.length) { list.innerHTML = '<p class="notice-empty">아직 올라온 공지가 없어요.</p>'; return; }
+    if (!rows.length) { list.innerHTML = '<p class="notice-empty">이 분류에는 아직 공지가 없어요.</p>'; return; }
     const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    noticeData.forEach((n, i) => {
+    rows.forEach((n, i) => {
       const el = document.createElement('div');
       el.className = 'notice-item' + (i >= 5 ? ' notice-extra' : '');
       if (i >= 5) el.style.display = 'none';
@@ -80,10 +100,16 @@ document.addEventListener('DOMContentLoaded', function () {
         <span class="notice-badge ${n.bc}">${esc(n.badge)}</span>
         <span class="notice-title">${esc(n.title)}</span>
         <div class="notice-meta"><span>${esc(n.date)}</span></div>`;
-      el.addEventListener('click', () => openNoticeModal(i));
+      el.addEventListener('click', () => openNoticeModal(noticeData.indexOf(n)));
       list.appendChild(el);
     });
   }
+  if (hasNotice && $('notice-tabs')) $('notice-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.mz-tab'); if (!b || b.dataset.k === noticeTab) return;
+    noticeTab = b.dataset.k;
+    history.replaceState(null, '', noticeTab === '전체' ? location.pathname + location.search : '#' + NOTICE_HASH[noticeTab]);
+    renderNoticeList();
+  });
   if (hasNotice) {
     window.hwaSkel(document.getElementById('notice-list'), 5, 'sk-row');
     document.getElementById('notice-more-btn').style.display = 'none';
@@ -94,11 +120,10 @@ document.addEventListener('DOMContentLoaded', function () {
     noticeData = r.filter(n => n.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
       .map(n => ({ badge: n.badge || '안내', bc: BC[n.badge] || 'badge-info', title: n.title, date: String(n.date || '').replace(/-/g, '.'), body: n.body || '' }));
     renderNoticeList();
-    const more = document.getElementById('notice-more-btn'); if (more) more.style.display = noticeData.length > 5 ? '' : 'none';
   });
 
   /* ── 공지 더보기 ── */
-  let noticeExpanded = false;
+
   if (hasNotice) document.getElementById('notice-more-btn').addEventListener('click', function () {
     noticeExpanded = !noticeExpanded;
     document.querySelectorAll('.notice-extra').forEach(el => el.style.display = noticeExpanded ? 'flex' : 'none');
