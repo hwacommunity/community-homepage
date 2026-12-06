@@ -2687,3 +2687,6 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .hc-row.is-key { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .hw-glow { display: none; }
 .hc-day.is-key, .hc-bub.is-key { box-shadow: none; }
+/* 전화 아이콘: 그라데이션 광택 없이 단색 초록 원 */
+.hc-dot::before { background: #5C792A; }
+.hc-row.is-key .hc-dot, .hc-row .hc-dot { box-shadow: none !important; }
