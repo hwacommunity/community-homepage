@@ -54,7 +54,7 @@
         const k = key(d), out = d.getMonth() !== m, es = ev.filter(x => x.date === k);
         const cls = ['cal-day', out && 'is-out', k === today && 'is-today', k < today && 'is-past', k === pick && 'is-pick', es.length && 'has-ev', es.length && kcls(es[0]), d.getDay() === 0 && 'sun', d.getDay() === 6 && 'sat'].filter(Boolean).join(' ');
         const label = md(d.getMonth(), d.getDate()) + (es.length ? L(`, 일정 ${es.length}개`, `, ${es.length} event${es.length > 1 ? 's' : ''}`) : '');
-        const chips = es.slice(0, MAX).map(x => `<li class="${kcls(x)}"><i></i>${x.time ? `<time>${ampm(x.time)}</time>` : ''}<span>${esc(x.title)}</span></li>`).join('') + (es.length > MAX ? `<li class="cal-more">+${es.length - MAX} ${L('더보기', 'more')}</li>` : '');
+        const chips = es.slice(0, MAX).map(x => `<li class="${kcls(x)}"><span>${esc(x.title)}</span>${x.time ? `<time>${ampm(x.time)}</time>` : ''}</li>`).join('') + (es.length > MAX ? `<li class="cal-more">+${es.length - MAX} ${L('더보기', 'more')}</li>` : '');
         cells += `<button type="button" class="${cls}" data-d="${k}" aria-label="${label}"${k === pick ? ' aria-pressed="true"' : ''}><span class="cal-num">${d.getDate() === 1 && out ? md(d.getMonth(), 1) : d.getDate()}</span>${es.length ? `<span class="cal-dot"></span><ul class="cal-chips">${chips}</ul>` : ''}</button>`;
       }
       const [h, sub] = loading ? [L('일정을 불러오는 중이에요', 'Loading events'), L('잠시만 기다려 주세요', 'Just a moment')] : sum(y, m, inMonth);
@@ -68,9 +68,9 @@
           <strong class="cal-ym">${L(`${y}년 ${m + 1}월`, `${MONL[m]} ${y}`)}</strong><span class="cal-count">${L(`총 ${inMonth.length}건`, `${inMonth.length} total`)}</span>
           <button type="button" class="cal-nav" data-go="1" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           ${mk !== today.slice(0, 7) ? '<button type="button" class="cal-today">오늘</button>' : ''}
+          <ul class="cal-legend" aria-label="${L('일정 종류', 'Event types')}"><li class="k-web"><i></i>웨비나</li><li class="k-off"><i></i>소모임</li><li class="k-study"><i></i>스터디</li></ul>
         </div>
         <div class="cal-grid">${DOW.map((w, i) => `<span class="cal-dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</span>`).join('')}${cells}</div>
-        <div class="cal-key"><span class="cal-key-t">색상의 의미는?</span><ul><li class="k-web"><i></i>웨비나</li><li class="k-off"><i></i>소모임</li><li class="k-study"><i></i>스터디</li></ul></div>
         <div class="cal-detail">
           <p class="cal-detail-t">${title}${pick ? ' <button type="button" class="cal-all">이달 전체 보기</button>' : ''}</p>
           ${loading ? '<div class="cal-loading"></div>' : list.length ? `<ul class="cal-list">${list.map(row).join('')}</ul>` : `<p class="cal-none">${pick ? '이날은 일정이 없어요.' : '이달에는 아직 일정이 없어요.'}</p>`}

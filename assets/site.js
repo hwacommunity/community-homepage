@@ -582,7 +582,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ['화커뮤니티를 알아가고', [['화커뮤니티 소개', 'about.html'], ['화커뮤니티 활동', 'activity.html'], ['화커뮤니티 로고', 'brand.html'], ['화커뮤니티 공간', 'space.html']]],
     ],
     'notice.html': [
-      ['소식을 놓치지 않게', [['공지사항', 'notice.html'], ['일정 안내', 'schedule.html'], ['매거진', 'magazine.html'], ['보도·영상', 'press.html']]],
+      ['소식을 놓치지 않게', [['공지사항', 'notice.html'], ['일정안내', 'schedule.html'], ['매거진', 'magazine.html'], ['보도·영상', 'press.html']]],
     ],
     'community.html': [
       ['온라인에서, 함께 배우며', [['커뮤니티', 'community.html'], ['웨비나 & 스터디', 'webinar.html'], ['상담지원', 'counsel.html']]],
