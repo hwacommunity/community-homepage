@@ -2909,7 +2909,6 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .pw-back:hover { color: var(--ink); }
 .pw-back svg { width: 18px; height: 18px; }
 .pw-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; align-items: start; }
-.pw .pr-frame { aspect-ratio: 16 / 9; background: #111; border-radius: 16px; overflow: hidden; }
 .pw .pt { padding: 1.1rem 0 0; color: var(--ink); }
 .pw .pt-head { display: block; padding-bottom: 0; border: 0; }
 .pw .pt-title { font-size: 1.32rem; font-weight: 700; line-height: 1.4; letter-spacing: -.02em; color: var(--ink); }
@@ -2944,9 +2943,23 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .has-art > .page-art + .pw { padding-top: .8rem; }
   .pw-inner { width: 100%; }
   .pw-back { margin: 0 16px .6rem; }
-  .pw .pr-frame { border-radius: 0; position: sticky; top: var(--nav-h); z-index: 3; }
   .pw .pt, .pw-side { padding-left: 16px; padding-right: 16px; }
   .pw .pt-title { font-size: 1.12rem; }
   .pw .pr-orig { margin-left: 0; }
   .pw-list a { grid-template-columns: 140px minmax(0, 1fr); }
+}
+
+/* 극장 모드: 재생 중인 영상을 화면 폭 가득 크게, 제목·댓글·다른 영상은 그 아래로 */
+.has-art > .page-art + .pw { padding-top: 0; }
+.pw-stage { background: #0E0F0D; }
+.pw-stage .pr-frame { width: min(100%, calc((100vh - var(--nav-h) - 96px) * 16 / 9)); max-width: 1600px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 0; background: #000; }
+.pw .pw-inner { padding-top: 1.1rem; }
+.pw .pt { padding-top: .2rem; }
+.pw-back { margin-bottom: .6rem; }
+@media (min-width: 1001px) { .pw-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 2.4rem; } .pw-side { padding-top: .35rem; } }
+@media (max-width: 1000px) { .pw-side { padding-top: 1.5rem; } }
+@media (max-width: 720px) {
+  .pw-stage { position: sticky; top: var(--nav-h); z-index: 3; }
+  .pw-stage .pr-frame { width: 100%; }
+  .pw .pw-inner { padding-top: .8rem; }
 }
