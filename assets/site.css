@@ -1795,3 +1795,37 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .pg-brand .bd-intro .bd-hs-glyph { margin-top: 0; width: min(44vw, 180px); }
   .pg-brand .bd-intro .bd-hs-desc { margin-top: 2rem; }
 }
+
+/* 푸터 단체 정보 */
+.site-footer .ft-info { display: grid; gap: .45rem; line-height: 1.6; }
+.ft-info p { margin: 0; }
+.ft-legal { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; }
+.ft-legal a { color: rgba(255,255,255,.72); text-decoration: none; }
+.ft-legal a b { color: #fff; font-weight: 700; }
+.ft-legal a:hover { text-decoration: underline; }
+.ft-org { display: flex; flex-wrap: wrap; gap: .1rem 0; }
+.ft-org > span + span::before { content: ''; display: inline-block; width: 1px; height: .8em; margin: 0 .7rem; background: rgba(255,255,255,.25); vertical-align: -.05em; }
+.ft-org a { color: inherit; text-decoration: none; }
+.ft-org a:hover { text-decoration: underline; }
+.ft-copy { color: rgba(255,255,255,.45); }
+
+/* 개인정보처리방침·이용약관 */
+.lg-in { max-width: 760px; }
+.lg-draft { margin: 0 0 2.4rem; padding: 1rem 1.2rem; border-radius: 16px; background: var(--place); border: 1px solid var(--place-line); color: var(--body); font-size: .95rem; line-height: 1.7; }
+.lg-body { color: var(--body); font-size: 1rem; line-height: 1.85; }
+.lg-body h2 { margin: 2.6rem 0 .8rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.lg-body p { margin: 0 0 .9rem; }
+.lg-body a { color: var(--accent); }
+.lg-list { margin: 0 0 1rem; padding-left: 1.3rem; }
+.lg-list li { margin: .3rem 0; }
+.lg-table { width: 100%; border-collapse: collapse; margin: .4rem 0 1rem; font-size: .92rem; line-height: 1.6; }
+.lg-table th, .lg-table td { padding: .7rem .8rem; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.lg-table th { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); white-space: nowrap; }
+.lg-dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.4rem; margin: 0 0 1rem; }
+.lg-dl dt { font-weight: 700; color: var(--ink); }
+.lg-dl dd { margin: 0; }
+@media (max-width: 640px) { .lg-table { display: block; overflow-x: auto; } }
+@media (max-width: 640px) {
+  .ft-org { flex-direction: column; }
+  .ft-org > span + span::before { display: none; }
+}

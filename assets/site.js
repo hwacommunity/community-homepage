@@ -3,6 +3,21 @@ var HWA_SNS = {
   youtube: 'https://www.youtube.com/@화커뮤니티',
   discord: 'https://discord.gg/PDA45PzjB4'
 };
+/* 단체 정보: 비영리단체 등록을 마치면 채워 주세요. 비워 둔 칸은 푸터에서 숨겨요 */
+var HWA_ORG = {
+  name: '화커뮤니티',   // 등록증의 정식 명칭 (예: 비영리민간단체 화커뮤니티)
+  ceo: '이한빈',        // 대표자
+  regNo: '',            // 고유번호 (법인이면 법인등록번호)
+  address: '',          // 소재지
+  phone: ''             // 전화번호 (넣지 않으려면 비워 두세요)
+};
+document.addEventListener('DOMContentLoaded', function () {
+  var label = { name: '', ceo: '대표 ', regNo: '고유번호 ', address: '주소 ', phone: '전화 ' };
+  document.querySelectorAll('.ft-org [data-org]').forEach(function (el) {
+    var k = el.getAttribute('data-org'), v = HWA_ORG[k];
+    if (v) { el.textContent = label[k] + v; el.hidden = false; } else { el.hidden = true; }
+  });
+});
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.ft-social [data-sns]').forEach(function (li) {
     var url = HWA_SNS[li.getAttribute('data-sns')];
