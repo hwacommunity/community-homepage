@@ -461,7 +461,7 @@ window.HWA_EN = {
 "받기": "Download",
 "보도·영상 — 화커뮤니티": "Press & Videos — Hwa Community",
 "우울과 고립·은둔 청년에 관한 뉴스 기사, 뉴스 영상, 다큐멘터리를 모았어요.": "News articles, news videos and documentaries about young adults experiencing depression, isolation and social withdrawal.",
-"우울과 고립·은둔 청년에 관한 기사와 영상, 다큐멘터리를 모았어요. 혼자만의 일이 아니라는 걸 함께 확인해요.": "A collection of articles, videos and documentaries about young adults experiencing depression, isolation and social withdrawal. Let's see together that you're not the only one.",
+"우울과 고립·은둔 청년에 관한 기사와 영상, 다큐멘터리를 모았어요.": "A collection of articles, videos and documentaries about young adults experiencing depression, isolation and social withdrawal.",
 "각 자료의 저작권은 해당 언론사와 방송사에 있어요. 원문은 해당 사이트에서 볼 수 있고, 유튜브 영상은 원본을 이 페이지에서 바로 재생해요.": "Copyright of each item belongs to the respective news outlet or broadcaster. Originals can be viewed on their sites, and YouTube videos play from the original source on this page.",
 "보다가 마음이 무거워졌다면": "If watching made your heart feel heavy",
 "영상 보기": "Watch video",
