@@ -766,3 +766,41 @@ document.addEventListener('click', e => {
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
 })();
+
+/* 컴퓨터(마우스 환경)에서 전화 링크를 누르면 바로 걸리지 않게, 한 번 물어봐요.
+   휴대폰은 자체 확인 화면이 있어서 그대로 둬요. */
+(function () {
+  const desk = matchMedia('(hover: hover) and (pointer: fine)');
+  const T = (ko, en) => window.hwaL ? window.hwaL(ko, en) : ko;
+  const fmt = d => d.length === 8 ? d.slice(0, 4) + '-' + d.slice(4) : d;
+  let dlg;
+  function open(href) {
+    const num = fmt(href.replace(/^tel:/, '').replace(/[^\d+]/g, ''));
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.className = 'tel-dlg';
+      dlg.innerHTML = `<p class="tel-num"></p><p class="tel-sub"></p>
+        <div class="tel-act"><button type="button" class="tel-copy"></button><button type="button" class="tel-x"></button><a class="tel-go"></a></div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('.tel-x').onclick = () => dlg.close();
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      dlg.querySelector('.tel-go').addEventListener('click', () => setTimeout(() => dlg.close(), 300));
+      dlg.querySelector('.tel-copy').onclick = async e => {
+        try { await navigator.clipboard.writeText(dlg.dataset.num); e.target.textContent = T('복사했어요', 'Copied'); } catch (_) { e.target.textContent = dlg.dataset.num; }
+      };
+    }
+    dlg.dataset.num = num;
+    dlg.querySelector('.tel-num').textContent = T(`${num}에 전화를 걸까요?`, `Call ${num}?`);
+    dlg.querySelector('.tel-sub').textContent = T('이 컴퓨터에 연결된 휴대폰이나 통화 앱으로 바로 걸릴 수 있어요. 휴대폰으로 직접 거셔도 돼요.', 'This may place the call right away through a linked phone or calling app. You can also dial it on your phone.');
+    dlg.querySelector('.tel-copy').textContent = T('번호 복사', 'Copy number');
+    dlg.querySelector('.tel-x').textContent = T('취소', 'Cancel');
+    const go = dlg.querySelector('.tel-go'); go.href = href; go.textContent = T('전화 걸기', 'Call');
+    dlg.showModal ? dlg.showModal() : (location.href = href);
+    dlg.querySelector('.tel-x').focus();
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="tel:"]');
+    if (!a || a.classList.contains('tel-go') || !desk.matches || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); open(a.getAttribute('href'));
+  }, true);
+})();

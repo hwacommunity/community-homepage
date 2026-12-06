@@ -2637,3 +2637,16 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .hw-call-foot p { line-height: 1.65; }
   .hw-call-go .tb-go { margin-top: .7rem; }
 }
+
+/* 컴퓨터에서 전화 걸기 전 확인 */
+.tel-dlg { width: min(92vw, 400px); padding: 1.6rem 1.6rem 1.2rem; border: 0; border-radius: 20px; background: #FFFFFF; color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); }
+.tel-dlg::backdrop { background: rgba(20,22,24,.42); }
+.tel-num { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+.tel-sub { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--body); word-break: keep-all; }
+.tel-act { display: flex; justify-content: flex-end; align-items: center; gap: 1.4rem; margin-top: 1.4rem; }
+.tel-act button, .tel-act a { padding: .4rem 0; border: 0; background: none; font: inherit; font-size: .98rem; font-weight: 700; color: var(--mute); text-decoration: none; cursor: pointer; }
+.tel-act button:hover { color: var(--ink); }
+.tel-act .tel-go { color: var(--accent); }
+.tel-act .tel-go:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tel-act :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.tel-dlg { position: fixed; inset: 0; margin: auto; height: fit-content; }
