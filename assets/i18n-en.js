@@ -800,8 +800,6 @@ window.HWA_EN = {
 "불러오는 중이에요": "Loading",
 "일정을 불러오는 중이에요": "Loading events",
 "잠시만 기다려 주세요": "Just a moment",
-"이 영상, 어떻게 보셨어요?": "What did you think of this video?",
-"비슷한 시간을 지나왔거나 지나고 있는 분들의 생각을 나눠요. 서로의 이야기를 판단하지 않고 들어 주세요.": "Share thoughts with people who have been, or are going, through something similar. Please listen without judging.",
 "마음이 많이 힘들다면": "If you're struggling, you can call the",
 "자살예방상담전화 109": "Suicide Prevention Hotline 109",
 "에 언제든 전화할 수 있어요.": "at any time.",

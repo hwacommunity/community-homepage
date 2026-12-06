@@ -2815,3 +2815,13 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .pt-head { grid-template-columns: 1fr; }
   .pt-like { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.3rem; }
 }
+
+/* 영상 댓글 신고 */
+.pt-rep { width: min(92vw, 440px); }
+.pt-rep-q { margin: 1rem 0 0; padding: .7rem .9rem; border-radius: 10px; background: var(--soft, #F5F8EC); font-size: .88rem; line-height: 1.55; color: var(--body); white-space: pre-wrap; word-break: break-word; }
+.pt-rep fieldset { margin: 1rem 0 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: .15rem; }
+.pt-rep-r { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; font-size: .94rem; color: var(--ink); cursor: pointer; }
+.pt-rep-r input { width: 18px; height: 18px; margin: 0; accent-color: #5C792A; flex: none; }
+.pt-rep textarea { display: block; width: 100%; margin-top: .6rem; resize: vertical; border: 1px solid var(--line-strong, #ccc); border-radius: 10px; padding: .6rem .8rem; font: inherit; font-size: .9rem; color: var(--ink); background: #fff; outline: none; }
+.pt-rep textarea:focus { border-color: var(--ink); }
+.tel-act .tel-go:disabled { color: var(--mute); opacity: .5; cursor: default; text-decoration: none; }

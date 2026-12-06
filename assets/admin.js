@@ -456,12 +456,12 @@
     rbadge(list);
     let st = 'new';
     const who = uid => esc(N[uid] || '(알 수 없음)');
-    const KIND = { post: '글', comment: '댓글', opinion: '영상 의견' };
+    const KIND = { post: '글', comment: '댓글', opinion: '영상 댓글' };
     const draw = () => {
       const show = list.filter(x => st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done'));
       const chip = (v, t) => `<button type="button" class="ad-chip${st === v ? ' on' : ''}" data-s="${v}">${t}</button>`;
       panel().innerHTML = `${head('신고함', 'community.html', '커뮤니티 보기')}
-        <p class="ad-note">회원이 신고한 글·댓글·영상 의견이에요. 원문을 확인한 뒤 가리기·지우기·활동 정지 중에 골라 처리하고 '처리 완료'를 눌러 주세요.</p>
+        <p class="ad-note">회원이 신고한 글·댓글·영상 댓글이에요. 원문을 확인한 뒤 가리기·지우기·활동 정지 중에 골라 처리하고 '처리 완료'를 눌러 주세요.</p>
         <div class="ad-chips">${chip('new', '새 신고')}${chip('done', '처리 완료')}${chip('all', '모두')}</div>
         ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}" data-rid="${esc(x.id)}">
           <div class="ad-inq-top"><span class="ad-tag">${KIND[x.type] || '글'}</span><b>${who(x.targetUid)} 님의 ${KIND[x.type] || '글'}</b><small>${fmt(x.createdAt)} · 신고한 회원 ${who(x.reporter)}</small></div>

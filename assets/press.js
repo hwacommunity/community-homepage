@@ -71,7 +71,7 @@
       const v = views['press_' + id] || 0, t = talk[id] || {};
       return `<span title="${L('조회', 'Views')}"><span class="sr-only">${L('조회', 'Views')}</span>${ICON.eye}${v}</span>`
         + `<span title="${L('좋아요', 'Likes')}"><span class="sr-only">${L('좋아요', 'Likes')}</span>${ICON.heart}${t.likes || 0}</span>`
-        + `<span title="${L('의견', 'Opinions')}"><span class="sr-only">${L('의견', 'Opinions')}</span>${ICON.chat}${t.comments || 0}</span>`;
+        + `<span title="${L('댓글', 'Comments')}"><span class="sr-only">${L('댓글', 'Comments')}</span>${ICON.chat}${t.comments || 0}</span>`;
     }
     function restat(id) { document.querySelectorAll(`.pr-stats[data-sid="${CSS.escape(id)}"]`).forEach(el => { el.innerHTML = stats(id); }); }
     function card(x) {
@@ -277,13 +277,13 @@
     function setLiked(on) { T.like.classList.toggle('on', on); T.like.setAttribute('aria-pressed', String(on)); }
     function drawOps() {
       if (!me) {
-        T.write.innerHTML = `<p class="pt-login">${L('의견은 회원끼리만 보고 나눠요.', 'Opinions are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 의견 보기', 'Log in to see opinions')}</button></p>`;
+        T.write.innerHTML = `<p class="pt-login">${L('댓글은 회원끼리만 보고 나눠요.', 'Comments are shared among members only.')} <button type="button" data-act="login">${L('로그인하고 댓글 보기', 'Log in to see comments')}</button></p>`;
         T.list.innerHTML = '';
         return;
       }
       T.write.innerHTML = my.suspended
-        ? `<p class="pt-login">${L('활동이 정지된 계정이라 의견을 남길 수 없어요.', 'This account is suspended.')}</p>`
-        : `<form class="pt-form"><label class="sr-only" for="pt-body">${L('의견', 'Opinion')}</label>
+        ? `<p class="pt-login">${L('활동이 정지된 계정이라 댓글을 남길 수 없어요.', 'This account is suspended.')}</p>`
+        : `<form class="pt-form"><label class="sr-only" for="pt-body">${L('댓글', 'Comment')}</label>
             <textarea id="pt-body" maxlength="1000" rows="3" placeholder="${L('영상을 보며 든 생각이나 내 경험을 편하게 적어 주세요', 'Share what you thought or felt')}"></textarea>
             <div class="pt-form-bar"><span class="pt-len">0 / 1000</span><button type="submit" disabled>${L('남기기', 'Post')}</button></div></form>`;
       T.list.innerHTML = ops.length ? ops.map(o => {
@@ -291,9 +291,9 @@
         return `<li data-oid="${esc(o.id)}" data-uid="${esc(o.uid)}"${o.hidden ? ' class="is-hidden"' : ''}>
           <div class="pt-who"><strong>${esc(o.nickname)}</strong>${mine ? `<em>${L('나', 'me')}</em>` : ''}<span>${ago(o.createdAt)}</span>
             <span class="pt-tools">${staff() ? `<button type="button" data-act="hide">${o.hidden ? L('다시 보이기', 'Unhide') : L('가리기', 'Hide')}</button>` : ''}${!mine && !my.suspended ? `<button type="button" data-act="report">${L('신고', 'Report')}</button>` : ''}${mine || admin ? `<button type="button" data-act="del">${L('삭제', 'Delete')}</button>` : ''}</span></div>
-          ${hid ? `<p class="pt-hidden">${L('운영진이 가린 의견이에요.', 'Hidden by moderators.')}</p>` : `${o.hidden ? `<p class="pt-hidden">${L('가려진 의견 · 운영진에게만 보여요', 'Hidden · visible to moderators only')}</p>` : ''}<p>${esc(o.body)}</p>`}
+          ${hid ? `<p class="pt-hidden">${L('운영진이 가린 댓글이에요.', 'Hidden by moderators.')}</p>` : `${o.hidden ? `<p class="pt-hidden">${L('가려진 댓글 · 운영진에게만 보여요', 'Hidden · visible to moderators only')}</p>` : ''}<p>${esc(o.body)}</p>`}
         </li>`;
-      }).join('') : `<li class="pt-empty">${L('아직 남겨진 의견이 없어요. 첫 생각을 들려주세요.', 'No opinions yet. Be the first to share.')}</li>`;
+      }).join('') : `<li class="pt-empty">${L('아직 댓글이 없어요. 첫 생각을 들려주세요.', 'No comments yet. Be the first to share.')}</li>`;
     }
     async function loadOps() {
       const id = tid;
@@ -321,6 +321,54 @@
         try { [my, admin] = await Promise.all([h.myMember ? h.myMember() : my, h.isAdmin ? h.isAdmin().catch(() => false) : false]); } catch (_) {}
       }
       loadOps();
+    }
+    /* 신고: 사유를 고르고(필요하면 덧붙여) 보내요. 관리자 페이지 신고함으로 들어가요 */
+    const REASONS = [
+      ['욕설·비하·혐오 표현', 'Abuse, insults or hate'],
+      ['다른 사람을 판단하거나 상처 주는 말', 'Judging or hurtful toward others'],
+      ['자해·자살을 부추기거나 방법을 알려 주는 내용', 'Encourages or describes self-harm or suicide'],
+      ['개인정보 노출', 'Personal information exposed'],
+      ['광고·홍보·도배', 'Ads, promotion or spam'],
+      ['기타', 'Other'],
+    ];
+    let rdlg = null, rTarget = null;
+    function askReport(o) {
+      rTarget = o;
+      if (!rdlg) {
+        rdlg = document.createElement('dialog');
+        rdlg.className = 'tel-dlg pt-rep';
+        rdlg.setAttribute('aria-labelledby', 'pt-rep-h');
+        rdlg.innerHTML = `<form method="dialog" class="pt-rep-f">
+          <h2 id="pt-rep-h" class="tel-num">${L('이 댓글을 신고할까요?', 'Report this comment?')}</h2>
+          <p class="tel-sub">${L('신고한 사람은 공개되지 않아요. 관리자가 확인한 뒤 가리거나 지워요.', 'Your report is anonymous. An admin will review it.')}</p>
+          <blockquote class="pt-rep-q"></blockquote>
+          <fieldset><legend class="sr-only">${L('신고 사유', 'Reason')}</legend>
+            ${REASONS.map(([k, e], i) => `<label class="pt-rep-r"><input type="radio" name="r" value="${i}"><span>${L(k, e)}</span></label>`).join('')}</fieldset>
+          <label class="sr-only" for="pt-rep-t">${L('자세한 내용', 'Details')}</label>
+          <textarea id="pt-rep-t" maxlength="200" rows="2" placeholder="${L('자세한 내용 (선택)', 'Details (optional)')}"></textarea>
+          <div class="tel-act"><button type="button" data-r="cancel">${L('취소', 'Cancel')}</button><button type="submit" class="tel-go" disabled>${L('신고하기', 'Report')}</button></div>
+        </form>`;
+        dlg.appendChild(rdlg);
+        const f = rdlg.querySelector('form'), go = rdlg.querySelector('[type=submit]');
+        f.addEventListener('change', () => { go.disabled = !f.querySelector('input[name=r]:checked'); });
+        rdlg.querySelector('[data-r=cancel]').addEventListener('click', () => rdlg.close());
+        rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
+        f.addEventListener('submit', async e => {
+          e.preventDefault();
+          const r = f.querySelector('input[name=r]:checked'); if (!r || !rTarget) return;
+          const more = rdlg.querySelector('textarea').value.trim();
+          const reason = (REASONS[+r.value][0] + (more ? ' — ' + more : '')).slice(0, 300);
+          go.disabled = true;
+          try {
+            await H().report({ type: 'opinion', postId: tid, commentId: rTarget.id, targetUid: rTarget.uid, excerpt: rTarget.body, reason });
+            rdlg.close(); toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received.'));
+          } catch (err) { console.warn(err); go.disabled = false; toast(H().message ? H().message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
+        });
+      }
+      rdlg.querySelector('form').reset();
+      rdlg.querySelector('[type=submit]').disabled = true;
+      rdlg.querySelector('.pt-rep-q').textContent = o.body.length > 120 ? o.body.slice(0, 120) + '…' : o.body;
+      rdlg.showModal();
     }
     if (T) {
       document.addEventListener('hwa:auth', () => { if (dlg.open && tid) { me = window.HWA.user; loadOps(); } });
@@ -360,16 +408,12 @@
         const li = b.closest('[data-oid]'), oid = li.dataset.oid, o = ops.find(x => x.id === oid), act = b.dataset.act, h = H();
         try {
           if (act === 'del') {
-            if (!confirm(L('이 의견을 삭제할까요?', 'Delete this opinion?'))) return;
-            await h.deleteOpinion(tid, oid); toast(L('의견을 삭제했어요.', 'Deleted.')); await loadOps();
+            if (!confirm(L('이 댓글을 삭제할까요?', 'Delete this comment?'))) return;
+            await h.deleteOpinion(tid, oid); toast(L('댓글을 삭제했어요.', 'Deleted.')); await loadOps();
           } else if (act === 'hide' && o) {
             await h.hideOpinion(tid, oid, !o.hidden); o.hidden = !o.hidden; drawOps();
           } else if (act === 'report' && o) {
-            const reason = prompt(L('신고 사유를 적어 주세요. 관리자가 확인 후 처리해요.', 'Tell us why you are reporting this. An admin will review it.'));
-            if (reason == null) return;
-            if (!reason.trim()) { toast(L('사유를 적어 주세요.', 'Please enter a reason.')); return; }
-            await h.report({ type: 'opinion', postId: tid, commentId: oid, targetUid: o.uid, excerpt: o.body, reason: reason.trim().slice(0, 300) });
-            toast(L('신고가 접수되었어요. 확인 후 처리할게요.', 'Report received.'));
+            askReport(o);
           }
         } catch (err) { console.warn(err); toast(h.message ? h.message(err)[1] : L('문제가 생겼어요.', 'Something went wrong.')); }
       });
