@@ -145,7 +145,7 @@
         const fs = Math.max(11, S * 0.03);
         barLabels.forEach(l => {
           ctx.font = `700 ${fs}px Pretendard, system-ui, sans-serif`; ctx.fillStyle = rgb(l.v ? pal.ink : pal.mute); ctx.textAlign = 'left';
-          ctx.fillText(l.text, ox + 0.04 * S, oy + (l.y + 0.03) * S);
+          ctx.fillText(window.hwaT ? window.hwaT(l.text) : l.text, ox + 0.04 * S, oy + (l.y + 0.03) * S);
           if (l.v) { ctx.font = `800 ${fs * 1.1}px Pretendard, system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = rgb(pal.ink); ctx.fillText(l.v, ox + 0.96 * S, oy + (l.y + 0.03) * S); }
         });
         ctx.globalAlpha = 1;
@@ -158,7 +158,7 @@
         ctx.beginPath(); ctx.arc(ox + 0.5 * S, oy + 0.5 * S, 0.455 * S, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         const fs = Math.max(11, S * 0.028);
         ctx.font = `700 ${fs}px Pretendard, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = rgb(pal.mute);
-        ctx.fillText('바깥 원 고립 21.6만 · 진한 점 은둔 12.1만', ox + 0.5 * S, oy + 0.99 * S);
+        ctx.fillText(window.hwaT ? window.hwaT('바깥 원 고립 21.6만 · 진한 점 은둔 12.1만') : '바깥 원 고립 21.6만 · 진한 점 은둔 12.1만', ox + 0.5 * S, oy + 0.99 * S);
         ctx.globalAlpha = 1;
       }
       if (running) requestAnimationFrame(draw);

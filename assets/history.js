@@ -87,7 +87,7 @@ window.HWA_HISTORY_ERAS = [
       prev.disabled = cur === 0; next.disabled = cur === n - 1;
       body.innerHTML = `
         ${e.quote ? `<p class="hx-quote">${esc(e.quote).replace(/\n/g, '<br>')}</p>` : '<span class="hx-quote" aria-hidden="true"></span>'}
-        <ol class="hx-list">${e.items.length ? '' : `<li><span class="hx-date">${esc(e.label)}</span><h3>기록을 준비하고 있어요</h3><p>${esc(e.label)}년에 화커뮤니티가 함께 지나온 순간들을 곧 채워 넣을게요.</p></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li>`}${e.items.map(x => {
+        <ol class="hx-list">${e.items.length ? '' : `<li><span class="hx-date">${esc(e.label)}</span><h3>기록을 준비하고 있어요</h3><p>${window.hwaLang === 'en' ? `We'll soon fill in the moments Hwa Community shared in ${esc(e.label)}.` : `${esc(e.label)}년에 화커뮤니티가 함께 지나온 순간들을 곧 채워 넣을게요.`}</p></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li><li class="hx-ghost" aria-hidden="true"><i></i><i></i><i></i></li>`}${e.items.map(x => {
           const [y, m] = String(x.date).split('-'); const u = safe(x.url);
           return `<li><span class="hx-date">${esc(y)}${m ? '.' + esc(m) : ''}</span>
             <h3>${u ? `<a href="${esc(u)}">${esc(x.title)}</a>` : esc(x.title)}</h3>

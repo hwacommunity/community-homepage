@@ -28,7 +28,7 @@ window.HWA_AREAS = ['마음건강', '관계·소통', '일상 회복', '동료 �
       if (!shown.length) {
         list.innerHTML = [0, 1, 2].map(i => `<li class="ed-card ed-slot${i ? ' ed-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
           <span class="ed-thumb ed-thumb-slot"></span>
-          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
+          ${i ? '' : `<span class="ed-body"><span class="ed-tag">${cur === '전체' ? '스터디' : esc(cur)}<i>준비 중</i></span><h3>${window.hwaLang === 'en' ? 'Our first study group is in the works' : `${cur === '전체' ? '첫 스터디를' : `'${esc(cur)}' 스터디를`} 준비하고 있어요`}</h3><p>과정이 열리면 이곳과 공지사항으로 알려 드릴게요.</p></span>`}
         </li>`).join('');
         return;
       }

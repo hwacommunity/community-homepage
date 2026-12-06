@@ -13,9 +13,10 @@ let loading = false;
 function ago(ms) {
   const s = Math.max(0, (Date.now() - ms) / 1000);
   if (s < 60) return '방금';
-  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
-  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
-  if (s < 86400 * 7) return `${Math.floor(s / 86400)}일 전`;
+  const L = (ko, en) => window.hwaLang === 'en' ? en : ko;
+  if (s < 3600) return L(`${Math.floor(s / 60)}분 전`, `${Math.floor(s / 60)} min ago`);
+  if (s < 86400) return L(`${Math.floor(s / 3600)}시간 전`, `${Math.floor(s / 3600)} h ago`);
+  if (s < 86400 * 7) return L(`${Math.floor(s / 86400)}일 전`, `${Math.floor(s / 86400)} d ago`);
   const d = new Date(ms);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -93,7 +94,7 @@ function renderList() {
   const shown = filter === '전체' ? posts : posts.filter(p => p.category === filter);
   if (loading && !posts.length) { list.innerHTML = '<li class="cm-empty">불러오는 중…</li>'; return; }
   if (!shown.length) {
-    list.innerHTML = `<li class="cm-empty"><strong>아직 ${filter === '전체' ? '' : `'${esc(filter)}' `}글이 없어요.</strong><span>첫 이야기를 남겨 주세요. 짧아도 괜찮아요.</span></li>`;
+    list.innerHTML = `<li class="cm-empty"><strong>${window.hwaLang === 'en' ? 'No posts yet.' : `아직 ${filter === '전체' ? '' : `'${esc(filter)}' `}글이 없어요.`}</strong><span>첫 이야기를 남겨 주세요. 짧아도 괜찮아요.</span></li>`;
     return;
   }
   list.innerHTML = shown.map(postHTML).join('');

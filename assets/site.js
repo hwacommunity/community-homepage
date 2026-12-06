@@ -122,8 +122,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ── 회원 / 인증 (데이터는 assets/hwa-auth.js 의 window.HWA) ── */
-  const NICK_A = ['포근한','느긋한','다정한','조용한','반짝이는','수줍은','단단한','말랑한','산책하는','꿈꾸는','햇살 같은','차분한'];
-  const NICK_B = ['고래','해바라기','고양이','수달','민들레','별','펭귄','다람쥐','나무','구름','도토리','바람'];
+  const EN_NICK = window.hwaLang === 'en';
+  const NICK_A = EN_NICK ? ['Cozy','Easygoing','Kind','Quiet','Shiny','Shy','Steady','Soft','Strolling','Dreamy','Sunny','Calm'] : ['포근한','느긋한','다정한','조용한','반짝이는','수줍은','단단한','말랑한','산책하는','꿈꾸는','햇살 같은','차분한'];
+  const NICK_B = EN_NICK ? ['Whale','Sunflower','Cat','Otter','Dandelion','Star','Penguin','Squirrel','Tree','Cloud','Acorn','Breeze'] : ['고래','해바라기','고양이','수달','민들레','별','펭귄','다람쥐','나무','구름','도토리','바람'];
   const randomNick = () => `${NICK_A[Math.random()*NICK_A.length|0]} ${NICK_B[Math.random()*NICK_B.length|0]}`;
 
   function openAuthModal() {
@@ -289,9 +290,11 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
       const d = new Date(ev.date + 'T00:00'), DOW = ['일', '월', '화', '수', '목', '금', '토'];
-      const t = /^\d\d?:\d\d$/.test(ev.time || '') ? (([h, m]) => `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ' ' + m + '분' : ''}`)(ev.time.split(':').map(Number)) : esc(ev.time || '');
+      const EN = window.hwaLang === 'en';
+      const t = /^\d\d?:\d\d$/.test(ev.time || '') ? (([h, m]) => EN ? `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` : `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ' ' + m + '분' : ''}`)(ev.time.split(':').map(Number)) : esc(ev.time || '');
+      const dd = EN ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
       box.innerHTML = `<h3>${esc(ev.title)}</h3>
-        <div class="date-box" style="background:var(--surface);"><div><div class="lbl">모임</div><div class="val">${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})${t ? `<br><small>${t}</small>` : ''}</div></div>${ev.place ? `<div><div class="lbl">장소</div><div class="val">${esc(ev.place)}</div></div>` : ''}</div>`;
+        <div class="date-box" style="background:var(--surface);"><div><div class="lbl">모임</div><div class="val">${dd}${t ? `<br><small>${t}</small>` : ''}</div></div>${ev.place ? `<div><div class="lbl">장소</div><div class="val">${esc(ev.place)}</div></div>` : ''}</div>`;
       btn.disabled = false;
     });
   }
@@ -322,37 +325,26 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
 });
 
-/* theme toggle */
-  (function () {
-    var root = document.documentElement, btn = document.getElementById('theme-toggle');
-    var meta = document.querySelector('meta[name="theme-color"]');
-    function label() {
-      var dark = root.getAttribute('data-theme') === 'dark';
-      if (meta) meta.setAttribute('content', dark ? '#13160F' : '#ffffff');
-      var t = dark ? '아침 풍경으로 보기' : '밤 풍경으로 보기';
-      btn.setAttribute('aria-label', t); btn.title = t;
-    }
-    btn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('hwa-theme', next); } catch (e) {}
-      label();
-    });
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var follow = function (e) {
-      var saved = null; try { saved = localStorage.getItem('hwa-theme'); } catch (err) {}
-      if (!saved) { root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); label(); }
-    };
-    if (mq.addEventListener) mq.addEventListener('change', follow);
-    label();
-  })();
+
+/* 페이지 안 바로가기 탭(웨비나 & 스터디 등): 지금 보고 있는 구역에 밑줄 */
+(function () {
+  var nav = document.querySelector('.ws-jump'); if (!nav) return;
+  var links = [].slice.call(nav.querySelectorAll('a[href^="#"]'));
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function upd() {
+    var y = window.innerHeight * 0.35, cur = 0;
+    secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('on', i === cur); });
+  }
+  window.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 
 /* hero word roll (home only) */
   // Hero phrase roll: "우리는 ___ 화커뮤니티" turns through the ways we are here.
   (function () {
     var slot = document.getElementById('hero-roll');
     if (!slot) return;
-    var WORDS = ['곁에 있는', '천천히 걷는', '마음을 나누는', '다시 웃는', '서로 기대는', '잠시 쉬어가는', '같이 피어나는'];
+    var WORDS = window.hwaLang === 'en' ? ['by your side', 'walking slowly', 'sharing hearts', 'smiling again', 'leaning on each other', 'pausing to rest', 'blooming together'] : ['곁에 있는', '천천히 걷는', '마음을 나누는', '다시 웃는', '서로 기대는', '잠시 쉬어가는', '같이 피어나는'];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // keep the static word
 
     function S(x, k, c) { return { x: x, v: 0, t: x, k: k, c: c }; }

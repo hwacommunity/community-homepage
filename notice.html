@@ -9,13 +9,18 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=fa7ca92d">
+<link rel="stylesheet" href="assets/site.css?v=1cbab7b9">
 <script>
-  // theme: saved choice wins, otherwise follow the device setting
+  // 언어: 저장한 선택(KOR/ENG)을 먼저 적용해요. 영어는 번역이 끝날 때까지 잠깐 가려요.
   (function () {
-    var saved = null; try { saved = localStorage.getItem('hwa-theme'); } catch (e) {}
-    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var l = null; try { l = localStorage.getItem('hwa-lang'); } catch (e) {}
+    if (/[?&]lang=en/.test(location.search)) l = 'en'; else if (/[?&]lang=ko/.test(location.search)) l = 'ko';
+    window.hwaLang = l === 'en' ? 'en' : 'ko';
+    window.hwaL = function (ko, en) { return window.hwaLang === 'en' ? en : ko; };
+    if (l === 'en') {
+      var r = document.documentElement; r.lang = 'en'; r.classList.add('i18n-wait');
+      setTimeout(function () { r.classList.remove('i18n-wait'); }, 2500);
+    }
   })();
 </script>
 </head>
@@ -41,7 +46,7 @@
 
 <!-- NAV -->
 <nav id="hwa-nav">
-  <a class="logo" href="./" aria-label="화커뮤니티 홈"><img class="logo-mark" src="assets/logo-ink.png" alt="">화커뮤니티</a>
+  <a class="logo" href="./" aria-label="화커뮤니티 홈"><img class="logo-mark" src="assets/logo-ink.png" alt=""><span class="logo-txt">화커뮤니티</span></a>
   <ul class="nav-links" id="nav-links">
     <li class="has-sub"><a href="about.html">소개</a>
       <ul class="nav-sub"><li><a href="about.html">화커뮤니티 소개</a></li><li><a href="activity.html">화커뮤니티 활동</a></li><li><a href="brand.html">화커뮤니티 로고</a></li><li><a href="space.html">화커뮤니티 공간</a></li></ul></li>
@@ -55,10 +60,13 @@
       <ul class="nav-sub"><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="help.html">도움이 필요할 때</a></li><li><a href="start.html">커뮤니티 가입하기</a></li></ul></li>
   </ul>
   <div class="nav-right">
-    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="밤 풍경으로 보기" title="밤 풍경으로 보기">
-      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+    <div class="lang-sel" id="lang-sel">
+      <button class="lang-btn" id="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택 / Language"><span id="lang-cur">KOR</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>
+      <ul class="lang-menu" id="lang-menu" role="listbox" hidden>
+        <li><button type="button" role="option" data-lang="ko" lang="ko">KOR</button></li>
+        <li><button type="button" role="option" data-lang="en" lang="en">ENG</button></li>
+      </ul>
+    </div>
     <button class="nav-cta" id="auth-open-btn">회원가입 / 로그인</button>
     <button class="nav-menu-btn" id="nav-menu-btn" type="button" aria-label="메뉴" aria-controls="nav-links" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -132,7 +140,7 @@
       <p style="text-align:center;font-size:0.82rem;color:var(--gray);margin-top:1rem;">이미 회원이신가요? <a id="go-login" href="#" style="color:var(--green);font-weight:600;">로그인</a></p>
     </div>
     <div class="auth-panel" id="panel-account">
-      <p class="account-hi">지금 <strong id="account-nick"></strong>(으)로 함께하고 있어요.</p>
+      <p class="account-hi" data-en="You&#x27;re here as &lt;strong id=&quot;account-nick&quot;&gt;&lt;/strong&gt;.">지금 <strong id="account-nick"></strong>(으)로 함께하고 있어요.</p>
       <a class="form-submit account-go" href="community.html">커뮤니티로 가기</a>
       <button class="account-logout" id="logout-btn" type="button">로그아웃</button>
     </div>
@@ -156,9 +164,11 @@
   </div>
 </div>
 
+<script src="assets/i18n-en.js?v=faa67af8"></script>
+<script src="assets/i18n.js?v=1ac4405d"></script>
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=161faae3"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=179935bb"></script>
+<script src="assets/site.js?v=56d62572"></script>
 </body>
 </html>

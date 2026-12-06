@@ -6,11 +6,15 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safe = u => /^(https?:\/\/|[\w-]+\.html)/.test(u || '') ? u : '';
   const KIND = { '웨비나': 'k-web', '소모임': 'k-off', '스터디': 'k-study' };
-  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const EN = window.hwaLang === 'en', L = (ko, en) => EN ? en : ko;
+  const DOW = L(['일', '월', '화', '수', '목', '금', '토'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const md = (m, d) => L(`${m + 1}월 ${d}일`, `${MON[m]} ${d}`);
   const MAX = 3;                                    // 칸 하나에 보여 줄 일정 수 (넘으면 +N 더보기)
   const pad = n => String(n).padStart(2, '0');
   const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const ampm = t => { if (!/^\d\d?:\d\d$/.test(t || '')) return t || ''; let [h, mi] = t.split(':').map(Number); const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12; return `${ap} ${h}:${pad(mi)}`; };
+  const ampm = t => { if (!/^\d\d?:\d\d$/.test(t || '')) return t || ''; let [h, mi] = t.split(':').map(Number); const ap = h < 12 ? L('오전', 'AM') : L('오후', 'PM'); h = h % 12 || 12; return EN ? `${h}:${pad(mi)} ${ap}` : `${ap} ${h}:${pad(mi)}`; };
   const kcls = x => KIND[x.kind] || 'k-etc';
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -27,10 +31,11 @@
     // 이번 달을 한 문장으로 (토스 월간 분석처럼)
     const sum = (y, m, list) => {
       const mk = `${y}-${pad(m + 1)}`, nowMk = today.slice(0, 7), up = list.filter(x => x.date >= today).length;
-      if (mk < nowMk) return list.length ? [`${m + 1}월에는 일정이 <b>${list.length}개</b> 있었어요`, '함께해 주셔서 고마워요'] : [`${m + 1}월에는 일정이 없었어요`, '다른 달의 일정도 둘러보세요'];
-      if (up) return [`${m + 1}월에는 다가오는 일정이 <b>${up}개</b> 있어요`, '마음이 가는 날, 편하게 함께해요'];
-      if (list.length) return [`${m + 1}월 일정은 모두 끝났어요`, '다음 달 일정을 확인해 보세요'];
-      return [`${m + 1}월은 아직 일정이 없어요`, '새 일정이 생기면 이곳과 공지사항으로 알려 드릴게요'];
+      const M = MONL[m], ev = n => n === 1 ? 'event' : 'events';
+      if (mk < nowMk) return list.length ? [L(`${m + 1}월에는 일정이 <b>${list.length}개</b> 있었어요`, `There ${list.length === 1 ? 'was' : 'were'} <b>${list.length} ${ev(list.length)}</b> in ${M}`), L('함께해 주셔서 고마워요', 'Thank you for joining us')] : [L(`${m + 1}월에는 일정이 없었어요`, `There were no events in ${M}`), L('다른 달의 일정도 둘러보세요', 'Take a look at other months')];
+      if (up) return [L(`${m + 1}월에는 다가오는 일정이 <b>${up}개</b> 있어요`, `<b>${up} upcoming ${ev(up)}</b> in ${M}`), L('마음이 가는 날, 편하게 함께해요', 'Join whenever you feel like it')];
+      if (list.length) return [L(`${m + 1}월 일정은 모두 끝났어요`, `All events in ${M} are over`), L('다음 달 일정을 확인해 보세요', 'Check next month\'s events')];
+      return [L(`${m + 1}월은 아직 일정이 없어요`, `No events in ${M} yet`), L('새 일정이 생기면 이곳과 공지사항으로 알려 드릴게요', 'New events will be posted here and in Notices')];
     };
     const row = x => {
       const d = new Date(x.date + 'T00:00'), u = safe(x.url);
@@ -50,19 +55,19 @@
         const d = new Date(start); d.setDate(start.getDate() + i);
         const k = key(d), out = d.getMonth() !== m, es = ev.filter(x => x.date === k);
         const cls = ['cal-day', out && 'is-out', k === today && 'is-today', k < today && 'is-past', k === pick && 'is-pick', es.length && 'has-ev', es.length && kcls(es[0]), d.getDay() === 0 && 'sun', d.getDay() === 6 && 'sat'].filter(Boolean).join(' ');
-        const label = `${d.getMonth() + 1}월 ${d.getDate()}일${es.length ? `, 일정 ${es.length}개` : ''}`;
-        const chips = es.slice(0, MAX).map(x => `<li class="${kcls(x)}"><i></i>${x.time ? `<time>${ampm(x.time)}</time>` : ''}<span>${esc(x.title)}</span></li>`).join('') + (es.length > MAX ? `<li class="cal-more">+${es.length - MAX} 더보기</li>` : '');
-        cells += `<button type="button" class="${cls}" data-d="${k}" aria-label="${label}"${k === pick ? ' aria-pressed="true"' : ''}><span class="cal-num">${d.getDate() === 1 && out ? `${d.getMonth() + 1}월 1일` : d.getDate()}</span>${es.length ? `<span class="cal-dot"></span><ul class="cal-chips">${chips}</ul>` : ''}</button>`;
+        const label = md(d.getMonth(), d.getDate()) + (es.length ? L(`, 일정 ${es.length}개`, `, ${es.length} event${es.length > 1 ? 's' : ''}`) : '');
+        const chips = es.slice(0, MAX).map(x => `<li class="${kcls(x)}"><i></i>${x.time ? `<time>${ampm(x.time)}</time>` : ''}<span>${esc(x.title)}</span></li>`).join('') + (es.length > MAX ? `<li class="cal-more">+${es.length - MAX} ${L('더보기', 'more')}</li>` : '');
+        cells += `<button type="button" class="${cls}" data-d="${k}" aria-label="${label}"${k === pick ? ' aria-pressed="true"' : ''}><span class="cal-num">${d.getDate() === 1 && out ? md(d.getMonth(), 1) : d.getDate()}</span>${es.length ? `<span class="cal-dot"></span><ul class="cal-chips">${chips}</ul>` : ''}</button>`;
       }
       const [h, sub] = sum(y, m, inMonth);
       const list = pick ? ev.filter(x => x.date === pick) : inMonth;
       const pd = pick ? new Date(pick + 'T00:00') : null;
-      const title = pd ? `${pd.getMonth() + 1}월 ${pd.getDate()}일 ${DOW[pd.getDay()]}요일` : `${m + 1}월 일정`;
+      const title = pd ? L(`${pd.getMonth() + 1}월 ${pd.getDate()}일 ${DOW[pd.getDay()]}요일`, `${DOW[pd.getDay()]}, ${MON[pd.getMonth()]} ${pd.getDate()}`) : L(`${m + 1}월 일정`, `${MONL[m]} events`);
       box.innerHTML = `
         <div class="cal-sum"><p class="cal-sum-k">월간 일정</p><h3>${h}</h3><p>${sub}</p></div>
         <div class="cal-bar">
           <button type="button" class="cal-nav" data-go="-1" aria-label="이전 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <strong class="cal-ym">${y}년 ${m + 1}월</strong><span class="cal-count">총 ${inMonth.length}건</span>
+          <strong class="cal-ym">${L(`${y}년 ${m + 1}월`, `${MONL[m]} ${y}`)}</strong><span class="cal-count">${L(`총 ${inMonth.length}건`, `${inMonth.length} total`)}</span>
           <button type="button" class="cal-nav" data-go="1" aria-label="다음 달"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
           ${mk !== today.slice(0, 7) ? '<button type="button" class="cal-today">오늘</button>' : ''}
         </div>

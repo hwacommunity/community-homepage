@@ -35,9 +35,9 @@
           <span class="ms-bar"><i style="--w:${max ? i.value / max * 100 : 0}%"></i></span>
           <span class="ms-rv"><b data-to="${Math.round(pct)}">${num(Math.round(pct))}</b><b>%</b> ${num(i.value)}${esc(c.unit || '')}</span></li>`;
       }).join('');
-      return `<figure class="ms-chart"><figcaption>${esc(c.title)}<span>총 ${num(total)}${esc(c.unit || '')}</span></figcaption><ul>${rows}</ul></figure>`;
+      return `<figure class="ms-chart"><figcaption>${esc(c.title)}<span>${window.hwaLang === 'en' ? 'Total' : '총'} ${num(total)}${esc(c.unit || '')}</span></figcaption><ul>${rows}</ul></figure>`;
     }).join('');
-    const meta = [d.asOf && `${esc(d.asOf)} 기준`, d.source && esc(d.source)].filter(Boolean).join(' · ');
+    const meta = [d.asOf && (window.hwaLang === 'en' ? `As of ${esc(d.asOf)}` : `${esc(d.asOf)} 기준`), d.source && esc(d.source)].filter(Boolean).join(' · ');
     sec.querySelector('.ms-meta').textContent = '';
     if (meta) sec.querySelector('.ms-meta').innerHTML = meta;
     sec.hidden = false;

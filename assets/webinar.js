@@ -8,7 +8,7 @@
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
   const pad = n => String(n).padStart(2, '0');
   const today = (d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`)(new Date());
-  const md = s => { if (!/^\d{4}-\d\d-\d\d$/.test(s || '')) return esc(s); const d = new Date(s + 'T00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
+  const md = s => { if (!/^\d{4}-\d\d-\d\d$/.test(s || '')) return esc(s); const d = new Date(s + 'T00:00'); return window.hwaLang === 'en' ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`; };
   const MIC = '<span class="ico-circle"><svg class="ico"><use href="#i-mic"/></svg></span>';
 
   function draw(grid, items) {
@@ -19,8 +19,8 @@
       return `<div class="webinar-card${closed ? ' is-closed' : ''}">
         <div class="webinar-no">WEBINAR ${pad(i + 1)}</div>
         <div class="webinar-title">${esc(w.title)}${w.sub ? `<span>${esc(w.sub)}</span>` : ''}</div>
-        <div class="date-box"><div><div class="lbl">일시</div><div class="val">${md(w.date)}<br><small>${esc(w.time)}</small></div></div><div><div class="lbl">진행</div><div class="val">${w.duration ? esc(w.duration) + '분' : '&nbsp;'}<br><small>${esc(w.place || 'Zoom')}</small></div></div></div>
-        ${w.speaker ? `<div class="webinar-speaker">${MIC}<span>발표 <strong>${esc(w.speaker)}</strong></span></div>` : ''}
+        <div class="date-box"><div><div class="lbl">일시</div><div class="val">${md(w.date)}<br><small>${esc(w.time)}</small></div></div><div><div class="lbl">진행</div><div class="val">${w.duration ? esc(w.duration) + (window.hwaLang === 'en' ? ' min' : '분') : '&nbsp;'}<br><small>${esc(w.place || 'Zoom')}</small></div></div></div>
+        ${w.speaker ? `<div class="webinar-speaker">${MIC}<span>${window.hwaLang === 'en' ? 'Speaker' : '발표'} <strong>${esc(w.speaker)}</strong></span></div>` : ''}
         ${closed ? '<button class="webinar-apply" disabled>신청이 마감됐어요</button>' : `<button class="webinar-apply" data-webinar="${esc(w.title)}">신청하기</button>`}
       </div>`;
     }).join('');
