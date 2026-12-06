@@ -2407,3 +2407,12 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
   .ns-row > .ns-paper + .ns-paper { margin-left: -12%; }
   .ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-18%) scale(1.05); }
 }
+
+/* 가판대 → 더 모던하게: 회색 카드와 선반 받침 없이, 신문만 가는 기준선 위에 겹쳐 세워요 (모션은 그대로) */
+.ns-stand { background: none; border-radius: 0; padding: 2.6rem 0 0; }
+.ns-lip { display: none; }
+.ns-row { height: auto; padding: 0 0 1.4rem; margin-bottom: 2.6rem; border-bottom: 1px solid var(--hair); }
+.ns-row > .ns-paper { height: auto; aspect-ratio: 3 / 4; }
+.ns-sheet { border-radius: 4px; box-shadow: -8px 0 16px -12px rgba(30,35,40,.28), 0 1px 2px rgba(30,35,40,.06), 0 14px 28px -16px rgba(30,35,40,.3); }
+.ns-lines { flex: 1; overflow: hidden; }
+.ns-note { margin-top: 0; }

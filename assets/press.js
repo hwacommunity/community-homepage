@@ -57,7 +57,7 @@
           <span class="ns-date">${date}</span>
           <span class="ns-head">${esc(x.title)}</span>
           ${img ? `<span class="ns-img"><img src="${esc(img)}" alt="" loading="lazy"></span>` : ''}
-          <span class="ns-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
         </span>
       </a>`;
     }
@@ -67,7 +67,7 @@
           <span class="ns-mast">${i ? '' : '화커뮤니티'}</span>
           <span class="ns-date"></span>
           <span class="ns-head">${i ? '' : soon}</span>
-          <span class="ns-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
         </span>
       </div>`;
     }
