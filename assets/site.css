@@ -2297,3 +2297,53 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 .ai-mark { position: absolute; right: 1.5rem; bottom: 1.1rem; z-index: 3; font-size: .7rem; font-weight: 500; letter-spacing: 0; color: rgba(255,255,255,.92); text-shadow: 0 0 2px rgba(0,0,0,.6), 0 1px 4px rgba(0,0,0,.5); pointer-events: none; line-height: 1; }
 #notice-tabs { margin: 1.6rem 0 .4rem; }
 #notice-tabs + .notice-list { border-top: none; }
+
+/* 페이지 하단 안내: 왼쪽 입체 그림 + 오른쪽 큰 제목, 아래에 설명과 글자 링크 */
+.hw-call { margin-top: clamp(2.8rem, 6vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3.5rem); padding: clamp(1.8rem, 4.5vw, 3.4rem); border-radius: 32px; background: var(--place); }
+.hw-call-art { position: relative; display: grid; place-items: center; min-height: 250px; }
+.hw-call-art img { width: min(100%, 300px); height: auto; mix-blend-mode: multiply; }
+.hw-call-art .ai-mark { right: 0; bottom: 0; color: var(--mute); text-shadow: none; }
+.hw-call-txt { display: flex; flex-direction: column; justify-content: space-between; gap: 2.4rem; padding: .3rem 0; }
+.hw-call-t { margin: 0; font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 700; line-height: 1.38; letter-spacing: -.025em; color: var(--ink); }
+.hw-call-foot p { margin: 0; color: var(--body); font-size: 1rem; line-height: 1.75; max-width: 30rem; word-break: keep-all; }
+.hw-call-go { display: flex; flex-wrap: wrap; gap: 0 1.8rem; }
+@media (max-width: 720px) {
+  .hw-call { grid-template-columns: 1fr; border-radius: 24px; gap: 1rem; }
+  .hw-call-art { min-height: 0; }
+  .hw-call-art img { width: 190px; }
+  .hw-call-txt { gap: 1.2rem; }
+}
+
+/* 로딩: 두더지가 언덕에서 고개를 내밀어요 (기존 회색 스켈레톤 상자 대신) */
+.mole-load { list-style: none; grid-column: 1 / -1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem; min-height: 180px; padding: 1.2rem 0; }
+.mole-load.m-sk-card { min-height: 260px; } .mole-load.m-sk-cal { min-height: 380px; } .mole-load.m-sk-tile { min-height: 150px; } .mole-load.m-sk-off { min-height: 150px; }
+.mole { width: 132px; height: auto; overflow: visible; }
+.mole-hole { fill: #3E3A31; }
+.mole-ground { fill: var(--place-line); }
+.mole-crumbs { fill: #B8A588; opacity: 0; }
+.mole-sprout path { fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+.mole-sprout path:first-child { fill: none; }
+.mole-t { font-size: .82rem; color: var(--mute); letter-spacing: -.01em; }
+.mole-body { transform-box: fill-box; transform-origin: 50% 100%; animation: mole-pop 2.8s cubic-bezier(.4,0,.2,1) infinite; }
+.mole-eyes { transform-box: fill-box; transform-origin: center; animation: mole-blink 2.8s infinite; }
+.mole-nose { transform-box: fill-box; transform-origin: center; animation: mole-sniff 2.8s infinite; }
+.mole-crumbs circle { animation: mole-crumb 2.8s ease-out infinite; }
+.mole-crumbs circle:nth-child(even) { animation-name: mole-crumb-r; }
+.mole-sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: mole-sway 2.8s ease-in-out infinite; }
+@keyframes mole-pop {
+  0%, 6% { transform: translateY(40px); }
+  20% { transform: translateY(-14px); }
+  26% { transform: translateY(-11px); }
+  36% { transform: translateY(-11px) rotate(-7deg); }
+  50% { transform: translateY(-11px) rotate(7deg); }
+  60%, 66% { transform: translateY(-11px) rotate(0); }
+  84%, 100% { transform: translateY(40px); }
+}
+@keyframes mole-blink { 0%, 40%, 46%, 100% { transform: scaleY(1); } 43% { transform: scaleY(.1); } }
+@keyframes mole-sniff { 0%, 26%, 30%, 34%, 100% { transform: scale(1); } 28%, 32% { transform: scale(1.18); } }
+@keyframes mole-crumb { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(-7px, -9px); } 100% { opacity: 0; } }
+@keyframes mole-crumb-r { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(7px, -9px); } 100% { opacity: 0; } }
+@keyframes mole-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mole-body, .mole-eyes, .mole-nose, .mole-crumbs circle, .mole-sprout { animation: none; }
+}

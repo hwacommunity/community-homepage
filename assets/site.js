@@ -19,10 +19,25 @@ function hwaLoad(get, ok) {
 }
 /* 불러오는 동안 보여 줄 회색 뼈대 */
 window.hwaSkel = function (el, n, cls) {
+  /* 불러오는 동안: 회색 상자 대신 두더지가 언덕에서 고개를 내밀었다 들어가요 (은둔·고립의 상징 → 조심스레 세상 밖으로) */
   if (!el) return;
-  var tag = /^(UL|OL)$/.test(el.tagName) ? 'li' : 'div', h = '';
-  for (var i = 0; i < n; i++) h += '<div class="sk ' + cls + '"></div>';
-  el.innerHTML = '<' + tag + ' class="sk-wrap" role="status" aria-label="불러오는 중"><div class="sk-grid g-' + cls + '">' + h + '</div></' + tag + '>';
+  var tag = /^(UL|OL)$/.test(el.tagName) ? 'li' : 'div';
+  var t = (window.hwaL || function (k) { return k; })('불러오는 중이에요', 'Loading');
+  el.innerHTML = '<' + tag + ' class="sk-wrap mole-load m-' + (cls || 'sk-row') + '" role="status" aria-label="' + t + '">' +
+    '<svg class="mole" viewBox="0 0 120 84" aria-hidden="true">' +
+      '<defs><clipPath id="mole-clip"><rect x="0" y="0" width="120" height="62"/></clipPath></defs>' +
+      '<ellipse class="mole-hole" cx="60" cy="62" rx="25" ry="5.5"/>' +
+      '<g clip-path="url(#mole-clip)"><g class="mole-body">' +
+        '<ellipse cx="60" cy="66" rx="21" ry="25" fill="#54514A"/>' +
+        '<ellipse cx="60" cy="58" rx="9.5" ry="7.5" fill="#EBDDD2"/>' +
+        '<ellipse class="mole-nose" cx="60" cy="53.2" rx="3.4" ry="2.8" fill="#D98C9A"/>' +
+        '<g class="mole-eyes" fill="#1E1D1B"><circle cx="51.5" cy="47" r="1.9"/><circle cx="68.5" cy="47" r="1.9"/></g>' +
+        '<g fill="#EBDDD2"><ellipse cx="43.5" cy="61" rx="6" ry="3.6"/><ellipse cx="76.5" cy="61" rx="6" ry="3.6"/></g>' +
+      '</g></g>' +
+      '<path class="mole-ground" d="M4 70 Q22 60 40 63 L80 63 Q98 60 116 70 Q116 78 108 78 L12 78 Q4 78 4 70 Z"/>' +
+      '<g class="mole-crumbs"><circle cx="38" cy="61" r="1.8"/><circle cx="84" cy="61" r="1.6"/><circle cx="45" cy="60" r="1.2"/><circle cx="77" cy="60" r="1.3"/></g>' +
+      '<g class="mole-sprout"><path d="M20 66 V56"/><path d="M20 59 C14 58 12 53 13 51 C18 51 20 55 20 59 Z"/><path d="M20 57 C26 56 28 51 27 49 C22 49 20 53 20 57 Z"/></g>' +
+    '</svg><span class="mole-t">' + t + '</span></' + tag + '>';
 };
 /* 문의·신청 보내기 (관리자 페이지 접수함으로 가요) */
 window.hwaSubmit = function (data) {
@@ -700,7 +715,7 @@ document.addEventListener('click', e => {
 /* AI로 만든 이미지에는 모서리에 작은 'AI 생성 이미지' 표시를 붙여요.
    사이트의 사진(cine·about·vision·acts 폴더)은 모두 AI로 만든 가상 장면이에요. */
 (function () {
-  var re = /assets\/(cine|about|vision|acts)\//;
+  var re = /assets\/(cine|about|vision|acts|call)\//;
   var txt = (window.hwaL || function (k) { return k; })('AI 생성 이미지', 'AI-generated image');
   document.querySelectorAll('img').forEach(function (img) {
     if (!re.test(img.getAttribute('src') || '')) return;

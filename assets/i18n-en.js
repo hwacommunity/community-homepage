@@ -308,7 +308,7 @@ window.HWA_EN = {
 ", 정신건강위기상담": ", mental health crisis line",
 "는 24시간 연결돼요.": "are available 24 hours.",
 "에 더 모아 두었어요.": "has more.",
-"더 궁금하다면": "Have more questions?",
+"더 궁금하다면": "More questions",
 "찾는 답이 없다면": "Can't find your answer?",
 "로 편하게 물어봐 주세요.": "— feel free to ask.",
 "도움이 필요할 때 — 화커뮤니티": "When You Need Help — Hwa Community",
@@ -787,5 +787,15 @@ window.HWA_EN = {
 "가끔은 함께 조금 멀리 떠나요. 하루를 넘겨 머물며 천천히 가까워지는 시간이에요.": "Now and then we travel a little farther together, staying overnight and slowly getting closer.",
 "시간 되는 사람들끼리 당일에 약속을 잡아 가볍게 모여요. 미리 계획하지 않아도 괜찮아요.": "Whoever is free makes plans on the day and meets up casually. No planning ahead needed.",
 "공지 분류": "Notice categories",
-"이 분류에는 아직 공지가 없어요.": "No notices in this category yet."
+"이 분류에는 아직 공지가 없어요.": "No notices in this category yet.",
+"혼자 견디지 않아도 돼요. 아래 번호로 전화하면 24시간 언제든 이야기를 들어 줘요.": "You don't have to carry this alone. Call the numbers below and someone will listen, 24 hours a day.",
+"자살예방상담 109": "Suicide prevention line 109",
+"정신건강위기상담 1577-0199": "Mental health crisis line 1577-0199",
+"일정이 정해지면 공지사항과 인스타그램으로 함께 알려 드려요. 놓치지 않게 가끔 들러 주세요.": "Once dates are set, we announce them in Notices and on Instagram. Drop by now and then so you don't miss out.",
+"공지사항 보기": "See Notices",
+"인스타그램 @withyou_hwa": "Instagram @withyou_hwa",
+"궁금한 점을 남겨 주시면 확인하고 답해 드릴게요.": "Leave your question and we'll get back to you.",
+"자주 묻는 질문에서 먼저 찾아보거나, 문의로 편하게 물어봐 주세요.": "Check the FAQ first, or feel free to ask us via Contact.",
+"함께하고 싶은 주제와 방식을 알려 주세요. 협업 안내 페이지에서 소개 자료도 볼 수 있어요.": "Tell us the topic and format you have in mind. You can also find our introduction materials on the partnerships page.",
+"불러오는 중이에요": "Loading"
 };
