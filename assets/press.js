@@ -3,7 +3,7 @@
  */
 
 (function () {
-  const TYPES = { all: '전체', article: '뉴스 기사', video: '뉴스 영상', docu: '다큐멘터리' };
+  const TYPES = { article: '뉴스 기사', video: '뉴스 영상', docu: '다큐멘터리' };
   const SECTIONS = {
     article: ['뉴스 기사', '우울과 고립·은둔 청년 문제를 깊이 있게 다룬 기사를 골라요.', '첫 기사를 고르고 있어요'],
     video: ['뉴스 영상', '짧게 보기 좋은 뉴스 리포트와 인터뷰 영상이에요.', '첫 영상을 고르고 있어요'],
@@ -22,7 +22,7 @@
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
     const items = (window.HWA_PRESS || []).filter(x => x && x.title && TYPES[x.type] && safeUrl(x.url))
       .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    let cur = 'all';
+    let cur = ['article', 'video', 'docu'].find(k => location.hash === '#' + k) || 'article';
 
     function card(x) {
       const yt = ytId(x.url), vid = x.type !== 'article', img = safeUrl(x.image) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
@@ -42,10 +42,10 @@
 
     function draw() {
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
-        const n = k === 'all' ? items.length : items.filter(x => x.type === k).length;
+        const n = items.filter(x => x.type === k).length;
         return `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}<span>${n}</span></button>`;
       }).join('');
-      const keys = cur === 'all' ? ['article', 'video', 'docu'] : [cur];
+      const keys = [cur];
       list.innerHTML = keys.map(k => {
         const [name, desc, soon] = SECTIONS[k];
         const mine = items.filter(x => x.type === k);
@@ -56,7 +56,7 @@
         return `<li class="mz-sec"><div class="mz-sec-head"><h3 class="mz-sec-title">${name}<span>${mine.length}</span></h3><p>${desc}</p></div><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
     }
-    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; draw(); });
+    tabs.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); });
 
     // 유튜브는 이 페이지 안에서 재생해요 (쿠키를 덜 쓰는 youtube-nocookie 주소)
     list.addEventListener('click', e => {
