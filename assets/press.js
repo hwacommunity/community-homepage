@@ -22,7 +22,8 @@
     /* 불러오는 동안에도 탭은 먼저 보여요 (개수는 불러온 뒤에 채워요) */
     const preTabs = () => { tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}</button>`).join(''); };
     preTabs();
-    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); };
+    if (cur !== 'article') { const sp = document.querySelector('.pr-info span'); if (sp) { sp.removeAttribute('data-en'); sp.textContent = (window.hwaL || (k => k))('각 자료의 저작권은 해당 언론사와 방송사에 있어요.', 'Copyright of each item belongs to its news outlet or broadcaster.'); } }
+    tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); const sp = document.querySelector('.pr-info span'); if (sp) { sp.removeAttribute('data-en'); sp.textContent = (window.hwaL || (k => k))(cur === 'article' ? '각 자료의 저작권은 해당 언론사와 방송사에 있어요. 원문은 해당 사이트에서 볼 수 있어요.' : '각 자료의 저작권은 해당 언론사와 방송사에 있어요.', cur === 'article' ? 'Copyright of each item belongs to its news outlet or broadcaster. You can read the original on their site.' : 'Copyright of each item belongs to its news outlet or broadcaster.'); } };
     /* 뉴스 기사 탭은 불러오는 동안에도 다 불러온 뒤와 같은 높이의 빈 가판대 자리를 잡아 둬요.
        그래야 아래 콜아웃이 위아래로 움직이지 않아요 (넘기기 화살표가 있었는지는 지난번 방문을 기억해요) */
     if (cur === 'article') {
@@ -151,7 +152,17 @@
         <span class="pr-top-b"><span class="pr-top-t">${esc(x.title)}</span><span class="pr-top-m">${esc(x.source || '')}${x.date ? ' · ' + esc(String(x.date).replace(/-/g, '.')) : ''}</span></span>
         ${OUT}</a></li>`).join('')}</ol>`;
     }
+    /* 안내 문구: 영상·다큐는 유튜브로 여기서 보니까 '원문은 해당 사이트에서' 문장은 빼요 */
+    const infoEl = document.querySelector('.pr-info span');
+    function drawInfo() {
+      if (!infoEl) return;
+      const L = window.hwaL || (k => k);
+      infoEl.textContent = cur === 'article'
+        ? L('각 자료의 저작권은 해당 언론사와 방송사에 있어요. 원문은 해당 사이트에서 볼 수 있어요.', 'Copyright of each item belongs to its news outlet or broadcaster. You can read the original on their site.')
+        : L('각 자료의 저작권은 해당 언론사와 방송사에 있어요.', 'Copyright of each item belongs to its news outlet or broadcaster.');
+    }
     function draw() {
+      drawInfo();
       drawTop();
       tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => {
         const n = items.filter(x => x.type === k).length;
@@ -165,7 +176,7 @@
         if (!mine.length && q) return `<li class="mz-sec"><p class="ns-none">‘${esc(q)}’에 맞는 자료가 없어요.</p></li>`;
         const body = mine.length ? mine.map(card).join('') : [0, 1, 2].map(i => `<li class="pr-slot${i ? ' pr-ghost' : ''}" aria-hidden="${i ? 'true' : 'false'}">
             <span class="pr-thumb pr-thumb-slot">${i ? '' : `<span class="pr-type">${name}</span><span class="pr-ttl">${soon}</span>`}</span>
-            ${i ? '' : `<span class="pr-body"><span class="pr-meta">${name}</span><h3>${soon}</h3><p>좋은 자료를 알고 계시면 문의하기로 알려 주세요.</p></span>`}
+            ${i ? '' : `<span class="pr-body"><span class="pr-meta">${name}</span><h3>${soon}</h3><p>${window.hwaL ? window.hwaL('좋은 자료를 찾는 대로 공유드릴게요.', "We'll share good material as soon as we find it.") : '좋은 자료를 찾는 대로 공유드릴게요.'}</p></span>`}
           </li>`).join('');
         return `<li class="mz-sec"><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
