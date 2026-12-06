@@ -1901,3 +1901,4 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
 .abl-go svg { width: 1.05em; height: 1.05em; }
 .ab-brand-link .ab-wide-frame:hover .abl-go { gap: .65rem; }
 @media (max-width: 760px) { .abl-title { font-size: 1.3rem; } .abl-cap { gap: .55rem; } .abl-go { padding: .55rem .95rem; font-size: .88rem; } }
+.sp-list { grid-template-columns: repeat(3, 1fr); } @media (max-width: 900px) { .sp-list { grid-template-columns: 1fr; } }
