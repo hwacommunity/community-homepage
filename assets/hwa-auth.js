@@ -73,6 +73,12 @@ function demoBackend() {
 
     /* 사이트 콘텐츠 · 관리자 (체험 모드: 이 브라우저에만 저장) */
     async loadContent(name) { return read('hwa-demo-c-' + name, []); },
+    async loadBoard() { const c = read('hwa-demo-board', null); return Array.isArray(c) && c.length ? c : CATEGORIES; },
+    async loadGrades() { return { sprout: '새싹', member: '멤버', staff: '운영진', ...read('hwa-demo-grades', {}) }; },
+    async myMember() { const me = need(); return { grade: 'member', suspended: false, ...(read('hwa-demo-members', {})[me.uid] || {}) }; },
+    async membersOf() { return read('hwa-demo-members', {}); },
+    async report(r) { const me = need(); const a = read('hwa-demo-reports', []); a.unshift({ id: uidGen(), ...r, reporter: me.uid, status: 'new', createdAt: Date.now() }); write('hwa-demo-reports', a); },
+    async setHidden(postId, commentId, hidden) { const p = posts(); const x = p.find(x => x.id === postId); if (!x) return; const t = commentId ? x.comments.find(c => c.id === commentId) : x; if (t) t.hidden = !!hidden; savePosts(p); },
     async loadStats() { return read('hwa-demo-stats', null); },
     async submitInquiry(data) { const a = read('hwa-demo-inq', []); a.unshift({ id: uidGen(), ...data, status: 'new', createdAt: Date.now() }); write('hwa-demo-inq', a); },
     async isAdmin() { return !!HWA.user; },
@@ -86,6 +92,22 @@ function demoBackend() {
       async remove(name, id) { write('hwa-demo-c-' + name, read('hwa-demo-c-' + name, []).filter(x => x.id !== id)); },
       async removeAll(name) { write('hwa-demo-c-' + name, []); },
       async saveStats(data) { write('hwa-demo-stats', data); },
+      async saveBoard(categories) { write('hwa-demo-board', categories); },
+      async saveGrades(names) { write('hwa-demo-grades', names); },
+      async profiles() { return Object.values(read(K.users, {})).map(u => ({ uid: u.uid, nickname: u.nickname, createdAt: 0 })); },
+      async members() { return read('hwa-demo-members', {}); },
+      async setMember(uid, data) { const m = read('hwa-demo-members', {}); m[uid] = { grade: data.grade, suspended: !!data.suspended }; write('hwa-demo-members', m); },
+      async note(uid) { return read('hwa-demo-notes', {})[uid] || ''; },
+      async setNote(uid, text) { const m = read('hwa-demo-notes', {}); m[uid] = text; write('hwa-demo-notes', m); },
+      async postsBy(uid) { return posts().filter(p => p.uid === uid); },
+      async commentsBy(uid) { return posts().flatMap(p => p.comments.filter(c => c.uid === uid).map(c => ({ ...c, postId: p.id }))); },
+      async reports() { return read('hwa-demo-reports', []); },
+      async setReportStatus(id, status) { const a = read('hwa-demo-reports', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-reports', a); },
+      async deleteReport(id) { write('hwa-demo-reports', read('hwa-demo-reports', []).filter(x => x.id !== id)); },
+      async getPost(id) { return posts().find(p => p.id === id) || null; },
+      async getComment(id, cid) { const p = posts().find(p => p.id === id); return p ? p.comments.find(c => c.id === cid) || null : null; },
+      async setPinned(id, pinned) { const p = posts(); const x = p.find(x => x.id === id); if (x) x.pinned = !!pinned; savePosts(p); },
+      async overview() { return { members: Object.keys(read(K.users, {})).length, posts: posts().length, posts7: null, comments7: null, inqNew: read('hwa-demo-inq', []).filter(x => x.status !== 'done').length, repNew: read('hwa-demo-reports', []).filter(x => x.status !== 'done').length, staff: null, suspended: null }; },
       async inquiries() { return read('hwa-demo-inq', []); },
       async setInquiryStatus(id, status) { const a = read('hwa-demo-inq', []); const x = a.find(x => x.id === id); if (x) x.status = status; write('hwa-demo-inq', a); },
       async deleteInquiry(id) { write('hwa-demo-inq', read('hwa-demo-inq', []).filter(x => x.id !== id)); },
@@ -186,6 +208,38 @@ async function firebaseBackend(config) {
       await b.commit();
     },
 
+    /* ── 등급·게시판 설정·신고 ── */
+    async loadBoard() {
+      try { const d = await F.getDoc(F.doc(db, 'meta', 'board')); const c = d.exists() && d.data().categories; return Array.isArray(c) && c.length ? c : CATEGORIES; }
+      catch (e) { return CATEGORIES; }
+    },
+    async loadGrades() {
+      const def = { sprout: '새싹', member: '멤버', staff: '운영진' };
+      try { const d = await F.getDoc(F.doc(db, 'meta', 'grades')); return d.exists() ? { ...def, ...d.data() } : def; } catch (e) { return def; }
+    },
+    async myMember() {
+      const me = need();
+      try { const d = await F.getDoc(F.doc(db, 'members', me.uid)); return { grade: 'sprout', suspended: false, ...(d.exists() ? d.data() : {}) }; }
+      catch (e) { return { grade: 'sprout', suspended: false }; }
+    },
+    async membersOf(uids) {
+      need();
+      const out = {}, list = [...new Set(uids.filter(Boolean))];
+      for (let i = 0; i < list.length; i += 30) {
+        const snap = await F.getDocs(F.query(F.collection(db, 'members'), F.where(F.documentId(), 'in', list.slice(i, i + 30))));
+        snap.docs.forEach(d => { out[d.id] = d.data(); });
+      }
+      return out;
+    },
+    async report(r) {
+      const me = need();
+      await F.addDoc(F.collection(db, 'reports'), { type: r.type, postId: r.postId, commentId: r.commentId || '', targetUid: r.targetUid || '', excerpt: String(r.excerpt || '').slice(0, 200), reason: r.reason, reporter: me.uid, status: 'new', createdAt: F.serverTimestamp() });
+    },
+    async setHidden(postId, commentId, hidden) {
+      need();
+      await F.updateDoc(commentId ? F.doc(db, 'posts', postId, 'comments', commentId) : postRef(postId), { hidden: !!hidden });
+    },
+
     /* 사이트 콘텐츠: 관리자 페이지에서 등록한 것만 Firestore에서 읽어요 */
     async loadContent(name) {
       const snap = await F.getDocs(F.collection(db, name));
@@ -212,6 +266,48 @@ async function firebaseBackend(config) {
         for (let i = 0; i < snap.docs.length; i += 400) { const b = F.writeBatch(db); snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
       },
       async saveStats(data) { await F.setDoc(F.doc(db, 'meta', 'stats'), data); },
+      async saveBoard(categories) { await F.setDoc(F.doc(db, 'meta', 'board'), { categories }); },
+      async saveGrades(names) { await F.setDoc(F.doc(db, 'meta', 'grades'), names); },
+      async profiles() {
+        const s = await F.getDocs(F.query(F.collection(db, 'profiles'), F.limit(2000)));
+        return s.docs.map(d => ({ uid: d.id, nickname: d.data().nickname, createdAt: toMs(d.data().createdAt) }));
+      },
+      async members() { const s = await F.getDocs(F.collection(db, 'members')); const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); return o; },
+      async setMember(uid, data) { await F.setDoc(F.doc(db, 'members', uid), { grade: data.grade, suspended: !!data.suspended, updatedAt: F.serverTimestamp() }); },
+      async note(uid) { const d = await F.getDoc(F.doc(db, 'memberNotes', uid)); return d.exists() ? d.data().text || '' : ''; },
+      async setNote(uid, text) { await F.setDoc(F.doc(db, 'memberNotes', uid), { text, updatedAt: F.serverTimestamp() }); },
+      async postsBy(uid) {
+        const s = await F.getDocs(F.query(F.collection(db, 'posts'), F.where('uid', '==', uid), F.limit(200)));
+        return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt);
+      },
+      async commentsBy(uid) {
+        const s = await F.getDocs(F.query(F.collectionGroup(db, 'comments'), F.where('uid', '==', uid), F.limit(200)));
+        return s.docs.map(d => ({ id: d.id, postId: d.ref.parent.parent.id, ...d.data(), createdAt: toMs(d.data().createdAt) })).sort((a, b) => b.createdAt - a.createdAt);
+      },
+      async reports() {
+        const s = await F.getDocs(F.query(F.collection(db, 'reports'), F.orderBy('createdAt', 'desc'), F.limit(300)));
+        return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));
+      },
+      async setReportStatus(id, status) { await F.updateDoc(F.doc(db, 'reports', id), { status }); },
+      async deleteReport(id) { await F.deleteDoc(F.doc(db, 'reports', id)); },
+      async getPost(id) { const d = await F.getDoc(postRef(id)); return d.exists() ? { id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) } : null; },
+      async getComment(id, cid) { const d = await F.getDoc(F.doc(db, 'posts', id, 'comments', cid)); return d.exists() ? { id: d.id, ...d.data() } : null; },
+      async setPinned(id, pinned) { await F.updateDoc(postRef(id), { pinned: !!pinned }); },
+      async overview() {
+        const week = F.Timestamp.fromMillis(Date.now() - 7 * 864e5);
+        const cnt = async q => { try { return (await F.getCountFromServer(q)).data().count; } catch (e) { console.warn(e); return null; } };
+        const [members, posts, posts7, comments7, inqNew, repNew, staff, suspended] = await Promise.all([
+          cnt(F.collection(db, 'profiles')),
+          cnt(F.collection(db, 'posts')),
+          cnt(F.query(F.collection(db, 'posts'), F.where('createdAt', '>=', week))),
+          cnt(F.query(F.collectionGroup(db, 'comments'), F.where('createdAt', '>=', week))),
+          cnt(F.query(F.collection(db, 'inquiries'), F.where('status', '==', 'new'))),
+          cnt(F.query(F.collection(db, 'reports'), F.where('status', '==', 'new'))),
+          cnt(F.query(F.collection(db, 'members'), F.where('grade', '==', 'staff'))),
+          cnt(F.query(F.collection(db, 'members'), F.where('suspended', '==', true))),
+        ]);
+        return { members, posts, posts7, comments7, inqNew, repNew, staff, suspended };
+      },
       async inquiries() {
         const s = await F.getDocs(F.query(F.collection(db, 'inquiries'), F.orderBy('createdAt', 'desc'), F.limit(300)));
         return s.docs.map(d => ({ id: d.id, ...d.data(), createdAt: toMs(d.data().createdAt) }));

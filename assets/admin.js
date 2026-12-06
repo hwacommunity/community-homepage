@@ -28,9 +28,21 @@
       ['type', '종류', 'select', [['article', '뉴스 기사'], ['video', '뉴스 영상'], ['docu', '다큐멘터리']]], ['title', '제목 (원문 그대로)', 'text', 1], ['source', '언론사·방송사', 'text', 1],
       ['date', '보도 날짜', 'date', 1], ['url', '원문 주소', 'text', 1], ['summary', '함께 보면 좋은 이유 (선택)', 'textarea'], ['image', '대표 이미지 주소 (사용 권한이 있는 것만)', 'text']] },
   };
-  const TABS = [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['stats', '숫자로 보는 화커뮤니티'], ['inbox', '접수함'], ['posts', '커뮤니티 글']];
+  /* 왼쪽 메뉴: [그룹 이름, [[탭 키, 이름], …]] */
+  const MENU = [
+    ['운영', [['notices'], ['events'], ['webinars'], ['courses'], ['magazine'], ['press'], ['apply', '신청자']]],
+    ['멤버', [['members', '회원 목록']]],
+    ['가입기준 및 등급 설정', [['grades', '가입 기준 · 등급']]],
+    ['게시판/글', [['board', '게시판 분류'], ['posts', '글 · 댓글 관리']]],
+    ['통계', [['overview', '운영 현황'], ['stats', '숫자로 보는 화커뮤니티']]],
+    ['문의/신고', [['inquiry', '문의함'], ['reports', '신고함']]],
+  ];
+  const TABS = MENU.flatMap(g => g[1]);
+  const GRADE_KEYS = ['sprout', 'member', 'staff'];
+  const GRADE_DEF = { sprout: '새싹', member: '멤버', staff: '운영진' };
+  const GRADE_DESC = { sprout: '글 읽기 · 댓글', member: '글쓰기까지', staff: '글·댓글 가리기까지' };
 
-  let H, tab = 'notices', cache = {};
+  let H, tab = 'overview', cache = {}, gradeNames = { ...GRADE_DEF };
   const app = () => document.getElementById('ad-app');
   const toast = msg => { const t = document.getElementById('ad-toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); };
   const fail = e => { console.error(e); toast(e && e.code === 'permission-denied' ? '권한이 없어요. 보안 규칙이 게시됐는지 확인해 주세요.' : '저장하지 못했어요. 잠시 후 다시 해 주세요.'); };
@@ -57,25 +69,41 @@
 
   /* ── 뼈대: 왼쪽 메뉴 + 오른쪽 내용 ── */
   function shell() {
-    const nav = TABS.map(([k, l]) => `<li><a href="#${k}" data-tab="${k}">${esc(l || SCHEMA[k].label)}${k === 'inbox' ? ' <span class="ad-count" id="ad-new"></span>' : ''}</a></li>`);
+    const COUNTED = ['apply', 'inquiry', 'reports'];
+    const item = ([k, l]) => `<li><a href="#${k}" data-tab="${k}">${esc(l || SCHEMA[k].label)}${COUNTED.includes(k) ? ` <span class="ad-count" id="ad-n-${k}"></span>` : ''}</a></li>`;
     app().innerHTML = `<div class="tb-wrap ad-wrap">
       <aside class="tb-side" aria-label="관리 메뉴">
-        <p class="tb-side-h">콘텐츠</p><ul>${nav.slice(0, 7).join('')}</ul>
-        <p class="tb-side-h">접수 · 커뮤니티</p><ul>${nav.slice(7).join('')}</ul>
+        ${MENU.map(([g, items]) => `<p class="tb-side-h">${esc(g)}</p><ul>${items.map(item).join('')}</ul>`).join('')}
       </aside>
       <div class="tb-body"><div id="ad-panel"></div></div></div>
       ${H.mode !== 'firebase' ? '<p class="ad-demo">체험 모드예요. Firebase에 연결되지 않아 이 브라우저에만 저장돼요.</p>' : ''}`;
     app().querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.tab); });
     const h = location.hash.slice(1); go(TABS.some(t => t[0] === h) ? h : tab);
     H.admin.inquiries().then(badge).catch(() => {});
+    H.admin.reports().then(rbadge).catch(() => {});
+    H.loadGrades().then(g => { gradeNames = g; }).catch(() => {});
   }
-  /* 접수함 옆 숫자: 처리하지 않은 접수 수 */
-  function badge(list) { const n = list.filter(x => x.status !== 'done').length, el = document.getElementById('ad-new'); if (el) el.textContent = n || ''; }
+  /* 메뉴 옆 숫자: 처리하지 않은 건수 */
+  const setN = (k, n) => { const el = document.getElementById('ad-n-' + k); if (el) el.textContent = n || ''; };
+  function badge(list) {
+    const open = list.filter(x => x.status !== 'done');
+    setN('apply', open.filter(x => x.type !== '문의').length);
+    setN('inquiry', open.filter(x => x.type === '문의').length);
+  }
+  function rbadge(list) { setN('reports', list.filter(x => x.status !== 'done').length); }
+  const VIEWS = { apply: () => inbox('apply'), inquiry: () => inbox('inquiry'), members: () => members(), grades: () => grades(), board: () => board(), posts: () => posts(), overview: () => overview(), stats: () => stats(), reports: () => reports() };
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
-    if (SCHEMA[k]) content(k); else if (k === 'stats') stats(); else if (k === 'inbox') inbox(); else posts();
+    panel().onclick = null;
+    if (SCHEMA[k]) content(k); else VIEWS[k]();
   }
+  const head = (title, link, linkText) => `<div class="ad-head"><h1 class="section-title">${esc(title)}</h1>${link ? `<a class="ad-link" href="${link}" target="_blank" rel="noopener">${linkText || '사이트에서 보기'} ↗</a>` : ''}</div>`;
+  const loadingHTML = '<p class="ad-loading">불러오는 중…</p>';
+  const indexHelp = e => {
+    const m = String(e && e.message || '').match(/https:\/\/console\.firebase\.google\.com\S+/);
+    return m ? `<p class="ad-err">이 목록을 보려면 Firestore 색인이 한 번 필요해요. <a href="${esc(m[0])}" target="_blank" rel="noopener">여기를 눌러 색인 만들기 ↗</a> (몇 분 뒤 다시 열어 주세요)</p>` : `<p class="ad-err">불러오지 못했어요. ${esc(H.message ? H.message(e)[1] : '')}</p>`;
+  };
   const panel = () => document.getElementById('ad-panel');
 
   /* ── 콘텐츠 목록 ── */
@@ -178,18 +206,20 @@
   }
 
   /* ── 접수함 ── */
-  async function inbox() {
-    panel().innerHTML = '<div class="ad-head"><h1 class="section-title">접수함</h1></div><p class="ad-loading">불러오는 중…</p>';
-    let list;
-    try { list = await H.admin.inquiries(); } catch (e) { fail(e); return; }
-    badge(list);
+  async function inbox(kind) {
+    const apply = kind === 'apply', title = apply ? '신청자' : '문의함';
+    panel().innerHTML = head(title) + loadingHTML;
+    let all;
+    try { all = await H.admin.inquiries(); } catch (e) { fail(e); return; }
+    badge(all);
+    let list = all.filter(x => apply ? x.type !== '문의' : x.type === '문의');
     let f = 'all', st = 'new';
     const draw = () => {
       const show = list.filter(x => (f === 'all' || x.type === f) && (st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done')));
       const chip = (v, t, cur, key) => `<button type="button" class="ad-chip${cur === v ? ' on' : ''}" data-${key}="${v}">${t}</button>`;
-      panel().innerHTML = `<div class="ad-head"><h1 class="section-title">접수함</h1></div>
-        <p class="ad-note">문의 페이지, 소모임 참가 신청, 웨비나 신청으로 들어온 내용이에요. 개인정보처리방침에 따라 처리가 끝나면 1년 안에 지워 주세요.</p>
-        <div class="ad-chips">${chip('all', '전체', f, 'f')}${chip('문의', '문의', f, 'f')}${chip('소모임', '소모임', f, 'f')}${chip('웨비나', '웨비나', f, 'f')}<span class="ad-sep"></span>${chip('new', '새 접수', st, 's')}${chip('done', '처리 완료', st, 's')}${chip('all', '모두', st, 's')}</div>
+      panel().innerHTML = `${head(title)}
+        <p class="ad-note">${apply ? '소모임 참가 신청과 웨비나 신청으로 들어온 내용이에요.' : '문의 페이지로 들어온 내용이에요.'} 개인정보처리방침에 따라 처리가 끝나면 1년 안에 지워 주세요.</p>
+        <div class="ad-chips">${apply ? `${chip('all', '전체', f, 'f')}${chip('소모임', '소모임', f, 'f')}${chip('웨비나', '웨비나', f, 'f')}<span class="ad-sep"></span>` : ''}${chip('new', '새 접수', st, 's')}${chip('done', '처리 완료', st, 's')}${chip('all', '모두', st, 's')}</div>
         ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}">
           <div class="ad-inq-top"><span class="ad-tag">${esc(x.type)}</span>${x.target ? `<b>${esc(x.target)}</b>` : ''}<small>${fmt(x.createdAt)}</small></div>
           <dl><dt>이름</dt><dd>${esc(x.name)}</dd>${x.contact ? `<dt>연락처</dt><dd>${esc(x.contact)}</dd>` : ''}${x.email ? `<dt>이메일</dt><dd>${esc(x.email)}</dd>` : ''}</dl>
@@ -200,11 +230,11 @@
       panel().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; draw(); });
       panel().querySelectorAll('[data-done]').forEach(b => b.onclick = async () => {
         const x = list.find(x => x.id === b.dataset.done), next = x.status === 'done' ? 'new' : 'done';
-        try { await H.admin.setInquiryStatus(x.id, next); x.status = next; draw(); badge(list); } catch (e) { fail(e); }
+        try { await H.admin.setInquiryStatus(x.id, next); x.status = next; draw(); badge(all); } catch (e) { fail(e); }
       });
       panel().querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
         if (!confirm('이 접수를 지울까요? 되돌릴 수 없어요.')) return;
-        try { await H.admin.deleteInquiry(b.dataset.del); list = list.filter(x => x.id !== b.dataset.del); draw(); badge(list); toast('지웠어요'); } catch (e) { fail(e); }
+        try { await H.admin.deleteInquiry(b.dataset.del); list = list.filter(x => x.id !== b.dataset.del); all = all.filter(x => x.id !== b.dataset.del); draw(); badge(all); toast('지웠어요'); } catch (e) { fail(e); }
       });
     };
     draw();
@@ -212,13 +242,22 @@
 
   /* ── 커뮤니티 글 관리 ── */
   async function posts() {
-    panel().innerHTML = '<div class="ad-head"><h1 class="section-title">커뮤니티 글</h1><a class="ad-link" href="community.html" target="_blank" rel="noopener">커뮤니티 보기 ↗</a></div><p class="ad-loading">불러오는 중…</p>';
+    panel().innerHTML = head('글 · 댓글 관리', 'community.html', '커뮤니티 보기') + loadingHTML;
     let list;
     try { list = await H.listPosts(); } catch (e) { fail(e); return; }
-    panel().querySelector('.ad-loading').outerHTML = `<p class="ad-note">최근 글 100개예요. 지운 글과 댓글은 되돌릴 수 없어요.</p>
-      ${list.length ? `<ul class="ad-posts">${list.map(p => `<li data-id="${esc(p.id)}"><div class="ad-inq-top"><span class="ad-tag">${esc(p.category)}</span><b>${esc(p.title || '(제목 없음)')}</b><small>${esc(p.nickname)} · ${fmt(p.createdAt)}</small></div>
+    list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    panel().querySelector('.ad-loading').outerHTML = `<p class="ad-note">최근 글 100개예요. <b>공지로 고정</b>한 글은 커뮤니티 맨 위에 나와요. <b>가리기</b>는 회원에게 '가려진 글'로만 보이게 해요. 지운 글과 댓글은 되돌릴 수 없어요.</p>
+      ${list.length ? `<ul class="ad-posts">${list.map(p => `<li data-id="${esc(p.id)}" class="${p.hidden ? 'is-hidden' : ''}"><div class="ad-inq-top">${p.pinned ? '<span class="ad-tag pin">공지</span>' : ''}${p.hidden ? '<span class="ad-tag mute">가림</span>' : ''}<span class="ad-tag">${esc(p.category)}</span><b>${esc(p.title || '(제목 없음)')}</b><small>${esc(p.nickname)} · ${fmt(p.createdAt)}</small></div>
         <p>${esc(p.body).slice(0, 400).replace(/\n/g, '<br>')}</p>
-        <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-cm="${esc(p.id)}">댓글 ${p.commentCount || 0}개 보기</button><button type="button" class="ad-btn ghost sm danger" data-delp="${esc(p.id)}">글 지우기</button></div><ul class="ad-cms"></ul></li>`).join('')}</ul>` : '<p class="ad-empty">아직 글이 없어요.</p>'}`;
+        <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-cm="${esc(p.id)}">댓글 ${p.commentCount || 0}개 보기</button><button type="button" class="ad-btn ghost sm" data-pin="${esc(p.id)}">${p.pinned ? '고정 풀기' : '공지로 고정'}</button><button type="button" class="ad-btn ghost sm" data-hide="${esc(p.id)}">${p.hidden ? '다시 보이기' : '가리기'}</button><button type="button" class="ad-btn ghost sm danger" data-delp="${esc(p.id)}">글 지우기</button></div><ul class="ad-cms"></ul></li>`).join('')}</ul>` : '<p class="ad-empty">아직 글이 없어요.</p>'}`;
+    panel().querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
+      const p = list.find(x => x.id === b.dataset.pin);
+      try { await H.admin.setPinned(p.id, !p.pinned); toast(p.pinned ? '고정을 풀었어요' : '공지로 고정했어요'); posts(); } catch (e) { fail(e); }
+    });
+    panel().querySelectorAll('[data-hide]').forEach(b => b.onclick = async () => {
+      const p = list.find(x => x.id === b.dataset.hide);
+      try { await H.setHidden(p.id, '', !p.hidden); toast(p.hidden ? '다시 보이게 했어요' : '가렸어요'); posts(); } catch (e) { fail(e); }
+    });
     panel().querySelectorAll('[data-delp]').forEach(b => b.onclick = async () => {
       if (!confirm('이 글과 달린 댓글을 모두 지울까요?')) return;
       try { await H.admin.deletePost(b.dataset.delp); b.closest('li').remove(); toast('지웠어요'); } catch (e) { fail(e); }
@@ -226,12 +265,240 @@
     panel().querySelectorAll('[data-cm]').forEach(b => b.onclick = async () => {
       const id = b.dataset.cm, ul = b.closest('li').querySelector('.ad-cms');
       let cs; try { cs = await H.listComments(id); } catch (e) { fail(e); return; }
-      ul.innerHTML = cs.length ? cs.map(c => `<li><span><b>${esc(c.nickname)}</b> ${esc(c.body)}</span><button type="button" class="ad-btn ghost sm danger" data-delc="${esc(c.id)}">지우기</button></li>`).join('') : '<li class="ad-empty">댓글이 없어요.</li>';
+      ul.innerHTML = cs.length ? cs.map(c => `<li class="${c.hidden ? 'is-hidden' : ''}"><span><b>${esc(c.nickname)}</b> ${esc(c.body)}</span><span class="ad-acts"><button type="button" class="ad-btn ghost sm" data-hidec="${esc(c.id)}" data-h="${c.hidden ? 1 : ''}">${c.hidden ? '다시 보이기' : '가리기'}</button><button type="button" class="ad-btn ghost sm danger" data-delc="${esc(c.id)}">지우기</button></span></li>`).join('') : '<li class="ad-empty">댓글이 없어요.</li>';
+      ul.querySelectorAll('[data-hidec]').forEach(x => x.onclick = async () => {
+        try { await H.setHidden(id, x.dataset.hidec, !x.dataset.h); b.onclick(); } catch (e) { fail(e); }
+      });
       ul.querySelectorAll('[data-delc]').forEach(x => x.onclick = async () => {
         if (!confirm('이 댓글을 지울까요?')) return;
         try { await H.admin.deleteComment(id, x.dataset.delc); x.closest('li').remove(); toast('지웠어요'); } catch (e) { fail(e); }
       });
     });
+  }
+
+  /* 회원 닉네임 사전 (uid → 닉네임) */
+  let nickCache = null;
+  async function nicks() {
+    if (!nickCache) { const ps = await H.admin.profiles(); nickCache = {}; ps.forEach(p => { nickCache[p.uid] = p.nickname; }); }
+    return nickCache;
+  }
+  const gname = g => esc(gradeNames[g] || GRADE_DEF[g] || g);
+  const gradeSel = (cur, attr) => `<select class="ad-sel" ${attr}>${GRADE_KEYS.map(g => `<option value="${g}"${g === cur ? ' selected' : ''}>${gname(g)}</option>`).join('')}</select>`;
+
+  /* ── 멤버: 회원 목록 ── */
+  async function members() {
+    panel().innerHTML = head('회원 목록') + loadingHTML;
+    let ps, ms;
+    try { [ps, ms] = await Promise.all([H.admin.profiles(), H.admin.members()]); } catch (e) { fail(e); return; }
+    nickCache = {}; ps.forEach(p => { nickCache[p.uid] = p.nickname; });
+    const rows = ps.map(p => ({ ...p, grade: (ms[p.uid] && ms[p.uid].grade) || 'sprout', suspended: !!(ms[p.uid] && ms[p.uid].suspended) }))
+      .sort((a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ko'));
+    let q = '', gf = 'all';
+    panel().querySelector('.ad-loading').outerHTML = `<p class="ad-note">가입하면 바로 '${gname('sprout')}' 등급이에요. 등급과 활동 정지는 바꾸는 즉시 적용돼요.</p>
+      <div class="ad-bar ad-search"><input type="search" id="ad-q" placeholder="닉네임 검색" aria-label="닉네임 검색"><span class="ad-chips" id="ad-gf"></span><span id="ad-mcount"></span></div>
+      <ul class="ad-members" id="ad-mlist"></ul>`;
+    const draw = () => {
+      const show = rows.filter(r => (!q || String(r.nickname || '').toLowerCase().includes(q)) && (gf === 'all' || (gf === 'suspended' ? r.suspended : r.grade === gf)));
+      document.getElementById('ad-gf').innerHTML = [['all', '전체'], ...GRADE_KEYS.map(g => [g, gradeNames[g] || GRADE_DEF[g]]), ['suspended', '활동 정지']]
+        .map(([v, t]) => `<button type="button" class="ad-chip${gf === v ? ' on' : ''}" data-gf="${v}">${esc(t)}</button>`).join('');
+      document.getElementById('ad-mcount').textContent = `${show.length}명`;
+      document.getElementById('ad-mlist').innerHTML = show.length ? show.map(r => `<li data-uid="${esc(r.uid)}" class="${r.suspended ? 'is-susp' : ''}">
+        <div class="ad-m-who"><b>${esc(r.nickname || '(닉네임 없음)')}</b>${r.suspended ? '<span class="ad-tag warn">활동 정지</span>' : ''}<small>${r.createdAt ? '가입 ' + fmt(r.createdAt).slice(0, 10) : ''}</small></div>
+        <span class="ad-acts">${gradeSel(r.grade, 'data-grade')}
+          <button type="button" class="ad-btn ghost sm${r.suspended ? '' : ' danger'}" data-susp>${r.suspended ? '정지 해제' : '활동 정지'}</button>
+          <button type="button" class="ad-btn ghost sm" data-more>메모 · 활동</button></span></li>`).join('') : '<li class="ad-empty">해당하는 회원이 없어요.</li>';
+      document.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { gf = b.dataset.gf; draw(); });
+    };
+    const rowOf = el => rows.find(r => r.uid === el.closest('[data-uid]').dataset.uid);
+    const save = async (r, next) => {
+      try { await H.admin.setMember(r.uid, { grade: next.grade, suspended: next.suspended }); Object.assign(r, next); toast('바꿨어요'); } catch (e) { fail(e); }
+      draw();
+    };
+    const list = document.getElementById('ad-mlist');
+    list.addEventListener('change', e => { const s = e.target.closest('[data-grade]'); if (s) { const r = rowOf(s); save(r, { grade: s.value, suspended: r.suspended }); } });
+    list.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const r = rowOf(b);
+      if (b.hasAttribute('data-susp')) {
+        if (!r.suspended && !confirm(`'${r.nickname}' 님의 활동을 정지할까요? 글·댓글·신고를 할 수 없게 돼요.`)) return;
+        save(r, { grade: r.grade, suspended: !r.suspended });
+      }
+      if (b.hasAttribute('data-more')) memberDetail(r);
+    });
+    document.getElementById('ad-q').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+    draw();
+  }
+
+  /* 회원 자세히: 관리자 메모 + 쓴 글·댓글 */
+  async function memberDetail(r) {
+    const dlg = document.getElementById('ad-dlg');
+    dlg.innerHTML = `<div class="ad-form ad-detail"><h2>${esc(r.nickname)} <small>${gname(r.grade)}${r.suspended ? ' · 활동 정지' : ''}</small></h2>
+      <label class="ad-f"><span>관리자 메모 (관리자만 볼 수 있어요)</span><textarea id="ad-note" rows="4" placeholder="불러오는 중…" disabled></textarea></label>
+      <div class="ad-form-btns"><button type="button" class="ad-btn sm" id="ad-note-save" disabled>메모 저장</button></div>
+      <div class="ad-chips"><button type="button" class="ad-chip on" data-w="p">쓴 글</button><button type="button" class="ad-chip" data-w="c">쓴 댓글</button></div>
+      <div id="ad-act">${loadingHTML}</div>
+      <div class="ad-form-btns"><button type="button" class="ad-btn ghost" id="ad-close">닫기</button></div></div>`;
+    dlg.querySelector('#ad-close').onclick = () => dlg.close();
+    dlg.showModal();
+    const ta = dlg.querySelector('#ad-note'), sv = dlg.querySelector('#ad-note-save');
+    H.admin.note(r.uid).then(t => { ta.value = t; ta.disabled = false; sv.disabled = false; ta.placeholder = '예: 2026.12 상담 연계 안내함'; }).catch(e => { ta.placeholder = '메모를 불러오지 못했어요'; console.error(e); });
+    sv.onclick = async () => { sv.disabled = true; try { await H.admin.setNote(r.uid, ta.value.trim().slice(0, 2000)); toast('메모를 저장했어요'); } catch (e) { fail(e); } sv.disabled = false; };
+    const box = dlg.querySelector('#ad-act');
+    const show = async w => {
+      dlg.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === w));
+      box.innerHTML = loadingHTML;
+      try {
+        if (w === 'p') {
+          const ps = await H.admin.postsBy(r.uid);
+          box.innerHTML = ps.length ? `<ul class="ad-mini">${ps.map(p => `<li><small>${fmt(p.createdAt)} · ${esc(p.category)}${p.hidden ? ' · 가림' : ''}</small><b>${esc(p.title || '')}</b> ${esc(String(p.body || '').slice(0, 160))}</li>`).join('')}</ul>` : '<p class="ad-empty">쓴 글이 없어요.</p>';
+        } else {
+          const cs = await H.admin.commentsBy(r.uid);
+          box.innerHTML = cs.length ? `<ul class="ad-mini">${cs.map(c => `<li><small>${fmt(c.createdAt)}${c.hidden ? ' · 가림' : ''}</small>${esc(String(c.body || '').slice(0, 200))}</li>`).join('')}</ul>` : '<p class="ad-empty">쓴 댓글이 없어요.</p>';
+        }
+      } catch (e) { console.error(e); box.innerHTML = indexHelp(e); }
+    };
+    dlg.querySelectorAll('[data-w]').forEach(b => b.onclick = () => show(b.dataset.w));
+    show('p');
+  }
+
+  /* ── 가입 기준 · 등급 ── */
+  async function grades() {
+    panel().innerHTML = head('가입 기준 · 등급') + loadingHTML;
+    try { gradeNames = await H.loadGrades(); } catch (e) { /* 기본 이름 */ }
+    const ok = '<span class="ad-yes" aria-label="가능">●</span>', no = '<span class="ad-no" aria-label="불가">–</span>';
+    const PERM = [['글 읽기', 1, 1, 1], ['댓글 쓰기 · 신고', 1, 1, 1], ['글쓰기', 0, 1, 1], ['다른 사람 글·댓글 가리기', 0, 0, 1]];
+    panel().querySelector('.ad-loading').outerHTML = `
+      <section class="ad-card"><h2>가입 기준</h2>
+        <dl class="ad-dl"><dt>가입 방식</dt><dd>바로 가입 (승인 없이 닉네임·이메일로 가입)</dd>
+        <dt>처음 등급</dt><dd>${gname('sprout')} — 기존 회원도 따로 올려 주기 전까지 ${gname('sprout')}이에요</dd>
+        <dt>등급 올리기</dt><dd>관리자가 <a href="#members" data-go="members">회원 목록</a>에서 직접 바꿔요</dd>
+        <dt>신고 처리</dt><dd>관리자가 <a href="#reports" data-go="reports">신고함</a>에서 확인한 뒤 처리해요</dd></dl></section>
+      <section class="ad-card"><h2>등급별 권한</h2>
+        <table class="ad-table"><thead><tr><th></th>${GRADE_KEYS.map(g => `<th>${gname(g)}</th>`).join('')}</tr></thead>
+        <tbody>${PERM.map(([t, ...v]) => `<tr><th>${t}</th>${v.map(x => `<td>${x ? ok : no}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        <p class="ad-note">활동 정지된 회원은 등급과 관계없이 글 읽기만 할 수 있어요. 관리자는 모든 권한에 더해 공지 고정과 글·댓글 삭제를 할 수 있어요.</p></section>
+      <form class="ad-card ad-form" id="ad-gform"><h2>등급 이름</h2><p class="ad-note">닉네임 옆에 보이는 이름이에요.</p>
+        ${GRADE_KEYS.map(g => `<label class="ad-f"><span>${GRADE_DESC[g]}</span><input name="${g}" maxlength="10" required value="${esc(gradeNames[g] || GRADE_DEF[g])}"></label>`).join('')}
+        <div class="ad-form-btns"><button type="button" class="ad-btn ghost" id="ad-greset">기본 이름으로</button><button class="ad-btn" type="submit">저장</button></div></form>`;
+    panel().querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+    const f = document.getElementById('ad-gform');
+    document.getElementById('ad-greset').onclick = () => GRADE_KEYS.forEach(g => { f.elements[g].value = GRADE_DEF[g]; });
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const names = {}; GRADE_KEYS.forEach(g => { names[g] = f.elements[g].value.trim() || GRADE_DEF[g]; });
+      const btn = f.querySelector('[type=submit]'); btn.disabled = true;
+      try { await H.admin.saveGrades(names); gradeNames = names; toast('저장했어요'); grades(); } catch (x) { fail(x); btn.disabled = false; }
+    };
+  }
+
+  /* ── 게시판 분류 ── */
+  async function board() {
+    panel().innerHTML = head('게시판 분류', 'community.html', '커뮤니티 보기') + loadingHTML;
+    let cats;
+    try { cats = [...await H.loadBoard()]; } catch (e) { fail(e); return; }
+    panel().querySelector('.ad-loading').outerHTML = `<p class="ad-note">커뮤니티 글쓰기와 주제 탭에 나오는 분류예요. 순서대로 보여요. 분류를 지워도 이미 쓴 글은 남아 있고, '전체'에서 볼 수 있어요.</p>
+      <form class="ad-card ad-form" id="ad-bform"><ul class="ad-cats" id="ad-cats"></ul>
+        <div class="ad-bar"><input id="ad-cat-new" maxlength="10" placeholder="새 분류 이름" aria-label="새 분류 이름"><button type="button" class="ad-btn ghost" id="ad-cat-add">추가</button></div>
+        <div class="ad-form-btns"><button class="ad-btn" type="submit">저장</button></div></form>`;
+    const ul = document.getElementById('ad-cats');
+    const draw = () => {
+      ul.innerHTML = cats.map((c, i) => `<li><b>${esc(c)}</b><span class="ad-acts">
+        <button type="button" class="ad-btn ghost sm" data-up="${i}" ${i ? '' : 'disabled'} aria-label="위로">↑</button>
+        <button type="button" class="ad-btn ghost sm" data-dn="${i}" ${i < cats.length - 1 ? '' : 'disabled'} aria-label="아래로">↓</button>
+        <button type="button" class="ad-btn ghost sm danger" data-rm="${i}" ${cats.length > 1 ? '' : 'disabled'}>빼기</button></span></li>`).join('');
+    };
+    ul.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const mv = (i, j) => { [cats[i], cats[j]] = [cats[j], cats[i]]; };
+      if (b.dataset.up) mv(+b.dataset.up, +b.dataset.up - 1);
+      else if (b.dataset.dn) mv(+b.dataset.dn, +b.dataset.dn + 1);
+      else if (b.dataset.rm) cats.splice(+b.dataset.rm, 1);
+      draw();
+    };
+    const inp = document.getElementById('ad-cat-new');
+    const add = () => {
+      const v = inp.value.trim(); if (!v) return;
+      if (cats.includes(v)) { toast('이미 있는 분류예요'); return; }
+      if (v === '전체') { toast("'전체'는 쓸 수 없어요"); return; }
+      if (cats.length >= 12) { toast('분류는 12개까지예요'); return; }
+      cats.push(v); inp.value = ''; draw();
+    };
+    document.getElementById('ad-cat-add').onclick = add;
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } };
+    document.getElementById('ad-bform').onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+      try { await H.admin.saveBoard(cats); toast('저장했어요. 커뮤니티에 바로 반영돼요'); } catch (x) { fail(x); } finally { btn.disabled = false; }
+    };
+    draw();
+  }
+
+  /* ── 운영 현황 ── */
+  async function overview() {
+    panel().innerHTML = head('운영 현황') + `<div class="ad-tiles">${'<div class="ad-tile sk"></div>'.repeat(8)}</div>`;
+    let d;
+    try { d = await H.admin.overview(); } catch (e) { fail(e); return; }
+    const T = [['members', '전체 회원', '명'], ['staff', `${gname('staff')}`, '명'], ['suspended', '활동 정지', '명'], ['posts', '전체 글', '개'],
+      ['posts7', '최근 7일 새 글', '개'], ['comments7', '최근 7일 새 댓글', '개'], ['inqNew', '처리 안 한 문의·신청', '건', 'inquiry'], ['repNew', '처리 안 한 신고', '건', 'reports']];
+    panel().querySelector('.ad-tiles').innerHTML = T.map(([k, label, unit, link]) => {
+      const v = d[k];
+      const inner = `<small>${esc(label)}</small><b>${v == null ? '–' : Number(v).toLocaleString('ko-KR')}<i>${v == null ? '' : unit}</i></b>`;
+      return link ? `<a class="ad-tile" href="#${link}" data-go="${link}">${inner}</a>` : `<div class="ad-tile">${inner}</div>`;
+    }).join('');
+    panel().insertAdjacentHTML('beforeend', `<p class="ad-note">지금 Firestore에 있는 데이터를 바로 센 숫자예요. '–'는 아직 셀 수 없는 항목이에요${Object.values(d).includes(null) ? ' (Firestore 색인이 필요하거나 데이터가 없어요)' : ''}. 소개 페이지에 보이는 숫자는 <a href="#stats" data-go="stats">숫자로 보는 화커뮤니티</a>에서 따로 정해요.</p>`);
+    panel().querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+  }
+
+  /* ── 신고함 ── */
+  async function reports() {
+    panel().innerHTML = head('신고함', 'community.html', '커뮤니티 보기') + loadingHTML;
+    let list, N;
+    try { [list, N] = await Promise.all([H.admin.reports(), nicks()]); } catch (e) { fail(e); return; }
+    rbadge(list);
+    let st = 'new';
+    const who = uid => esc(N[uid] || '(알 수 없음)');
+    const draw = () => {
+      const show = list.filter(x => st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done'));
+      const chip = (v, t) => `<button type="button" class="ad-chip${st === v ? ' on' : ''}" data-s="${v}">${t}</button>`;
+      panel().innerHTML = `${head('신고함', 'community.html', '커뮤니티 보기')}
+        <p class="ad-note">회원이 신고한 글·댓글이에요. 원문을 확인한 뒤 가리기·지우기·활동 정지 중에 골라 처리하고 '처리 완료'를 눌러 주세요.</p>
+        <div class="ad-chips">${chip('new', '새 신고')}${chip('done', '처리 완료')}${chip('all', '모두')}</div>
+        ${show.length ? `<ul class="ad-inq">${show.map(x => `<li class="${x.status === 'done' ? 'done' : ''}" data-rid="${esc(x.id)}">
+          <div class="ad-inq-top"><span class="ad-tag">${x.type === 'comment' ? '댓글' : '글'}</span><b>${who(x.targetUid)} 님의 ${x.type === 'comment' ? '댓글' : '글'}</b><small>${fmt(x.createdAt)} · 신고한 회원 ${who(x.reporter)}</small></div>
+          <blockquote>${esc(x.excerpt)}</blockquote>
+          <dl><dt>신고 사유</dt><dd>${esc(x.reason)}</dd></dl>
+          <div class="ad-orig"></div>
+          <div class="ad-acts"><button type="button" class="ad-btn ghost sm" data-a="view">원문 확인</button><button type="button" class="ad-btn ghost sm" data-a="hide">가리기</button><button type="button" class="ad-btn ghost sm danger" data-a="del">${x.type === 'comment' ? '댓글' : '글'} 지우기</button>${x.targetUid ? '<button type="button" class="ad-btn ghost sm danger" data-a="susp">작성자 활동 정지</button>' : ''}
+            <button type="button" class="ad-btn ghost sm" data-a="done">${x.status === 'done' ? '새 신고로 되돌리기' : '처리 완료'}</button><button type="button" class="ad-btn ghost sm" data-a="rm" aria-label="신고 기록 지우기">기록 지우기</button></div></li>`).join('')}</ul>`
+          : '<p class="ad-empty">해당하는 신고가 없어요.</p>'}`;
+      panel().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; draw(); });
+    };
+    panel().onclick = async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const li = b.closest('[data-rid]'), x = list.find(r => r.id === li.dataset.rid), a = b.dataset.a, isC = x.type === 'comment';
+      try {
+        if (a === 'view') {
+          const o = isC ? await H.admin.getComment(x.postId, x.commentId) : await H.admin.getPost(x.postId);
+          li.querySelector('.ad-orig').innerHTML = o ? `<p class="ad-orig-body">${o.hidden ? '<span class="ad-tag mute">가림</span> ' : ''}${o.title ? `<b>${esc(o.title)}</b><br>` : ''}${esc(o.body).replace(/\n/g, '<br>')}</p>` : '<p class="ad-empty">이미 지워진 글·댓글이에요.</p>';
+        } else if (a === 'hide') {
+          await H.setHidden(x.postId, isC ? x.commentId : '', true); toast('가렸어요');
+        } else if (a === 'del') {
+          if (!confirm(`이 ${isC ? '댓글' : '글'}을 지울까요? 되돌릴 수 없어요.`)) return;
+          if (isC) await H.admin.deleteComment(x.postId, x.commentId); else await H.admin.deletePost(x.postId);
+          toast('지웠어요');
+        } else if (a === 'susp') {
+          if (!confirm(`${N[x.targetUid] || '이 회원'} 님의 활동을 정지할까요?`)) return;
+          const ms = await H.admin.members(), cur = ms[x.targetUid] || {};
+          await H.admin.setMember(x.targetUid, { grade: cur.grade || 'sprout', suspended: true }); toast('활동을 정지했어요');
+        } else if (a === 'done') {
+          const next = x.status === 'done' ? 'new' : 'done';
+          await H.admin.setReportStatus(x.id, next); x.status = next; rbadge(list); draw();
+        } else if (a === 'rm') {
+          if (!confirm('이 신고 기록을 지울까요?')) return;
+          await H.admin.deleteReport(x.id); list = list.filter(r => r.id !== x.id); rbadge(list); draw();
+        }
+      } catch (err) { fail(err); }
+    };
+    draw();
   }
 
   document.addEventListener('DOMContentLoaded', async () => {

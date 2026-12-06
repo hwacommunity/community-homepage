@@ -720,5 +720,20 @@ window.HWA_EN = {
 "좋은 자료를 알고 계시면 문의하기로 알려 주세요.": "If you know of good material, let us know via Contact.",
 "과정이 열리면 이곳과 공지사항으로 알려 드릴게요.": "When a course opens, we'll post it here and in Notices.",
 "영상": "Video",
-"로그인 유지와 언어 설정을 기억하기 위해 브라우저 저장소(쿠키, 로컬 저장소)를 써요. 브라우저 설정에서 지울 수 있지만, 지우면 다시 로그인해야 해요.": "We use browser storage (cookies, local storage) to keep you logged in and remember your language setting. You can clear it in your browser settings, but you will need to log in again."
+"로그인 유지와 언어 설정을 기억하기 위해 브라우저 저장소(쿠키, 로컬 저장소)를 써요. 브라우저 설정에서 지울 수 있지만, 지우면 다시 로그인해야 해요.": "We use browser storage (cookies, local storage) to keep you logged in and remember your language setting. You can clear it in your browser settings, but you will need to log in again.",
+"새싹": "Sprout",
+"멤버": "Member",
+"운영진": "Staff",
+"공지": "Notice",
+"가리기": "Hide",
+"다시 보이기": "Unhide",
+"신고": "Report",
+"운영진이 가린 글이에요.": "This post was hidden by staff.",
+"운영진이 가린 댓글이에요.": "This comment was hidden by staff.",
+"가려진 글 · 운영진에게만 보여요": "Hidden post · visible to staff only",
+"활동이 정지된 계정이라 댓글을 쓸 수 없어요.": "Your account is suspended, so you can’t comment.",
+"사유를 적어 주세요.": "Please give a reason.",
+"신고가 접수되었어요. 확인 후 처리할게요.": "Report received. We’ll review it.",
+"글을 가렸어요.": "Post hidden.",
+"글을 다시 보이게 했어요.": "Post is visible again."
 };

@@ -1,8 +1,14 @@
 /* 커뮤니티 페이지: 글 목록, 글쓰기, 공감, 댓글 */
 const HWA = window.HWA;
 const $ = id => document.getElementById(id);
+const L = (ko, en) => window.hwaLang === 'en' ? en : ko;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CATS = HWA.categories;
+let CATS = HWA.categories;
+let GRADES = { sprout: '새싹', member: '멤버', staff: '운영진' };
+let my = { grade: 'sprout', suspended: false };
+let grades = {};
+const staff = () => my.grade === 'staff' || my.admin;
+const canPost = () => !my.suspended && (my.grade === 'member' || staff());
 
 let posts = [];
 let filter = '전체';
@@ -12,8 +18,7 @@ let loading = false;
 
 function ago(ms) {
   const s = Math.max(0, (Date.now() - ms) / 1000);
-  if (s < 60) return '방금';
-  const L = (ko, en) => window.hwaLang === 'en' ? en : ko;
+  if (s < 60) return L('방금', 'just now');
   if (s < 3600) return L(`${Math.floor(s / 60)}분 전`, `${Math.floor(s / 60)} min ago`);
   if (s < 86400) return L(`${Math.floor(s / 3600)}시간 전`, `${Math.floor(s / 3600)} h ago`);
   if (s < 86400 * 7) return L(`${Math.floor(s / 86400)}일 전`, `${Math.floor(s / 86400)} d ago`);
@@ -68,15 +73,18 @@ function postHTML(p) {
   const liked = me && (p.likes || []).includes(me.uid);
   const mine = me && p.uid === me.uid;
   const long = p.body.length > 220 || p.body.split('\n').length > 5;
-  return `<li class="cm-post" data-id="${esc(p.id)}">
+  const hide = p.hidden && !staff();
+  return `<li class="cm-post${p.pinned ? ' pinned' : ''}${p.hidden ? ' is-hidden' : ''}" data-id="${esc(p.id)}">
+    ${p.pinned ? '<span class="cm-pin">공지</span>' : ''}
     <div class="cm-post-top">
       <span class="cm-avatar" aria-hidden="true">${initial(p.nickname)}</span>
-      <div class="cm-who"><strong>${esc(p.nickname)}</strong>${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>
+      <div class="cm-who"><strong>${esc(p.nickname)}</strong>${gradeTag(p.uid)}${mine ? '<em>나</em>' : ''}<span>${ago(p.createdAt)}</span></div>
       <span class="cm-badge">${esc(p.category)}</span>
     </div>
+    ${hide ? hiddenNote('p') : `${p.hidden ? '<p class="cm-hidden-note">가려진 글 · 운영진에게만 보여요</p>' : ''}
     ${p.title ? `<h3 class="cm-post-title">${esc(p.title)}</h3>` : ''}
     <p class="cm-post-body${long ? ' clamp' : ''}">${esc(p.body)}</p>
-    ${long ? '<button type="button" class="cm-more" data-act="more">더 보기</button>' : ''}
+    ${long ? '<button type="button" class="cm-more" data-act="more">더 보기</button>' : ''}`}
     <div class="cm-actions">
       <button type="button" class="cm-act${liked ? ' on' : ''}" data-act="like" aria-pressed="${!!liked}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.7 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.6 3.2 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
@@ -84,7 +92,11 @@ function postHTML(p) {
       <button type="button" class="cm-act" data-act="comments" aria-expanded="${openComments.has(p.id)}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4v-14z"/></svg>
         댓글 <b>${p.commentCount || 0}</b></button>
-      ${mine ? '<button type="button" class="cm-act cm-del" data-act="delete">삭제</button>' : ''}
+      <span class="cm-tools">
+      ${staff() ? `<button type="button" class="cm-act cm-sm" data-act="hide">${p.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
+      ${me && !mine && !my.suspended ? '<button type="button" class="cm-act cm-sm" data-act="report">신고</button>' : ''}
+      ${mine ? '<button type="button" class="cm-act cm-sm cm-del" data-act="delete">삭제</button>' : ''}
+      </span>
     </div>
     <div class="cm-comments" ${openComments.has(p.id) ? '' : 'hidden'}></div>
   </li>`;
@@ -102,8 +114,29 @@ function renderList() {
 }
 async function load() {
   loading = true; renderList();
-  try { posts = await HWA.listPosts(); } catch (e) { fail(e); }
+  try {
+    posts = await HWA.listPosts();
+    posts.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    await loadGrades(posts.map(p => p.uid));
+  } catch (e) { fail(e); }
   loading = false; renderList();
+}
+
+async function loadGrades(uids) {
+  const need = [...new Set(uids)].filter(u => u && !(u in grades));
+  if (!need.length) return;
+  need.forEach(u => { grades[u] = 'sprout'; });
+  try { const m = await HWA.membersOf(need); Object.entries(m).forEach(([u, d]) => { grades[u] = d.grade || 'sprout'; }); } catch (e) { console.warn(e); }
+}
+const gradeTag = uid => { const g = grades[uid] || 'sprout'; return `<i class="cm-grade g-${g}">${esc(GRADES[g] || g)}</i>`; };
+const hiddenNote = what => `<p class="cm-hidden-note">${what === 'c' ? '운영진이 가린 댓글이에요.' : '운영진이 가린 글이에요.'}</p>`;
+
+async function report(type, postId, commentId, targetUid, excerpt) {
+  const reason = prompt(L('신고 사유를 적어 주세요. 관리자가 확인 후 처리해요.', 'Tell us why you are reporting this. An admin will review it.'));
+  if (reason == null) return;
+  if (!reason.trim()) { toast('사유를 적어 주세요.'); return; }
+  try { await HWA.report({ type, postId, commentId, targetUid, excerpt, reason: reason.trim().slice(0, 300) }); toast('신고가 접수되었어요. 확인 후 처리할게요.'); }
+  catch (e) { fail(e); }
 }
 
 /* ── 댓글 ── */
@@ -113,17 +146,20 @@ async function loadComments(li) {
   box.hidden = false;
   if (!box.innerHTML) box.innerHTML = '<p class="cm-c-empty">불러오는 중…</p>';
   let cs = [];
-  try { cs = await HWA.listComments(id); } catch (e) { fail(e); return; }
+  try { cs = await HWA.listComments(id); await loadGrades(cs.map(c => c.uid)); } catch (e) { fail(e); return; }
   const me = HWA.user;
   box.innerHTML = `
     <ul class="cm-c-list">${cs.length ? cs.map(c => `
-      <li data-cid="${esc(c.id)}">
+      <li data-cid="${esc(c.id)}" data-uid="${esc(c.uid)}"${c.hidden ? ' class="is-hidden"' : ''}>
         <span class="cm-avatar sm" aria-hidden="true">${initial(c.nickname)}</span>
-        <div><div class="cm-who"><strong>${esc(c.nickname)}</strong>${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span>${ago(c.createdAt)}</span>
-          ${me && (c.uid === me.uid || (post && post.uid === me.uid)) ? '<button type="button" class="cm-c-del" data-act="cdel">삭제</button>' : ''}</div>
-        <p>${esc(c.body)}</p></div>
+        <div><div class="cm-who"><strong>${esc(c.nickname)}</strong>${gradeTag(c.uid)}${post && c.uid === post.uid ? '<em>글쓴이</em>' : ''}<span>${ago(c.createdAt)}</span>
+          <span class="cm-c-tools">
+          ${staff() ? `<button type="button" class="cm-c-del" data-act="chide">${c.hidden ? '다시 보이기' : '가리기'}</button>` : ''}
+          ${me && c.uid !== me.uid && !my.suspended ? '<button type="button" class="cm-c-del" data-act="creport">신고</button>' : ''}
+          ${me && (c.uid === me.uid || (post && post.uid === me.uid)) ? '<button type="button" class="cm-c-del" data-act="cdel">삭제</button>' : ''}</span></div>
+        ${c.hidden && !staff() ? hiddenNote('c') : `<p>${esc(c.body)}</p>`}</div>
       </li>`).join('') : '<li class="cm-c-empty">첫 댓글로 마음을 전해 보세요.</li>'}</ul>
-    <form class="cm-c-form"><input type="text" maxlength="1000" placeholder="따뜻한 한마디를 남겨 주세요" aria-label="댓글"><button type="submit">등록</button></form>`;
+    ${my.suspended ? '<p class="cm-c-empty">활동이 정지된 계정이라 댓글을 쓸 수 없어요.</p>' : '<form class="cm-c-form"><input type="text" maxlength="1000" placeholder="따뜻한 한마디를 남겨 주세요" aria-label="댓글"><button type="submit">등록</button></form>'}`;
   if (post) {
     post.commentCount = cs.length;
     const b = li.querySelector('[data-act="comments"] b'); if (b) b.textContent = cs.length;
@@ -154,6 +190,17 @@ $('cm-list').addEventListener('click', async e => {
     try { await HWA.deletePost(id); posts = posts.filter(x => x.id !== id); openComments.delete(id); renderList(); toast('글을 삭제했어요.'); } catch (err) { fail(err); }
     return;
   }
+  if (act === 'report' && p) { report('post', id, '', p.uid, (p.title ? p.title + ' · ' : '') + p.body); return; }
+  if (act === 'hide' && p) {
+    try { await HWA.setHidden(id, '', !p.hidden); p.hidden = !p.hidden; renderList(); toast(p.hidden ? '글을 가렸어요.' : '글을 다시 보이게 했어요.'); } catch (err) { fail(err); }
+    return;
+  }
+  if (act === 'creport' || act === 'chide') {
+    const c = btn.closest('[data-cid]'); const cid = c.dataset.cid;
+    if (act === 'creport') report('comment', id, cid, c.dataset.uid, c.querySelector('p') ? c.querySelector('p').textContent : '');
+    else { try { await HWA.setHidden(id, cid, !c.classList.contains('is-hidden')); await loadComments(li); } catch (err) { fail(err); } }
+    return;
+  }
   if (act === 'cdel') {
     if (!confirm('이 댓글을 삭제할까요?')) return;
     const cid = btn.closest('[data-cid]').dataset.cid;
@@ -171,6 +218,16 @@ $('cm-list').addEventListener('submit', async e => {
   finally { btn.disabled = false; }
 });
 
+function applyGate() {
+  const gate = $('cm-gate'), form = $('cm-compose');
+  const gn = g => window.hwaT ? window.hwaT(GRADES[g]) : GRADES[g];
+  const msg = my.suspended ? L('활동이 정지된 계정이에요. 글과 댓글을 쓸 수 없어요. 궁금한 점은 문의하기로 남겨 주세요.', 'Your account is suspended. You can’t write posts or comments. Please reach us via Contact if you have questions.')
+    : canPost() ? '' : L(`지금은 '${GRADES.sprout}' 등급이라 글 읽기와 댓글만 할 수 있어요. 관리자가 '${GRADES.member}' 등급으로 올려 드리면 글을 쓸 수 있어요.`,
+      `You’re currently at the '${gn('sprout')}' level, so you can read and comment. Once an admin moves you up to '${gn('member')}', you can write posts.`);
+  gate.textContent = msg; gate.hidden = !msg; form.hidden = !!msg;
+  const tag = $('cm-me-grade'); if (tag) { tag.className = `cm-grade g-${my.grade}`; tag.textContent = GRADES[my.grade] || ''; }
+}
+
 /* ── 로그인 상태에 따라 ── */
 function applyUser(u) {
   $('cm-locked').hidden = !!u;
@@ -179,8 +236,14 @@ function applyUser(u) {
   if (u) {
     $('cm-me-nick').textContent = u.nickname;
     $('cm-me-avatar').textContent = (u.nickname || '?').trim().split(' ').pop().charAt(0);
+    $('cm-compose').hidden = true; $('cm-gate').hidden = true;
     renderCats(); syncCompose(); load();
-  } else { posts = []; openComments.clear(); }
+    Promise.all([HWA.myMember(), HWA.loadBoard(), HWA.loadGrades(), HWA.isAdmin ? HWA.isAdmin().catch(() => false) : false]).then(([m, cats, g, admin]) => {
+      my = { ...m, admin: !!admin }; GRADES = g; grades[u.uid] = m.grade;
+      if (cats.join() !== CATS.join()) { CATS = cats; if (!CATS.includes(composeCat)) composeCat = CATS[0]; if (filter !== '전체' && !CATS.includes(filter)) filter = '전체'; renderCats(); }
+      applyGate(); renderList();
+    }).catch(e => console.warn(e));
+  } else { posts = []; openComments.clear(); my = { grade: 'sprout', suspended: false }; }
 }
 
 HWA.ready.then(() => {
