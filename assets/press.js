@@ -59,7 +59,6 @@
           ${img ? `<span class="ns-img"><img src="${esc(img)}" alt="" loading="lazy"></span>` : ''}
           <span class="ns-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </span>
-        <span class="ns-cap">원문 보기${OUT}</span>
       </a>`;
     }
     function blank(i, soon) {
@@ -73,8 +72,8 @@
       </div>`;
     }
     function stand(mine, soon) {
-      const papers = mine.length ? mine.map(paper) : [0, 1, 2, 3].map(i => blank(i, soon));
-      const rows = []; const per = matchMedia('(max-width: 720px)').matches ? 2 : 4;
+      const papers = mine.length ? mine.map(paper) : [0, 1, 2, 3, 4, 5, 6, 7].slice(0, matchMedia('(max-width: 720px)').matches ? 4 : 8).map(i => blank(i, soon));
+      const rows = []; const per = matchMedia('(max-width: 720px)').matches ? 4 : 8;
       for (let i = 0; i < papers.length; i += per) rows.push(papers.slice(i, i + per));
       return `<div class="ns-stand">${rows.map(r => `<div class="ns-row">${r.join('')}<span class="ns-lip" aria-hidden="true"></span></div>`).join('')}</div>
         ${mine.length ? '' : '<p class="ns-note" data-en="If you know of a good article, let us know via &lt;a href=&quot;contact.html&quot;&gt;Contact&lt;/a&gt;.">좋은 기사를 알고 계시면 <a href="contact.html">문의하기</a>로 알려 주세요.</p>'}`;
