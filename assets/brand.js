@@ -85,36 +85,41 @@
   const hits = [...st.querySelectorAll('.bd-hs-hit')];
   const SPLIT = 152 / 256;                                  // 로고 이미지에서 禾와 口 사이 빈틈
   const touch = matchMedia('(hover: none), (pointer: coarse)');
-  let on = '';
+  let on = '', wait = 0, bye = 0;
 
-  // 글자 부분 → 설명 상자까지 곡선 위치를 계산해요
+  // 글자 부분 → 설명의 첫 줄(禾 벼 화 / 口 입 구)까지 곡선 위치를 계산해요
   function layout() {
     const S = st.getBoundingClientRect(), G = glyph.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
     ['l', 'r'].forEach(k => {
-      const call = st.querySelector('.bd-hs-' + k).getBoundingClientRect();
+      const tag = st.querySelector('.bd-hs-' + k + ' .bd-hs-tag').getBoundingClientRect();
       const path = svg.querySelector(`.bd-hs-line[data-k="${k}"]`), dot = svg.querySelector(`.bd-hs-dot[data-k="${k}"]`);
       const gx = G.left - S.left, gy = G.top - S.top, gw = G.width, gh = G.height;
-      // 시작점: 禾는 왼쪽 삐침 끝 근처, 口는 오른쪽 세로획 가운데
-      const sx = k === 'l' ? gx + gw * 0.16 : gx + gw * 0.93, sy = k === 'l' ? gy + gh * 0.7 : gy + gh * 0.42;
-      const ex = k === 'l' ? call.right - S.left + 18 : call.left - S.left - 18, ey = call.top - S.top + 22;
-      const mx = (sx + ex) / 2;
-      path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${mx.toFixed(1)} ${sy.toFixed(1)}, ${mx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+      // 시작점: 禾는 왼쪽 삐침 끝 근처, 口는 아래 가로획 가운데
+      const sx = k === 'l' ? gx + gw * 0.16 : gx + gw * 0.8, sy = k === 'l' ? gy + gh * 0.7 : gy + gh * 0.88;
+      const ex = tag.right - S.left + 16, ey = tag.top - S.top + tag.height / 2;
+      path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${ey.toFixed(1)}, ${sx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
       dot.setAttribute('cx', sx.toFixed(1)); dot.setAttribute('cy', sy.toFixed(1));
     });
   }
   function set(k) {
-    if (k === on) return; on = k;
+    if (k === on) return; on = k; layout();
     st.dataset.on = k;
     hits.forEach(h => h.setAttribute('aria-expanded', String(h.dataset.k === k)));
   }
   hits.forEach(h => {
-    h.addEventListener('mouseenter', () => { if (!touch.matches) set(h.dataset.k); });
+    // 이미 열린 설명이 있으면, 다른 쪽 글자 위를 잠깐 스쳐 지나가는 건 무시해요 (설명 속 링크로 가는 길을 지켜요)
+    h.addEventListener('mouseenter', () => {
+      if (touch.matches) return; clearTimeout(wait); clearTimeout(bye);
+      if (!on || on === h.dataset.k) set(h.dataset.k); else wait = setTimeout(() => set(h.dataset.k), 260);
+    });
+    h.addEventListener('mouseleave', () => clearTimeout(wait));
     h.addEventListener('focus', () => { if (h.matches(':focus-visible')) set(h.dataset.k); });
     h.addEventListener('click', () => set(on === h.dataset.k && touch.matches ? '' : h.dataset.k));
   });
   // 글자와 설명 상자 밖으로 마우스가 나가면 닫혀요 (설명 상자 안의 링크는 누를 수 있게 열어 둬요)
-  st.addEventListener('mouseleave', () => { if (!touch.matches) set(''); });
+  st.addEventListener('mouseleave', () => { if (!touch.matches) { clearTimeout(wait); bye = setTimeout(() => set(''), 450); } });
+  st.addEventListener('mouseenter', () => clearTimeout(bye));
   document.addEventListener('click', e => { if (touch.matches && !st.contains(e.target)) set(''); });
   st.addEventListener('keydown', e => { if (e.key === 'Escape') { set(''); } });
   addEventListener('resize', layout);
