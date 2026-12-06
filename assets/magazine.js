@@ -36,7 +36,7 @@
             <span class="mz-cover mz-cover-slot">${i ? '' : `<span class="mz-mast">${name}</span><span class="mz-ctitle">${soon}</span><span class="mz-cfoot"><span>${k === 'magazine' ? 'Vol.1' : 'Coming soon'}</span><span>준비 중</span></span>`}</span>
             ${i ? '' : `<span class="mz-body"><span class="mz-kind">${name}</span><h3>${soon}</h3><span class="mz-meta">나오면 공지사항으로 알려 드릴게요</span></span>`}
           </li>`).join('');
-        return `<li class="mz-sec"><div class="mz-sec-head"><h3 class="mz-sec-title">${name}<span>${list.length}</span></h3><p>${desc}</p></div><ul class="mz-grid">${body}</ul></li>`;
+        return `<li class="mz-sec"><ul class="mz-grid">${body}</ul></li>`;
       }).join('');
     };
     function card(x, i) {

@@ -797,5 +797,7 @@ window.HWA_EN = {
 "궁금한 점을 남겨 주시면 확인하고 답해 드릴게요.": "Leave your question and we'll get back to you.",
 "자주 묻는 질문에서 먼저 찾아보거나, 문의로 편하게 물어봐 주세요.": "Check the FAQ first, or feel free to ask us via Contact.",
 "함께하고 싶은 주제와 방식을 알려 주세요. 협업 안내 페이지에서 소개 자료도 볼 수 있어요.": "Tell us the topic and format you have in mind. You can also find our introduction materials on the partnerships page.",
-"불러오는 중이에요": "Loading"
+"불러오는 중이에요": "Loading",
+"일정을 불러오는 중이에요": "Loading events",
+"잠시만 기다려 주세요": "Just a moment"
 };

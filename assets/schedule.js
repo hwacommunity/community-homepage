@@ -20,12 +20,10 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const box = document.getElementById('cal');
     if (!box) return;
-    window.hwaSkel(box, 1, 'sk-cal');
-    window.HWA_EVENTS = (window.hwaContent ? await window.hwaContent('events') : null) || [];
-    const ev = (window.HWA_EVENTS || []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.date)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    /* 불러오는 동안에도 달력 틀(월 이동·요일·색상 안내)은 먼저 보여요. 일정 목록 자리에만 로딩 표시 */
+    let ev = [], loading = true;
     const today = key(new Date());
-    const next = ev.find(x => x.date >= today);
-    let view = next ? new Date(next.date + 'T00:00') : new Date(); view.setDate(1);
+    let view = new Date(); view.setDate(1);
     let pick = '';
 
     // 이번 달을 한 문장으로 (토스 월간 분석처럼)
@@ -59,7 +57,7 @@
         const chips = es.slice(0, MAX).map(x => `<li class="${kcls(x)}"><i></i>${x.time ? `<time>${ampm(x.time)}</time>` : ''}<span>${esc(x.title)}</span></li>`).join('') + (es.length > MAX ? `<li class="cal-more">+${es.length - MAX} ${L('더보기', 'more')}</li>` : '');
         cells += `<button type="button" class="${cls}" data-d="${k}" aria-label="${label}"${k === pick ? ' aria-pressed="true"' : ''}><span class="cal-num">${d.getDate() === 1 && out ? md(d.getMonth(), 1) : d.getDate()}</span>${es.length ? `<span class="cal-dot"></span><ul class="cal-chips">${chips}</ul>` : ''}</button>`;
       }
-      const [h, sub] = sum(y, m, inMonth);
+      const [h, sub] = loading ? [L('일정을 불러오는 중이에요', 'Loading events'), L('잠시만 기다려 주세요', 'Just a moment')] : sum(y, m, inMonth);
       const list = pick ? ev.filter(x => x.date === pick) : inMonth;
       const pd = pick ? new Date(pick + 'T00:00') : null;
       const title = pd ? L(`${pd.getMonth() + 1}월 ${pd.getDate()}일 ${DOW[pd.getDay()]}요일`, `${DOW[pd.getDay()]}, ${MON[pd.getMonth()]} ${pd.getDate()}`) : L(`${m + 1}월 일정`, `${MONL[m]} events`);
@@ -75,8 +73,9 @@
         <div class="cal-key"><span class="cal-key-t">색상의 의미는?</span><ul><li class="k-web"><i></i>웨비나</li><li class="k-off"><i></i>소모임</li><li class="k-study"><i></i>스터디</li></ul></div>
         <div class="cal-detail">
           <p class="cal-detail-t">${title}${pick ? ' <button type="button" class="cal-all">이달 전체 보기</button>' : ''}</p>
-          ${list.length ? `<ul class="cal-list">${list.map(row).join('')}</ul>` : `<p class="cal-none">${pick ? '이날은 일정이 없어요.' : '이달에는 아직 일정이 없어요.'}</p>`}
+          ${loading ? '<div class="cal-loading"></div>' : list.length ? `<ul class="cal-list">${list.map(row).join('')}</ul>` : `<p class="cal-none">${pick ? '이날은 일정이 없어요.' : '이달에는 아직 일정이 없어요.'}</p>`}
         </div>`;
+      if (loading) window.hwaSkel(box.querySelector('.cal-loading'), 1, 'sk-row');
     };
     box.addEventListener('click', e => {
       const g = e.target.closest('[data-go]'), c = e.target.closest('[data-d]');
@@ -90,6 +89,12 @@
         const det = box.querySelector('.cal-detail'); if (pick && det && det.getBoundingClientRect().top > innerHeight - 120) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     });
+    draw();
+    window.HWA_EVENTS = (window.hwaContent ? await window.hwaContent('events') : null) || [];
+    ev = (window.HWA_EVENTS || []).filter(x => /^\d{4}-\d\d-\d\d$/.test(x.date)).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    loading = false;
+    const next = ev.find(x => x.date >= today);
+    if (next && !pick && view.getFullYear() === new Date().getFullYear() && view.getMonth() === new Date().getMonth()) { view = new Date(next.date + 'T00:00'); view.setDate(1); }
     draw();
   });
 })();

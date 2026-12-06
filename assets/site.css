@@ -2342,3 +2342,4 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 @keyframes mole-crumb-r { 0%, 10% { opacity: 0; transform: translate(0, 0); } 16% { opacity: 1; } 30% { opacity: 0; transform: translate(7px, -9px); } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mole-body, .mole-eyes, .mole-crumbs circle { animation: none; }
+.cal-loading .mole-load { min-height: 120px; }

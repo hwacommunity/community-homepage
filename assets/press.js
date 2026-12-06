@@ -57,7 +57,7 @@
             <span class="pr-thumb pr-thumb-slot">${i ? '' : `<span class="pr-type">${name}</span><span class="pr-ttl">${soon}</span>`}</span>
             ${i ? '' : `<span class="pr-body"><span class="pr-meta">${name}</span><h3>${soon}</h3><p>좋은 자료를 알고 계시면 문의하기로 알려 주세요.</p></span>`}
           </li>`).join('');
-        return `<li class="mz-sec"><div class="mz-sec-head"><h3 class="mz-sec-title">${name}<span>${mine.length}</span></h3><p>${desc}</p></div><ul class="pr-grid">${body}</ul></li>`;
+        return `<li class="mz-sec"><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
     }
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); draw(); };
