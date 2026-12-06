@@ -739,7 +739,38 @@ document.addEventListener('click', e => {
   };
   const T = (ko, en) => window.hwaL ? window.hwaL(ko, en) : ko;
   // 세로로 늘어선 항목 중 가운데 하나가 또렷해요
-  const list = (rows, key, icon) => `<div class="hc-list">${rows.map((r, i) => `<div class="hc-row${i === key ? ' is-key' : ''}" style="--d:${i - key}"><span class="hc-dot">${i === key ? ico(I[icon]) : ''}</span><span>${r}</span></div>`).join('')}</div>`;
+  // 7줄을 그려 두고, 가운데(4번째) 줄이 또렷해요. 천천히 한 줄씩 위로 올라가요
+  const N = 7, K = 3, OP = [1, .5, .16, 0];
+  const list = (rows, key, icon) => {
+    const start = (key - K + rows.length * 3) % rows.length;
+    const html = Array.from({ length: N }, (_, i) => `<div class="hc-row${i === K ? ' is-key' : ''}" style="opacity:${OP[Math.abs(i - K)]}"><span class="hc-dot">${ico(I[icon])}</span><span class="hc-txt">${rows[(start + i) % rows.length]}</span></div>`).join('');
+    return `<div class="hc-list" data-start="${start}" data-items="${encodeURIComponent(JSON.stringify(rows))}"><div class="hc-track">${html}</div></div>`;
+  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function roll(box) {
+    const track = box.querySelector('.hc-track'), items = JSON.parse(decodeURIComponent(box.dataset.items));
+    let start = +box.dataset.start, seen = false, busy = false;
+    const paint = off => [...track.children].forEach((r, i) => { const d = i - K - off; r.classList.toggle('is-key', d === 0); r.style.opacity = OP[Math.min(3, Math.abs(d))]; });
+    function step() {
+      if (busy || !seen || document.hidden || still.matches) return;
+      busy = true;
+      const rs = track.children, dy = rs[1].offsetTop - rs[0].offsetTop;
+      track.style.transition = 'transform 1.1s cubic-bezier(.65,0,.35,1)';
+      track.style.transform = `translateY(${-dy}px)`;
+      paint(1);
+      setTimeout(() => {
+        const first = track.firstElementChild;
+        first.querySelector('.hc-txt').textContent = items[(start + N) % items.length];
+        track.style.transition = 'none'; [...track.children].forEach(r => r.style.transition = 'none');
+        track.appendChild(first); track.style.transform = 'none'; start++;
+        paint(0); void track.offsetHeight;
+        track.style.transition = ''; [...track.children].forEach(r => r.style.transition = '');
+        busy = false;
+      }, 1150);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .2 }).observe(box); else seen = true;
+    setInterval(step, 2800);
+  }
   const S = {
     heart: () => list([T('생명의전화 1588-9191', 'Lifeline 1588-9191'), T('정신건강위기상담 1577-0199', 'Mental health crisis 1577-0199'), T('자살예방상담 109', 'Suicide prevention 109'), T('청소년상담 1388', 'Youth counseling 1388'), T('여성긴급전화 1366', "Women's hotline 1366")], 2, 'phone'),
     books: () => list([T('우울과 회복', 'Depression & recovery'), T('고립·은둔 청년 이해', 'Understanding isolated youth'), T('기관 맞춤 스터디', 'Custom study for your team'), T('온라인 웨비나', 'Online webinar'), T('자료 나눔', 'Shared materials')], 2, 'book'),
@@ -762,6 +793,7 @@ document.addEventListener('click', e => {
       const make = S[art.dataset.icon] || S.heart, call = art.closest('.hw-call'), lab = call && call.getAttribute('aria-label');
       art.innerHTML = `${lab ? `<span class="hw-call-lab">${T(lab, L[lab] || lab)}</span>` : ''}<span class="hw-glow"></span>${make()}`;
       art.classList.add('is-built');
+      art.querySelectorAll('.hc-list[data-items]').forEach(roll);
     });
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', build) : build();
