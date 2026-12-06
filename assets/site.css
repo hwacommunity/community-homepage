@@ -374,6 +374,9 @@
   .account-hi { font-size: 1rem; color: var(--body); line-height: 1.6; margin: 0.4rem 0 1.2rem; }
   .account-hi strong { color: var(--ink); }
   .account-go { display: block; text-align: center; text-decoration: none; }
+  .account-admin { margin-top: 8px; background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .nav-admin { display: inline-flex; align-items: center; padding: 0.6rem 1rem; margin-right: 6px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: var(--accent); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--accent); white-space: nowrap; }
+  .nav-admin:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
   .account-logout { display: block; width: 100%; margin-top: 0.6rem; background: none; border: 1px solid var(--line-strong); color: var(--body); border-radius: 12px; padding: 0.85rem; font-family: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
   .account-logout:hover { background: var(--soft); }
   .form-submit:disabled { opacity: 0.6; cursor: wait; }
@@ -741,6 +744,7 @@
     .nav-right { gap: 6px; }
     .theme-toggle { width: 36px; height: 36px; }
     .nav-cta { padding: 0.5rem 0.9rem; font-size: 0.82rem; white-space: nowrap; }
+    .nav-admin { display: none; }
     .hero-copy, .about-grid, .offline-grid, .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
     .hwa-section { padding: 4.5rem 20px; }
     .hero { padding: 1rem 16px 4rem; }

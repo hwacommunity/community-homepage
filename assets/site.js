@@ -250,6 +250,37 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.textContent = u ? u.nickname : '회원가입 / 로그인';
     btn.classList.toggle('signed-in', !!u);
     if (hasNotice && curIdx !== null) { try { renderComments(); } catch (e) {} }
+    applyAdminLinks(u);
+  }
+  /* 관리자 계정일 때만 메뉴·계정 창에 관리자 페이지 바로가기를 보여줘요 */
+  const adminCache = {};
+  function setAdminLinks(on) {
+    const btn = document.getElementById('auth-open-btn');
+    let navA = document.getElementById('nav-admin-link');
+    if (on && !navA && btn) {
+      navA = document.createElement('a');
+      navA.id = 'nav-admin-link'; navA.className = 'nav-admin'; navA.href = 'admin.html';
+      navA.textContent = '관리자';
+      btn.parentNode.insertBefore(navA, btn);
+    } else if (!on && navA) navA.remove();
+    const panel = document.getElementById('panel-account');
+    let panA = document.getElementById('account-admin-link');
+    if (on && !panA && panel) {
+      panA = document.createElement('a');
+      panA.id = 'account-admin-link'; panA.className = 'form-submit account-go account-admin'; panA.href = 'admin.html';
+      panA.textContent = '관리자 페이지';
+      panel.insertBefore(panA, document.getElementById('logout-btn'));
+    } else if (!on && panA) panA.remove();
+  }
+  function applyAdminLinks(u) {
+    const h = window.HWA;
+    if (!u || !h || h.mode !== 'firebase' || !h.isAdmin) { setAdminLinks(false); return; }
+    const uid = u.uid || u.id || '';
+    if (!(uid in adminCache)) adminCache[uid] = Promise.resolve().then(() => h.isAdmin()).catch(() => false);
+    adminCache[uid].then(ok => {
+      const cur = window.HWA && window.HWA.user;
+      if (cur && (cur.uid || cur.id || '') === uid) setAdminLinks(!!ok);
+    });
   }
   document.addEventListener('hwa:auth', ev => applyAuthNav(ev.detail));
   // hwa-auth.js(모듈)가 이 스크립트보다 먼저 끝났을 수 있어요
