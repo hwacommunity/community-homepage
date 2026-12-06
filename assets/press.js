@@ -23,7 +23,15 @@
     const preTabs = () => { tabs.innerHTML = Object.entries(TYPES).map(([k, v]) => `<button type="button" role="tab" class="mz-tab${k === cur ? ' on' : ''}" aria-selected="${k === cur}" data-k="${k}">${v}</button>`).join(''); };
     preTabs();
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; history.replaceState(null, '', '#' + cur); preTabs(); };
-    window.hwaSkel(list, 3, 'sk-card');
+    /* 뉴스 기사 탭은 불러오는 동안에도 다 불러온 뒤와 같은 높이의 빈 가판대 자리를 잡아 둬요.
+       그래야 아래 콜아웃이 위아래로 움직이지 않아요 (넘기기 화살표가 있었는지는 지난번 방문을 기억해요) */
+    if (cur === 'article') {
+      const per = matchMedia('(max-width: 720px)').matches ? 3 : 5;
+      let nav = false; try { nav = localStorage.getItem('hwa-press-nav') === '1'; } catch (_) {}
+      const btn = '<button type="button" class="ns-nav" disabled tabindex="-1"><svg viewBox="0 0 24 24"></svg></button>';
+      list.innerHTML = `<li class="mz-sec ns-loading"><div class="ns-stand${nav ? ' has-nav' : ''}" aria-hidden="true">${nav ? `<div class="ns-ctl">${btn}${btn}</div>` : ''}<div class="ns-view"><div class="ns-row">${'<div class="ns-paper is-blank"><span class="ns-sheet"></span></div>'.repeat(per)}</div></div></div><div class="ns-loader"></div></li>`;
+      window.hwaSkel(list.querySelector('.ns-loader'), 1, 'sk-card');
+    } else window.hwaSkel(list, 3, 'sk-card');
     window.HWA_PRESS = (window.hwaContent ? await window.hwaContent('press') : null) || [];
     /* 테스트용: 주소에 ?sample=1 을 붙이면 가상의 기사를 보여 줘요 (실제 목록에는 저장되지 않아요) */
     if (/[?&]sample=1\b/.test(location.search)) window.HWA_PRESS = [
@@ -141,6 +149,7 @@
         return `<li class="mz-sec"><ul class="pr-grid">${body}</ul></li>`;
       }).join('');
       list.querySelectorAll('.ns-stand').forEach(frame);
+      if (cur === 'article' && !q) try { localStorage.setItem('hwa-press-nav', list.querySelector('.ns-stand.has-nav') ? '1' : '0'); } catch (_) {}
       watch();
     }
     tabs.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; cur = b.dataset.k; start = null; history.replaceState(null, '', '#' + cur); draw(); };
