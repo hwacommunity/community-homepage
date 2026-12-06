@@ -2366,13 +2366,15 @@ a.btn-primary:hover::after { transform: translateX(3px); }
 .ns-lines i:nth-child(3n) { width: 72%; }
 .ns-cap { position: absolute; left: 0; right: 0; top: -1.9rem; display: flex; justify-content: center; align-items: center; gap: .25rem; font-size: .8rem; font-weight: 700; color: var(--accent); opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
 .ns-cap svg { width: 13px; height: 13px; }
-a.ns-paper:hover, a.ns-paper:focus-visible { z-index: 3; transition: transform .7s cubic-bezier(.34,1.45,.5,1), z-index 0s; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.05); animation: none; }
-a.ns-paper:active { transform: translateY(-17%) scale(1.01); transition-duration: .15s; }
-a.ns-paper:hover .ns-sheet, a.ns-paper:focus-visible .ns-sheet { box-shadow: 0 28px 44px -14px rgba(30,35,40,.38); }
-a.ns-paper:hover .ns-cap, a.ns-paper:focus-visible .ns-cap { opacity: 1; transform: none; transition-delay: .12s; }
+.ns-paper:hover, a.ns-paper:focus-visible { z-index: 3; transition: transform .7s cubic-bezier(.34,1.45,.5,1), z-index 0s; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.05); animation: none; }
+.ns-paper:active { transform: translateY(-17%) scale(1.01); transition-duration: .15s; }
+.ns-paper:hover .ns-sheet, a.ns-paper:focus-visible .ns-sheet { box-shadow: 0 28px 44px -14px rgba(30,35,40,.38); }
+.ns-paper:hover .ns-cap, a.ns-paper:focus-visible .ns-cap { opacity: 1; transform: none; transition-delay: .12s; }
 a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ns-paper.is-blank .ns-sheet { background: #FAFAFA; }
-.ns-paper.is-blank:not(:first-child) .ns-sheet { opacity: .7; }
+.ns-paper.is-blank:not(:first-child) .ns-sheet { background: #F7F7F6; }
+.ns-paper.is-blank:not(:first-child) .ns-lines i { background: #ECECEA; }
+.ns-paper.is-blank { cursor: default; }
 .ns-paper.is-blank .ns-head { color: var(--mute); }
 .ns-note { margin: 1.4rem 0 0; font-size: .92rem; color: var(--body); }
 .ns-note a { color: var(--accent); font-weight: 700; }
@@ -2384,7 +2386,7 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 }
 @media (prefers-reduced-motion: reduce) {
   .ns-paper, .ns-sheet { animation: none !important; transition: none; transform: none !important; }
-  a.ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -12%; }
+  .ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -12%; }
 }
 
 /* 탭 줄: 가로로만 넘기게 하고(세로로 밀리지 않게), 선택 밑줄은 줄 안쪽에 */
@@ -2396,12 +2398,12 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .ns-row > .ns-paper { flex: none; width: 17.5%; }
 .ns-row > .ns-paper + .ns-paper { margin-left: -5.71%; }
 .ns-row > .ns-paper:nth-child(n) { z-index: 1; }
-a.ns-paper:hover, a.ns-paper:focus-visible { z-index: 5 !important; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.08); }
+.ns-paper:hover, a.ns-paper:focus-visible { z-index: 5 !important; transform: translateY(-20%) rotateX(0) rotateY(0) rotateZ(0) scale(1.08); }
 /* '원문 보기'는 신문 위 본문 자리에 얹어요 (위로 튀어나와 탭을 가리지 않게) */
 .ns-row .ns-cap { top: auto; bottom: 30%; left: 9%; right: 9%; justify-content: flex-start; padding: .35rem 0; background: #FBFBF9; z-index: 2; }
 .ns-sheet { box-shadow: -6px 0 12px -8px rgba(30,35,40,.25), 0 8px 18px -8px rgba(30,35,40,.28); }
 @media (max-width: 720px) {
   .ns-row > .ns-paper { width: 34%; }
   .ns-row > .ns-paper + .ns-paper { margin-left: -12%; }
-  a.ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-18%) scale(1.05); }
+  .ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-18%) scale(1.05); }
 }

@@ -103,13 +103,13 @@
     matchMedia('(max-width: 720px)').addEventListener('change', () => { if (cur === 'article') draw(); });
     // 뽑아 든 신문은 마우스 위치에 따라 입체적으로 기울고, 빛이 따라와요
     list.addEventListener('pointermove', e => {
-      const a = e.target.closest('a.ns-paper'); if (!a) return;
+      const a = e.target.closest('.ns-paper'); if (!a) return;
       const sh = a.querySelector('.ns-sheet'), b = sh.getBoundingClientRect();
       sh.style.setProperty('--px', (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(3));
       sh.style.setProperty('--py', (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(3));
     });
     list.addEventListener('pointerout', e => {
-      const a = e.target.closest('a.ns-paper'); if (!a || a.contains(e.relatedTarget)) return;
+      const a = e.target.closest('.ns-paper'); if (!a || a.contains(e.relatedTarget)) return;
       const sh = a.querySelector('.ns-sheet'); sh.style.setProperty('--px', 0); sh.style.setProperty('--py', 0);
     });
     // 선반이 화면에 들어올 때 신문이 꽂혀요
