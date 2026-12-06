@@ -2416,3 +2416,8 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .ns-sheet { border-radius: 4px; box-shadow: -8px 0 16px -12px rgba(30,35,40,.28), 0 1px 2px rgba(30,35,40,.06), 0 14px 28px -16px rgba(30,35,40,.3); }
 .ns-lines { flex: 1; overflow: hidden; }
 .ns-note { margin-top: 0; }
+
+/* 뽑히는 높이를 낮춰 위쪽 탭과 겹치지 않게 (튕김도 살짝 줄임) */
+.ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-9%) rotateX(0) rotateY(0) rotateZ(0) scale(1.04); transition: transform .6s cubic-bezier(.34,1.22,.5,1), z-index 0s; }
+@media (max-width: 720px) { .ns-paper:hover, a.ns-paper:focus-visible { transform: translateY(-8%) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .ns-paper:hover, a.ns-paper:focus-visible { translate: 0 -7%; } }
