@@ -67,7 +67,7 @@
           <span class="ns-date">${date}</span>
           <span class="ns-head">${esc(x.title)}</span>
           ${img ? `<span class="ns-img"><img src="${esc(img)}" alt="" loading="lazy"></span>` : ''}
-          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
+          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(90)}</span>
         </span>
       </a>`;
     }
@@ -77,7 +77,7 @@
           <span class="ns-mast">${i ? '' : '화커뮤니티'}</span>
           <span class="ns-date"></span>
           <span class="ns-head">${i ? '' : soon}</span>
-          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(14)}</span>
+          <span class="ns-lines" aria-hidden="true">${'<i></i>'.repeat(90)}</span>
         </span>
       </div>`;
     }
@@ -88,9 +88,9 @@
     const CHEV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     function stand(mine, soon) {
       if (!mine.length && q) return `<p class="ns-none">‘${esc(q)}’에 맞는 기사가 없어요.</p>`;
-      const per = mobile() ? 4 : 8;
+      const per = mobile() ? 3 : 6;
       const old = mine.slice().reverse();           // 왼쪽이 오래된 기사, 오른쪽이 새 기사
-      const papers = old.length ? old.map(paper) : [0, 1, 2, 3, 4, 5, 6, 7].slice(0, per).map(i => blank(i, soon));
+      const papers = old.length ? old.map(paper) : [0, 1, 2, 3, 4, 5].slice(0, per).map(i => blank(i, soon));
       const max = Math.max(0, papers.length - per);
       const s0 = start == null ? max : Math.min(Math.max(0, start), max);
       // 탭 아래 오른쪽에 화살표만 두어 앞뒤 기사로 넘겨요

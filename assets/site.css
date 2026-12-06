@@ -2495,3 +2495,34 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 /* 신문 아래 가로선 없이 */
 .ns-view::after { display: none; }
 .ns-view { padding-bottom: .6rem; margin-bottom: 1.6rem; }
+
+/* 우리 신문처럼: 가로로 긴 접힌 신문, 여러 장이 겹쳐 생긴 두께, 왼쪽 위 제호와 여러 단 본문 */
+.ns-row { --w: 34%; --ov: 20.8%; transform: translateX(calc(var(--s, 0) * (var(--ov) - var(--w)))); }
+.ns-row > .ns-paper { width: var(--w); aspect-ratio: 1.45 / 1; }
+.ns-row > .ns-paper + .ns-paper { margin-left: calc(var(--ov) * -1); }
+@media (max-width: 720px) {
+  .ns-row { --w: 56%; --ov: 34%; transform: translateX(calc(var(--s, 0) * (var(--ov) - var(--w)))); }
+  .ns-row > .ns-paper { width: var(--w); }
+  .ns-row > .ns-paper + .ns-paper { margin-left: calc(var(--ov) * -1); }
+}
+.ns-sheet {
+  --edge: 1px 1px 0 #DEDED9, 2px 2px 0 #FAFAF7, 3px 3px 0 #D8D8D3, 4px 4px 0 #F6F6F3, 5px 5px 0 #D2D2CD, 6px 6px 0 #F3F3F0, 7px 7px 0 #CDCDC8;
+  display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 5%; row-gap: .35rem;
+  padding: 5.5% 6% 0; border-radius: 2px; background: #FBFBF8;
+  box-shadow: var(--edge), -10px 0 18px -12px rgba(30,35,40,.3), 0 16px 26px -14px rgba(30,35,40,.32);
+}
+.ns-paper:hover .ns-sheet, a.ns-paper:focus-visible .ns-sheet { box-shadow: var(--edge), -10px 0 22px -12px rgba(30,35,40,.3), 0 30px 44px -16px rgba(30,35,40,.38); }
+.ns-sheet::before { display: none; }
+.ns-mast { grid-column: 1 / -1; font-size: clamp(1rem, 1.7vw, 1.4rem); font-weight: 900; letter-spacing: -.03em; padding-bottom: .3rem; border-bottom: 3px double var(--ink); }
+.ns-date { grid-column: 1 / -1; font-size: .62rem; padding-bottom: .25rem; }
+.ns-head { grid-column: 1; font-size: clamp(.74rem, 1.02vw, .9rem); -webkit-line-clamp: 3; }
+.ns-img { grid-column: 2; grid-row: 3 / span 2; align-self: start; aspect-ratio: 4 / 3; }
+.ns-sheet:not(:has(.ns-img)) .ns-head { grid-column: 1 / -1; }
+.ns-lines { grid-column: 1; grid-row: 4; display: block; columns: 3; column-gap: 8%; column-rule: 1px solid #ECECE8; margin-top: .3rem; overflow: hidden; }
+.ns-sheet:not(:has(.ns-img)) .ns-lines { grid-column: 1 / -1; columns: 5; }
+.ns-lines i { height: 3px; margin-bottom: 5px; break-inside: avoid; }
+.ns-lines i:nth-child(7n) { width: 64%; }
+.ns-lines i:nth-child(3n) { width: 100%; }
+@media (max-width: 720px) { .ns-sheet:not(:has(.ns-img)) .ns-lines { columns: 3; } .ns-mast { font-size: .95rem; } .ns-head { font-size: .72rem; } }
+.ns-view { --gut: 2.5rem; }
+@media (max-width: 720px) { .ns-view { --gut: 1.25rem; } }
