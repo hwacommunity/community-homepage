@@ -2736,3 +2736,5 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 .notice-bar { margin: 1.6rem 0 .4rem; }
 .notice-bar #notice-tabs { margin: 0; }
 .notice-bar + .notice-list { border-top: none; }
+/* 공지 분류 '모임' */
+.notice-badge.badge-meet, .notice-modal-badge.badge-meet { background: none; border: none; color: var(--ink); font-weight: 700; }

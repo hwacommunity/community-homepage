@@ -79,10 +79,10 @@ document.addEventListener('DOMContentLoaded', function () {
   const $ = id => document.getElementById(id);
   const hasNotice = !!$('notice-list');
 
-  /* ── 공지 목록 렌더링: 분류 탭(전체·안내·NEW·이벤트)으로 골라 봐요 ── */
+  /* ── 공지 목록 렌더링: 분류 탭(전체·안내·모임·이벤트)으로 골라 봐요 ── */
   let noticeExpanded = false;
-  const NOTICE_TABS = ['전체', '안내', 'NEW', '이벤트'];
-  const NOTICE_HASH = { '안내': 'info', 'NEW': 'new', '이벤트': 'event' };
+  const NOTICE_TABS = ['전체', '안내', '모임', '이벤트'];
+  const NOTICE_HASH = { '안내': 'info', '모임': 'meetup', '이벤트': 'event' };
   let noticeTab = Object.keys(NOTICE_HASH).find(k => '#' + NOTICE_HASH[k] === location.hash) || '전체';
   /* 검색: 제목·내용에서 찾아요 (띄어쓰기로 여러 낱말을 모두 포함) */
   let noticeQ = '';
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   if (hasNotice) window.hwaContent('notices').then(r => {
     r = r || [];
-    const BC = { 'NEW': 'badge-new', '이벤트': 'badge-event' };
+    const BC = { 'NEW': 'badge-new', '모임': 'badge-meet', '이벤트': 'badge-event' };
     noticeData = r.filter(n => n.title).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
       .map(n => ({ badge: n.badge || '안내', bc: BC[n.badge] || 'badge-info', title: n.title, date: String(n.date || '').replace(/-/g, '.'), body: n.body || '' }));
     noticeLoaded = true;

@@ -11,7 +11,7 @@
   const AREAS = () => window.HWA_AREAS || ['마음건강', '관계·소통', '일상 회복', '동료 지원'];
   const SCHEMA = {
     notices: { label: '공지사항', page: 'notice.html', sort: 'date', fields: [
-      ['badge', '분류', 'select', ['안내', 'NEW', '이벤트']], ['title', '제목', 'text', 1], ['date', '날짜', 'date', 1], ['body', '내용', 'textarea', 1]] },
+      ['badge', '분류', 'select', ['안내', '모임', '이벤트']], ['title', '제목', 'text', 1], ['date', '날짜', 'date', 1], ['body', '내용', 'textarea', 1]] },
     events: { label: '일정', page: 'schedule.html', sort: 'date', fields: [
       ['date', '날짜', 'date', 1], ['time', '시작 시각 (예: 14:00)', 'text'], ['kind', '종류', 'select', ['웨비나', '소모임', '스터디', '기타']], ['title', '일정 이름', 'text', 1],
       ['place', '장소·방식 (예: Zoom, 안산시)', 'text'], ['url', '신청·안내 주소 (예: webinar.html)', 'text']] },
