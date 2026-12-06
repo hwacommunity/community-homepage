@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>웨비나 — 화커뮤니티</title>
+<title>웨비나 &amp; 스터디 — 화커뮤니티</title>
 <meta name="description" content="온라인으로 편하게 참여하는 화커뮤니티 웨비나 일정입니다.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
-<link rel="stylesheet" href="assets/site.css?v=c0088905">
+<link rel="stylesheet" href="assets/site.css?v=9488afaf">
 <script>
   // theme: saved choice wins, otherwise follow the device setting
   (function () {
@@ -44,13 +44,15 @@
   <a class="logo" href="./" aria-label="화커뮤니티 홈"><img class="logo-mark" src="assets/logo-ink.png" alt="">화커뮤니티</a>
   <ul class="nav-links" id="nav-links">
     <li class="has-sub"><a href="about.html">소개</a>
-      <ul class="nav-sub"><li><a href="about.html">화커뮤니티 소개</a></li><li><a href="members.html">구성원</a></li><li><a href="brand.html">브랜드</a></li><li><a href="magazine.html">매거진</a></li><li><a href="press.html">보도·영상</a></li></ul></li>
-    <li class="has-sub"><a href="notice.html">공지사항</a>
-      <ul class="nav-sub"><li><a href="notice.html">공지</a></li><li><a href="schedule.html">일정</a></li></ul></li>
-    <li class="has-sub"><a href="community.html" aria-current="page">함께하기</a>
-      <ul class="nav-sub"><li><a href="start.html">처음 오셨나요?</a></li><li><a href="community.html">커뮤니티</a></li><li><a href="webinar.html" aria-current="page">온라인 웨비나</a></li><li><a href="offline.html">오프라인 소모임</a></li><li><a href="education.html">스터디</a></li></ul></li>
+      <ul class="nav-sub"><li><a href="about.html">화커뮤니티 소개</a></li><li><a href="about.html#members">구성원</a></li><li><a href="about.html#brand">브랜드</a></li><li><a href="activity.html">화커뮤니티 활동</a></li></ul></li>
+    <li class="has-sub"><a href="notice.html">뉴스</a>
+      <ul class="nav-sub"><li><a href="notice.html">공지사항</a></li><li><a href="schedule.html">일정 안내</a></li><li><a href="magazine.html">매거진</a></li><li><a href="press.html">보도·영상</a></li></ul></li>
+    <li class="has-sub"><a href="community.html" aria-current="page">서비스</a>
+      <ul class="nav-sub"><li><a href="community.html">커뮤니티</a></li><li><a href="webinar.html" aria-current="page">웨비나 &amp; 스터디</a></li><li><a href="counsel.html">상담지원</a></li></ul></li>
+    <li class="has-sub"><a href="partner.html">비즈니스</a>
+      <ul class="nav-sub"><li><a href="partner.html">협업 안내</a></li></ul></li>
     <li class="has-sub"><a href="contact.html">문의</a>
-      <ul class="nav-sub"><li><a href="contact.html">문의하기</a></li><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="help.html">도움이 필요할 때</a></li><li><a href="partner.html">협업 · 자료</a></li></ul></li>
+      <ul class="nav-sub"><li><a href="faq.html">자주 묻는 질문</a></li><li><a href="help.html">도움이 필요할 때</a></li><li><a href="start.html">커뮤니티 가입하기</a></li></ul></li>
   </ul>
   <div class="nav-right">
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="밤 풍경으로 보기" title="밤 풍경으로 보기">
@@ -67,8 +69,9 @@
 <section class="hwa-section" id="webinar">
   <div class="section-inner">
     <div class="section-header fade-in">
-      <div class="section-label">Webinar</div>
-      <h2 class="section-title">웨비나 강의 일정</h2>
+      <h2 class="section-title">웨비나 &amp; 스터디</h2>
+      <nav class="ws-jump" aria-label="바로가기"><a href="#webinar">웨비나</a><a href="#study">스터디</a></nav>
+      <h3 class="cs-h3">웨비나</h3>
       <p class="section-sub">온라인으로 편안하게 참여하는 전문가 강의 및 나눔 시간입니다. 모든 강의는 Zoom으로 진행되며 무료입니다.</p>
     </div>
     <div class="webinar-grid fade-in">
@@ -94,6 +97,20 @@
         <button class="webinar-apply" data-webinar="나의 속도로">신청하기</button>
       </div>
     </div>
+  </div>
+</section>
+<section class="hwa-section ed" id="study">
+  <div class="section-inner">
+    <div class="section-header fade-in">
+      <h3 class="cs-h3">스터디</h3>
+      <p class="mz-lead">고립과 마음건강을 함께 공부하고, 서로에게 힘이 되는 법을 나누는 스터디를 열어요.</p>
+    </div>
+    <div class="ed-tabs" id="ed-tabs" role="tablist" aria-label="스터디 영역"></div>
+    <ul class="ed-list" id="ed-list" aria-live="polite"></ul>
+    <aside class="mz-help fade-in" aria-label="문의">
+      <strong>기관과 함께 스터디를 열고 싶으신가요?</strong>
+      <span><a href="partner.html">협업 · 자료</a> 페이지나 <a href="contact.html">문의</a>로 알려 주세요.</span>
+    </aside>
   </div>
 </section>
 </main>
@@ -181,7 +198,8 @@
 
 <script src="assets/firebase-config.js?v=e8aa099d"></script>
 <script type="module" src="assets/hwa-auth.js?v=294fd4ba"></script>
+<script src="assets/education.js?v=a25cf2b1"></script>
 <script src="assets/motion.js?v=885e7744"></script>
-<script src="assets/site.js?v=ce1819bf"></script>
+<script src="assets/site.js?v=fc89f721"></script>
 </body>
 </html>

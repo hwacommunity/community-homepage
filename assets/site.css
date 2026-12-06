@@ -1871,3 +1871,21 @@ a.pr-card:hover .pr-play { transform: scale(1.08); background: var(--accent-fill
   .cal-key { align-items: flex-start; }
   .cal-key ul { flex-direction: column; gap: .5rem; }
 }
+
+/* 소개 페이지에 합친 구성원·브랜드 */
+.pg-about .mb-sec { padding-top: clamp(5rem, 12vh, 8rem); }
+.pg-about .mb-h2 { margin-top: 0; }
+.pg-about .bd-intro { padding-top: clamp(5rem, 12vh, 8rem); }
+.pg-about .bd-h2top { margin-bottom: clamp(2.4rem, 6vh, 4rem); }
+
+/* 활동 · 상담지원 · 웨비나&스터디 */
+.cs-h3 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); font-weight: 700; margin: 2.4rem 0 1.2rem; color: var(--text); }
+.ws-jump { display: flex; gap: .5rem; margin-top: 1.4rem; }
+.ws-jump a { padding: .5rem 1rem; border-radius: 999px; background: var(--icon-bg); color: var(--accent-dark); font-weight: 600; font-size: .95rem; text-decoration: none; }
+[data-theme="dark"] .ws-jump a { color: var(--accent); }
+#study { padding-top: 0; scroll-margin-top: 80px; }
+#webinar { scroll-margin-top: 80px; }
+.cs-soon p + p { margin-top: .6rem; }
+.cs-badge { display: inline-block; margin-left: .4rem; padding: .15rem .55rem; border-radius: 999px; background: var(--icon-bg); color: var(--accent); font-size: .78rem; font-weight: 700; vertical-align: middle; }
+.av-card .hp-num { color: var(--accent); }
+.av-list .hp-card:first-child { background: var(--surface); border-color: var(--hair); }
