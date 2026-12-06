@@ -24,7 +24,7 @@
     grid.innerHTML = list.map((w, i) => {
       const closed = w.closed === true || (w.date && w.date < today);
       return `<div class="webinar-card${closed ? ' is-closed' : ''}">
-        <div class="webinar-no">WEBINAR ${pad(i + 1)}${w.area ? `<span class="webinar-area">${esc(w.area)}</span>` : ''}</div>
+        <div class="webinar-no">WEBINAR ${pad(i + 1)}${w.area ? `<span class="webinar-area">· ${esc(w.area)}</span>` : ''}</div>
         <div class="webinar-title">${esc(w.title)}${w.sub ? `<span>${esc(w.sub)}</span>` : ''}</div>
         <div class="date-box"><div><div class="lbl">일시</div><div class="val">${md(w.date)}<br><small>${esc(w.time)}</small></div></div><div><div class="lbl">진행</div><div class="val">${w.duration ? esc(w.duration) + (window.hwaLang === 'en' ? ' min' : '분') : '&nbsp;'}<br><small>${esc(w.place || 'Zoom')}</small></div></div></div>
         ${w.speaker ? `<div class="webinar-speaker">${MIC}<span>${window.hwaLang === 'en' ? 'Speaker' : '발표'} <strong>${esc(w.speaker)}</strong></span></div>` : ''}
@@ -81,14 +81,15 @@
     const AREAS = window.HWA_AREAS || [];
     let pick = [];
     const drawChips = () => {
-      chips.innerHTML = AREAS.map(a => `<button type="button" class="ws-chip${pick.includes(a) ? ' on' : ''}" aria-pressed="${pick.includes(a)}" data-a="${esc(a)}">${esc(T(a))}</button>`).join('');
+      chips.innerHTML = AREAS.map(a => `<button type="button" role="menuitemcheckbox" class="ws-opt" aria-checked="${pick.includes(a)}" data-a="${esc(a)}"><span class="ws-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${esc(T(a))}</button>`).join('');
     };
     const apply = () => {
       window.hwaTopics = pick.slice();
       $('ws-filter-n').textContent = pick.length || '';
       btn.classList.toggle('on', pick.length > 0);
       active.hidden = !pick.length;
-      active.innerHTML = pick.map(a => `<button type="button" class="ws-chip on" data-rm="${esc(a)}" aria-label="${esc(T(a))} ${esc(T('선택 해제'))}">${esc(T(a))}<span aria-hidden="true">×</span></button>`).join('');
+      const names = pick.map(a => `<b>${esc(T(a))}</b>`).join(', ');
+      active.innerHTML = `<span>${window.hwaLang === 'en' ? `Showing: ${names}` : `${names} 주제만 보고 있어요`}</span><button type="button" class="ws-clear" data-clear>${esc(T('전체 보기'))}</button>`;
       document.dispatchEvent(new CustomEvent('hwa:topics', { detail: pick.slice() }));
     };
     const open = v => {
@@ -103,7 +104,7 @@
     });
     $('ws-filter-reset').addEventListener('click', () => { pick = []; drawChips(); apply(); });
     $('ws-filter-done').addEventListener('click', () => { open(false); btn.focus(); });
-    active.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; pick = window.hwaTopics.filter(x => x !== b.dataset.rm); apply(); });
+    active.addEventListener('click', e => { if (!e.target.closest('[data-clear]')) return; pick = []; apply(); });
     document.addEventListener('click', e => { if (!menu.hidden && e.target.isConnected && !e.target.closest('#ws-filter')) open(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
   });

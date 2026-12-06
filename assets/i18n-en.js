@@ -748,5 +748,6 @@ window.HWA_EN = {
 "활동 목차": "Activities",
 "공간 목차": "Spaces",
 "선택한 주제의 웨비나가 아직 없어요. 다른 주제를 골라 보세요.": "No webinars on the selected topics yet. Try another topic.",
-"정하지 않음": "None"
+"정하지 않음": "None",
+"전체 보기": "Show all"
 };
