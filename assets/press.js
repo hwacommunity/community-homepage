@@ -110,6 +110,7 @@
       [...row.children].forEach((el, i) => {
         const off = i < s0 || i >= s0 + per;
         el.classList.toggle('is-off', off);
+        el.classList.toggle('is-edge', i === Math.min(row.children.length, s0 + per) - 1);
         if (el.tagName === 'A') { el.tabIndex = off ? -1 : 0; off ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden'); }
       });
       const pv = st.querySelector('.ns-prev'), nx = st.querySelector('.ns-next');

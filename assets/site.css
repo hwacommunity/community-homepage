@@ -2556,3 +2556,12 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 }
 .hw-call .tb-go:hover { color: #C5D88A; }
 .hw-tile:not(.is-key) { background: rgba(255,255,255,.03); color: rgba(255,255,255,.09); }
+
+/* 겹친 신문 호버 판정: 신문 전체가 아니라 '드러나 있는 왼쪽 띠'만 마우스를 받아요.
+   그래야 뽑혀 나온 신문이 옆 신문을 덮어도, 옆으로 옮기면 바로 다음 신문이 잡혀요 */
+.ns-row > .ns-paper { pointer-events: none; }
+.ns-row > .ns-paper::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc((var(--w) - var(--ov)) / var(--w) * 100%); z-index: 4; pointer-events: auto; }
+.ns-row > .ns-paper.is-edge::before, .ns-row > .ns-paper:last-child::before { width: 100%; }
+.ns-row > .ns-paper.is-off::before { pointer-events: none; }
+.ns-row > .ns-paper::before { left: -3%; top: -6%; bottom: -4%; width: calc((var(--w) - var(--ov)) / var(--w) * 100% + 6%); }
+.ns-row > .ns-paper.is-edge::before, .ns-row > .ns-paper:last-child::before { width: 106%; }
