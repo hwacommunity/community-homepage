@@ -67,8 +67,10 @@
       ${H.mode !== 'firebase' ? '<p class="ad-demo">체험 모드예요. Firebase에 연결되지 않아 이 브라우저에만 저장돼요.</p>' : ''}`;
     app().querySelectorAll('[data-tab]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.tab); });
     const h = location.hash.slice(1); go(TABS.some(t => t[0] === h) ? h : tab);
-    H.admin.inquiries().then(list => { const n = list.filter(x => x.status !== 'done').length; const el = document.getElementById('ad-new'); if (el) el.textContent = n || ''; }).catch(() => {});
+    H.admin.inquiries().then(badge).catch(() => {});
   }
+  /* 접수함 옆 숫자: 처리하지 않은 접수 수 */
+  function badge(list) { const n = list.filter(x => x.status !== 'done').length, el = document.getElementById('ad-new'); if (el) el.textContent = n || ''; }
   function go(k) {
     tab = k; history.replaceState(null, '', '#' + k);
     app().querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === k));
@@ -180,6 +182,7 @@
     panel().innerHTML = '<div class="ad-head"><h1 class="section-title">접수함</h1></div><p class="ad-loading">불러오는 중…</p>';
     let list;
     try { list = await H.admin.inquiries(); } catch (e) { fail(e); return; }
+    badge(list);
     let f = 'all', st = 'new';
     const draw = () => {
       const show = list.filter(x => (f === 'all' || x.type === f) && (st === 'all' || (st === 'new' ? x.status !== 'done' : x.status === 'done')));
@@ -197,11 +200,11 @@
       panel().querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; draw(); });
       panel().querySelectorAll('[data-done]').forEach(b => b.onclick = async () => {
         const x = list.find(x => x.id === b.dataset.done), next = x.status === 'done' ? 'new' : 'done';
-        try { await H.admin.setInquiryStatus(x.id, next); x.status = next; draw(); const n = list.filter(x => x.status !== 'done').length; document.getElementById('ad-new').textContent = n || ''; } catch (e) { fail(e); }
+        try { await H.admin.setInquiryStatus(x.id, next); x.status = next; draw(); badge(list); } catch (e) { fail(e); }
       });
       panel().querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
         if (!confirm('이 접수를 지울까요? 되돌릴 수 없어요.')) return;
-        try { await H.admin.deleteInquiry(b.dataset.del); list = list.filter(x => x.id !== b.dataset.del); draw(); toast('지웠어요'); } catch (e) { fail(e); }
+        try { await H.admin.deleteInquiry(b.dataset.del); list = list.filter(x => x.id !== b.dataset.del); draw(); badge(list); toast('지웠어요'); } catch (e) { fail(e); }
       });
     };
     draw();
