@@ -2665,3 +2665,17 @@ a.ns-paper:focus-visible { outline: none; } a.ns-paper:focus-visible .ns-sheet {
 @media (prefers-reduced-motion: reduce) { .hc-track, .hc-row { transition: none !important; } }
 /* 가운데 줄이 커질 때 양옆이 마스크에 잘리지 않게 */
 .hc-list { padding: 0 2.4rem; }
+
+/* 그림을 왼쪽 영역 한가운데에 크게: 라벨은 그림 위에 얹힌 글자로 보고 피하지 않아요 */
+@media (min-width: 861px) {
+  .hw-call-art > .hc-list, .hw-call-art > .hc-chat { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1); }
+  .hw-call-art > .hc-cal { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.9); -webkit-mask: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent); mask: linear-gradient(180deg, transparent 0, #000 22%, #000 80%, transparent); }
+  .hw-call-art > .hc-chat { -webkit-mask: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent); mask: linear-gradient(180deg, transparent 0, #000 22%, #000 78%, transparent); }
+  .hw-glow { left: 50%; width: 380px; height: 380px; }
+  .hc-row, .hc-row:not(.is-key), .hc-row.is-key { font-size: 1.12rem; }
+}
+@media (max-width: 860px) {
+  .hw-call-art > .hc-list, .hw-call-art > .hc-chat { top: 50%; transform: translate(-50%, -50%) scale(.84); }
+  .hw-call-art > .hc-cal { top: 50%; transform: translate(-50%, -50%) scale(.7); }
+}
+.hw-call-lab { text-shadow: 0 1px 10px #222222, 0 0 3px #222222; }
